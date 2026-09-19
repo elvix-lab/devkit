@@ -246,7 +246,8 @@ export const JsonTool: React.FC = () => {
               variant="secondary"
               size="xs"
               onClick={handleMinify}
-              leftIcon={<Minimize2 className="w-3 h-3" />}
+              leftIcon={<Minimize2 className="w-3 h-3 shrink-0" />}
+              className="whitespace-nowrap shrink-0"
             >
               压缩 Minify
             </Button>
@@ -255,7 +256,8 @@ export const JsonTool: React.FC = () => {
               variant="secondary"
               size="xs"
               onClick={handleSortKeys}
-              leftIcon={<ArrowDownUp className="w-3 h-3" />}
+              leftIcon={<ArrowDownUp className="w-3 h-3 shrink-0" />}
+              className="whitespace-nowrap shrink-0"
             >
               Key 升序排序
             </Button>
@@ -264,6 +266,7 @@ export const JsonTool: React.FC = () => {
               variant="secondary"
               size="xs"
               onClick={handleEscape}
+              className="whitespace-nowrap shrink-0"
             >
               转义字符串
             </Button>
@@ -272,6 +275,7 @@ export const JsonTool: React.FC = () => {
               variant="secondary"
               size="xs"
               onClick={handleUnescape}
+              className="whitespace-nowrap shrink-0"
             >
               去转义
             </Button>
@@ -343,25 +347,25 @@ export const JsonTool: React.FC = () => {
                 <div className="inline-flex rounded-lg p-0.5 bg-slate-200/80 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700 text-xs">
                   <button
                     onClick={() => setViewMode('tree')}
-                    className={`px-2 py-0.5 rounded-md flex items-center gap-1 transition-all ${
+                    className={`px-2 py-0.5 rounded-md flex items-center gap-1 whitespace-nowrap shrink-0 transition-all ${
                       viewMode === 'tree'
                         ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-medium shadow-xs'
                         : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
-                    <Network className="w-3 h-3 text-emerald-500" />
-                    <span>折叠树形</span>
+                    <Network className="w-3 h-3 text-emerald-500 shrink-0" />
+                    <span className="whitespace-nowrap shrink-0">折叠树形</span>
                   </button>
                   <button
                     onClick={() => setViewMode('raw')}
-                    className={`px-2 py-0.5 rounded-md flex items-center gap-1 transition-all ${
+                    className={`px-2 py-0.5 rounded-md flex items-center gap-1 whitespace-nowrap shrink-0 transition-all ${
                       viewMode === 'raw'
                         ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-medium shadow-xs'
                         : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
-                    <Code2 className="w-3 h-3 text-sky-500" />
-                    <span>代码文本</span>
+                    <Code2 className="w-3 h-3 text-sky-500 shrink-0" />
+                    <span className="whitespace-nowrap shrink-0">代码文本</span>
                   </button>
                 </div>
 

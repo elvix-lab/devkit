@@ -142,38 +142,38 @@ gap: ${flexGap}px;`;
       <div className="w-full space-y-3">
         {/* Layout Switcher Header */}
         <div className="flex items-center justify-between bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex-wrap gap-2">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button
               onClick={() => setLayoutMode('grid')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                 layoutMode === 'grid'
                   ? 'bg-emerald-500 text-white shadow-2xs'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
               }`}
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>CSS Grid 网格布局</span>
+              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+              <span className="whitespace-nowrap shrink-0">CSS Grid 网格</span>
             </button>
             <button
               onClick={() => setLayoutMode('flex')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                 layoutMode === 'flex'
                   ? 'bg-emerald-500 text-white shadow-2xs'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
               }`}
             >
-              <Columns className="w-3.5 h-3.5" />
-              <span>CSS Flexbox 弹性盒子</span>
+              <Columns className="w-3.5 h-3.5 shrink-0" />
+              <span className="whitespace-nowrap shrink-0">CSS Flexbox 弹性</span>
             </button>
           </div>
 
           {layoutMode === 'grid' && (
-            <div className="flex items-center gap-1.5">
-              <Button variant="secondary" size="xs" onClick={applyBentoPreset}>
-                Bento 便当盒预设
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <Button variant="secondary" size="xs" onClick={applyBentoPreset} className="whitespace-nowrap shrink-0">
+                Bento 便当盒
               </Button>
-              <Button variant="secondary" size="xs" onClick={applyHolyGrailPreset}>
-                圣杯经典模版
+              <Button variant="secondary" size="xs" onClick={applyHolyGrailPreset} className="whitespace-nowrap shrink-0">
+                圣杯布局
               </Button>
             </div>
           )}

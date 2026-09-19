@@ -351,29 +351,29 @@ ${paths}
         {/* Code Snippet & Export */}
         <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex flex-col gap-2.5">
           <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-slate-100 dark:border-slate-800/80">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <button
                 onClick={() => setActiveTab('svg')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   activeTab === 'svg'
                     ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold'
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                <Code2 className="w-3.5 h-3.5" />
-                <span>SVG 矢量代码</span>
+                <Code2 className="w-3.5 h-3.5 shrink-0" />
+                <span className="whitespace-nowrap shrink-0">SVG 矢量代码</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('css')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   activeTab === 'css'
                     ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold'
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
-                <span>CSS 网页背景类</span>
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                <span className="whitespace-nowrap shrink-0">CSS 背景类</span>
               </button>
             </div>
 

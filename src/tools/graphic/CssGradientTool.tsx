@@ -318,40 +318,40 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
     <ToolLayout tool={toolMeta}>
       <div className="flex flex-col gap-4 w-full">
         {/* Navigation Tabs */}
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 flex-wrap gap-2">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 flex-wrap gap-3">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 max-w-full">
             <button
               onClick={() => setActiveTab('gradient')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                 activeTab === 'gradient'
                   ? 'bg-emerald-500 text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>高级 CSS 渐变 (Linear / Radial / Conic / Mesh)</span>
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="whitespace-nowrap shrink-0">高级 CSS 渐变</span>
             </button>
             <button
               onClick={() => setActiveTab('shadow')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                 activeTab === 'shadow'
                   ? 'bg-emerald-500 text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
-              <Layers className="w-3.5 h-3.5" />
-              <span>多层盒阴影 (Multi-Layer Box Shadow)</span>
+              <Layers className="w-3.5 h-3.5 shrink-0" />
+              <span className="whitespace-nowrap shrink-0">多层盒阴影</span>
             </button>
             <button
               onClick={() => setActiveTab('neumorphism')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                 activeTab === 'neumorphism'
                   ? 'bg-emerald-500 text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
-              <Sliders className="w-3.5 h-3.5" />
-              <span>新拟态与文字阴影 (Neumorphism & Text)</span>
+              <Sliders className="w-3.5 h-3.5 shrink-0" />
+              <span className="whitespace-nowrap shrink-0">新拟态与文字阴影</span>
             </button>
           </div>
 

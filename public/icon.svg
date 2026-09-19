@@ -1,13 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="128" fill="#10B981"/>
-  <rect x="24" y="24" width="464" height="464" rx="104" fill="url(#paint0_linear)" fill-opacity="0.2"/>
-  <path d="M170 190L100 256L170 322" stroke="white" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M342 190L412 256L342 322" stroke="white" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M280 160L232 352" stroke="white" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
   <defs>
-    <linearGradient id="paint0_linear" x1="24" y1="24" x2="488" y2="488" gradientUnits="userSpaceOnUse">
-      <stop stop-color="white"/>
-      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    <!-- Light Clean Background Gradient -->
+    <linearGradient id="devkit_light_bg" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F0FDF4"/>
+      <stop offset="100%" stop-color="#E6FFFA"/>
     </linearGradient>
+
+    <!-- Subtle Soft Border Gradient -->
+    <linearGradient id="devkit_light_border" x1="32" y1="32" x2="480" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A7F3D0" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#BAE6FD" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.9"/>
+    </linearGradient>
+
+    <!-- Left Chevron Emerald Gradient -->
+    <linearGradient id="glyph_left" x1="130" y1="170" x2="200" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+
+    <!-- Center Slash Vibrant Gradient -->
+    <linearGradient id="glyph_slash" x1="280" y1="150" x2="230" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+
+    <!-- Right Chevron Tech Cyan Gradient -->
+    <linearGradient id="glyph_right" x1="310" y1="170" x2="380" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+
+    <!-- Subtle Inner Soft Glow -->
+    <radialGradient id="center_glow" cx="256" cy="256" r="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
   </defs>
+
+  <!-- Clean Light Squircle Canvas -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#devkit_light_bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" stroke="url(#devkit_light_border)" stroke-width="8"/>
+
+  <!-- Soft Radiant Ambient Center -->
+  <circle cx="256" cy="256" r="160" fill="url(#center_glow)"/>
+
+  <!-- Developer Tool Glyph: Minimalist < / > -->
+  <!-- Left Bracket < -->
+  <path
+    d="M202 172L134 246C128.5 252 128.5 260 134 266L202 340"
+    stroke="url(#glyph_left)"
+    stroke-width="44"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Center Dynamic Code Slash / -->
+  <path
+    d="M280 156L232 356"
+    stroke="url(#glyph_slash)"
+    stroke-width="44"
+    stroke-linecap="round"
+  />
+
+  <!-- Right Bracket > -->
+  <path
+    d="M310 172L378 246C383.5 252 383.5 260 378 266L310 340"
+    stroke="url(#glyph_right)"
+    stroke-width="44"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
 </svg>

@@ -109,12 +109,12 @@ export const RegexTool: React.FC = () => {
       <div className="flex flex-col h-full gap-4">
         {/* Pattern & Flags Bar */}
         <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-700 dark:text-slate-200">
-              正则表达式 (Regular Expression)
+          <div className="flex items-center justify-between text-xs flex-wrap gap-2">
+            <span className="font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+              正则表达式
             </span>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-1 text-slate-600 dark:text-slate-300 cursor-pointer">
+            <div className="flex items-center gap-3 flex-wrap">
+              <label className="flex items-center gap-1 text-slate-600 dark:text-slate-300 cursor-pointer whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={flagG}
@@ -123,7 +123,7 @@ export const RegexTool: React.FC = () => {
                 />
                 <span className="font-mono">g (全局)</span>
               </label>
-              <label className="flex items-center gap-1 text-slate-600 dark:text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-1 text-slate-600 dark:text-slate-300 cursor-pointer whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={flagI}
@@ -132,7 +132,7 @@ export const RegexTool: React.FC = () => {
                 />
                 <span className="font-mono">i (忽略大小写)</span>
               </label>
-              <label className="flex items-center gap-1 text-slate-600 dark:text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-1 text-slate-600 dark:text-slate-300 cursor-pointer whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={flagM}
@@ -141,7 +141,7 @@ export const RegexTool: React.FC = () => {
                 />
                 <span className="font-mono">m (多行)</span>
               </label>
-              <label className="flex items-center gap-1 text-slate-600 dark:text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-1 text-slate-600 dark:text-slate-300 cursor-pointer whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={flagS}

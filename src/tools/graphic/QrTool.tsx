@@ -268,34 +268,31 @@ export const QrTool: React.FC = () => {
       <div className="flex flex-col gap-4 w-full">
         {/* Top Mode Selector Tabs */}
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 flex-wrap gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
             <button
               onClick={() => setTabMode('single')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                 tabMode === 'single'
                   ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
-              <QrIcon className="w-4 h-4" />
-              <span>单张专业生成</span>
+              <QrIcon className="w-3.5 h-3.5 shrink-0" />
+              <span className="whitespace-nowrap shrink-0">单张生成</span>
             </button>
             <button
               onClick={() => {
                 setTabMode('batch');
                 if (batchItems.length === 0) handleGenerateBatch();
               }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                 tabMode === 'batch'
                   ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
-              <Layers className="w-4 h-4" />
-              <span>批量矩阵生成</span>
-              <span className="text-[10px] px-1.5 py-0.5 bg-white/20 rounded-full font-mono whitespace-nowrap shrink-0 leading-none">
-                Batch
-              </span>
+              <Layers className="w-3.5 h-3.5 shrink-0" />
+              <span className="whitespace-nowrap shrink-0">批量矩阵生成</span>
             </button>
           </div>
 
@@ -336,7 +333,7 @@ export const QrTool: React.FC = () => {
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   二维码协议与应用场景
                 </label>
-                <div className="grid grid-cols-4 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { id: 'url', label: '网址链接', icon: Globe },
                     { id: 'text', label: '纯文本', icon: AlignLeft },
@@ -359,8 +356,8 @@ export const QrTool: React.FC = () => {
                             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
                         }`}
                       >
-                        <Icon className="w-4 h-4" />
-                        <span>{t.label}</span>
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="whitespace-nowrap shrink-0">{t.label}</span>
                       </button>
                     );
                   })}

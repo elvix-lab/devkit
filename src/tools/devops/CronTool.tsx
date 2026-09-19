@@ -203,7 +203,7 @@ export const CronTool: React.FC = () => {
                     </div>
                     <div className="text-[11px] text-slate-400 mt-0.5">{preset.desc}</div>
                   </div>
-                  <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-1 rounded bg-slate-100 dark:bg-slate-800">
+                  <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 whitespace-nowrap shrink-0 ml-2">
                     {preset.expr}
                   </span>
                 </button>

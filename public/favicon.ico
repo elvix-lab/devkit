@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0F172A"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#10B981" stroke-width="2" stroke-opacity="0.8"/>
+  <!-- D bracket -->
+  <path d="M24 18L14 28C12 30 12 34 14 36L24 46" stroke="#34D399" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- K bracket -->
+  <path d="M40 18L50 28C52 30 52 34 50 36L40 46" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Center slash -->
+  <path d="M37 16L27 48" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

@@ -52,15 +52,14 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
 
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <div
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-white shadow-2xs font-mono font-bold text-xs sm:text-sm tracking-tight shrink-0 transition-transform active:scale-95"
-            style={{ backgroundColor: 'var(--primary)' }}
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center p-0.5 shadow-2xs shrink-0 transition-transform active:scale-95 bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 overflow-hidden"
           >
-            &gt;_
+            <img src="/icon.svg" alt="DevKit Logo" className="w-full h-full object-contain" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2">
               <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
-                DevTools Hub
+                DevKit
               </span>
               <Badge variant="default" size="sm" className="hidden sm:inline-flex uppercase font-bold tracking-wider text-[10px]">
                 v1.0

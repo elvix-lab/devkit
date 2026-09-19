@@ -481,41 +481,41 @@ background-size: contain;`;
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex flex-col">
               {/* Tab Selector */}
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/80 mb-2.5">
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
                   <button
                     onClick={() => setActiveTab('paths')}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                       activeTab === 'paths'
                         ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold'
                         : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
-                    <Shapes className="w-3.5 h-3.5" />
-                    <span>矢量路径与图元 ({pathsList.length})</span>
+                    <Shapes className="w-3.5 h-3.5 shrink-0" />
+                    <span className="whitespace-nowrap shrink-0">矢量图元 ({pathsList.length})</span>
                   </button>
 
                   <button
                     onClick={() => setActiveTab('jsx')}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                       activeTab === 'jsx'
                         ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 font-bold'
                         : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
-                    <Code2 className="w-3.5 h-3.5" />
-                    <span>React JSX 组件</span>
+                    <Code2 className="w-3.5 h-3.5 shrink-0" />
+                    <span className="whitespace-nowrap shrink-0">React JSX</span>
                   </button>
 
                   <button
                     onClick={() => setActiveTab('datauri')}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                       activeTab === 'datauri'
                         ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold'
                         : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
-                    <FileCheck className="w-3.5 h-3.5" />
-                    <span>CSS Data-URI</span>
+                    <FileCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span className="whitespace-nowrap shrink-0">CSS Data-URI</span>
                   </button>
                 </div>
 

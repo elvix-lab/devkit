@@ -114,7 +114,7 @@ export const HashTool: React.FC = () => {
               <div className="inline-flex rounded-lg p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <button
                   onClick={() => setOutputFormat('hex')}
-                  className={`px-2 py-1 rounded-md transition-colors ${
+                  className={`px-2 py-1 rounded-md whitespace-nowrap shrink-0 transition-colors ${
                     outputFormat === 'hex'
                       ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-medium shadow-xs'
                       : 'text-slate-500'
@@ -124,7 +124,7 @@ export const HashTool: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setOutputFormat('base64')}
-                  className={`px-2 py-1 rounded-md transition-colors ${
+                  className={`px-2 py-1 rounded-md whitespace-nowrap shrink-0 transition-colors ${
                     outputFormat === 'base64'
                       ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-medium shadow-xs'
                       : 'text-slate-500'
@@ -135,7 +135,7 @@ export const HashTool: React.FC = () => {
               </div>
 
               {outputFormat === 'hex' && (
-                <label className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 cursor-pointer ml-1">
+                <label className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 cursor-pointer ml-1 whitespace-nowrap shrink-0">
                   <input
                     type="checkbox"
                     checked={isUppercase}

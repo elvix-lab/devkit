@@ -133,29 +133,29 @@ export const TimestampTool: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
             <button
               onClick={() => setIsRunning(!isRunning)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 transition-colors"
             >
               {isRunning ? (
                 <>
-                  <Pause className="w-3.5 h-3.5" />
+                  <Pause className="w-3.5 h-3.5 shrink-0" />
                   <span>暂停</span>
                 </>
               ) : (
                 <>
-                  <Play className="w-3.5 h-3.5 text-emerald-500" />
+                  <Play className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   <span>开始</span>
                 </>
               )}
             </button>
             <button
               onClick={() => handleCopy(Math.floor(currentTs / 1000), '秒级时间戳')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white shadow-xs whitespace-nowrap shrink-0"
               style={{ backgroundColor: 'var(--primary)' }}
             >
-              <Copy className="w-3.5 h-3.5" />
+              <Copy className="w-3.5 h-3.5 shrink-0" />
               <span>复制当前秒</span>
             </button>
           </div>
@@ -165,7 +165,7 @@ export const TimestampTool: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
           {/* Section 1: Timestamp to Date */}
           <div className="flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden p-4 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-wrap gap-2">
               <span className="font-semibold text-xs text-slate-800 dark:text-slate-100">
                 1. Unix 时间戳 ➔ 北京时间 / 国际标准时间
               </span>
