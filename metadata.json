@@ -1,0 +1,8 @@
+{
+  "name": "程序员在线工具箱 (DevTools Hub)",
+  "description": "开箱即用、纯前端安全计算、极致流畅的现代化在线开发者工具集 (DevTools Hub)。包含格式化转换、编解码、密码学加解密、网络与运维工具、图形及前端开发辅助工具。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

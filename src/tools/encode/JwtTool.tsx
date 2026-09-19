@@ -1,0 +1,343 @@
+import React, { useState, useEffect } from 'react';
+import { ToolLayout } from '../../components/common/ToolLayout';
+import { TOOLS_LIST } from '../registry';
+import { useApp } from '../../context/AppContext';
+import CryptoJS from 'crypto-js';
+import {
+  Copy,
+  ShieldCheck,
+  ShieldAlert,
+  Clock,
+  Key,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+} from 'lucide-react';
+
+const toolMeta = TOOLS_LIST.find((t) => t.id === 'jwt-debugger')!;
+
+export const JwtTool: React.FC = () => {
+  const { showToast } = useApp();
+  const [token, setToken] = useState(toolMeta.sampleInput || '');
+  const [secretKey, setSecretKey] = useState('secret');
+  const [isBase64Secret, setIsBase64Secret] = useState(false);
+
+  const [headerObj, setHeaderObj] = useState<any>(null);
+  const [payloadObj, setPayloadObj] = useState<any>(null);
+  const [signatureRaw, setSignatureRaw] = useState('');
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [signatureValid, setSignatureValid] = useState<boolean | null>(null);
+
+  const base64UrlDecode = (str: string) => {
+    let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (base64.length % 4) {
+      base64 += '=';
+    }
+    const decoded = atob(base64);
+    const bytes = new Uint8Array(decoded.length);
+    for (let i = 0; i < decoded.length; i++) {
+      bytes[i] = decoded.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  };
+
+  useEffect(() => {
+    if (!token.trim()) {
+      setHeaderObj(null);
+      setPayloadObj(null);
+      setSignatureRaw('');
+      setParseError(null);
+      setSignatureValid(null);
+      return;
+    }
+
+    const parts = token.trim().split('.');
+    if (parts.length !== 3) {
+      setParseError('JWT 格式必须由两个点分割的三个部分构成 (Header.Payload.Signature)');
+      return;
+    }
+
+    try {
+      const header = JSON.parse(base64UrlDecode(parts[0]));
+      const payload = JSON.parse(base64UrlDecode(parts[1]));
+      setHeaderObj(header);
+      setPayloadObj(payload);
+      setSignatureRaw(parts[2]);
+      setParseError(null);
+
+      // Verify HS256 signature if algorithm is HS256
+      if (header.alg === 'HS256' && secretKey) {
+        const message = `${parts[0]}.${parts[1]}`;
+        const key = isBase64Secret ? CryptoJS.enc.Base64.parse(secretKey) : secretKey;
+        const hash = CryptoJS.HmacSHA256(message, key);
+        const hashBase64 = CryptoJS.enc.Base64.stringify(hash)
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+        setSignatureValid(hashBase64 === parts[2]);
+      } else {
+        setSignatureValid(null);
+      }
+    } catch (err: any) {
+      setParseError(`解码失败: ${err.message}`);
+    }
+  }, [token, secretKey, isBase64Secret]);
+
+  const formatTimestamp = (ts: number) => {
+    if (!ts) return null;
+    const date = new Date(ts * 1000);
+    const now = Date.now();
+    const isExpired = date.getTime() < now;
+    const diffSec = Math.abs(Math.round((date.getTime() - now) / 1000));
+    const hours = Math.floor(diffSec / 3600);
+    const mins = Math.floor((diffSec % 3600) / 60);
+
+    return {
+      formatted: date.toLocaleString('zh-CN', { hour12: false }),
+      isExpired,
+      relative: isExpired
+        ? `已过期约 ${hours > 0 ? `${hours}小时` : ''}${mins}分钟前`
+        : `将在约 ${hours > 0 ? `${hours}小时` : ''}${mins}分钟后到期`,
+    };
+  };
+
+  const expInfo = payloadObj?.exp ? formatTimestamp(payloadObj.exp) : null;
+  const iatInfo = payloadObj?.iat ? formatTimestamp(payloadObj.iat) : null;
+
+  const handleCopy = (data: any) => {
+    navigator.clipboard.writeText(typeof data === 'string' ? data : JSON.stringify(data, null, 2));
+    showToast('已复制到剪贴板');
+  };
+
+  const parts = token.trim().split('.');
+
+  return (
+    <ToolLayout
+      tool={toolMeta}
+      onClear={() => {
+        setToken('');
+        setSecretKey('');
+      }}
+      onLoadSample={() => {
+        setToken(toolMeta.sampleInput || '');
+        setSecretKey('your-256-bit-secret');
+      }}
+      statusBar={
+        <div className="flex items-center gap-4 flex-wrap">
+          <span>算法 (alg): {headerObj?.alg || '未知'}</span>
+          <span>类型 (typ): {headerObj?.typ || 'JWT'}</span>
+          {expInfo && (
+            <span
+              className={
+                expInfo.isExpired
+                  ? 'text-rose-600 dark:text-rose-400 font-medium'
+                  : 'text-emerald-600 dark:text-emerald-400 font-medium'
+              }
+            >
+              过期时间 (exp): {expInfo.formatted} ({expInfo.relative})
+            </span>
+          )}
+        </div>
+      }
+    >
+      <div className="flex flex-col h-full gap-4">
+        {/* Token Input with color-coded syntax representation */}
+        <div className="flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
+              JWT 编码原始串 (Encoded Token)
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-rose-500 font-medium">Header</span>
+              <span className="text-slate-300">·</span>
+              <span className="text-purple-500 font-medium">Payload</span>
+              <span className="text-slate-300">·</span>
+              <span className="text-cyan-500 font-medium">Signature</span>
+            </div>
+          </div>
+          <div className="p-4">
+            <textarea
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder="在此粘贴形如 eyJhbGciOi... 的 JWT Token 字符串..."
+              className="w-full h-24 p-3 font-mono text-xs leading-relaxed bg-slate-50/60 dark:bg-slate-800/40 rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-800 dark:text-slate-200"
+              spellCheck={false}
+            />
+          </div>
+        </div>
+
+        {/* Error notice if any */}
+        {parseError && (
+          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{parseError}</span>
+          </div>
+        )}
+
+        {/* Breakdown Panels */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+          {/* Left: Decoded Header & Decoded Payload */}
+          <div className="flex flex-col gap-4">
+            {/* Header Box */}
+            <div className="flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-rose-200 dark:border-rose-900/50 shadow-sm overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2 border-b border-rose-200 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-950/30 text-xs">
+                <span className="font-semibold text-rose-700 dark:text-rose-400">
+                  HEADER: ALGORITHM & TOKEN TYPE
+                </span>
+                <button
+                  onClick={() => handleCopy(headerObj)}
+                  disabled={!headerObj}
+                  className="p-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <pre className="p-4 font-mono text-xs leading-relaxed overflow-x-auto text-slate-800 dark:text-slate-200">
+                {headerObj ? JSON.stringify(headerObj, null, 2) : '// 等待输入有效的 JWT...'}
+              </pre>
+            </div>
+
+            {/* Payload Box */}
+            <div className="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-purple-200 dark:border-purple-900/50 shadow-sm overflow-hidden min-h-[220px]">
+              <div className="flex items-center justify-between px-4 py-2 border-b border-purple-200 dark:border-purple-900/50 bg-purple-50/50 dark:bg-purple-950/30 text-xs">
+                <span className="font-semibold text-purple-700 dark:text-purple-400">
+                  PAYLOAD: DATA CLAIMS
+                </span>
+                <button
+                  onClick={() => handleCopy(payloadObj)}
+                  disabled={!payloadObj}
+                  className="p-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <pre className="p-4 font-mono text-xs leading-relaxed overflow-x-auto text-slate-800 dark:text-slate-200 flex-1">
+                {payloadObj ? JSON.stringify(payloadObj, null, 2) : '// 等待输入有效的 JWT...'}
+              </pre>
+            </div>
+          </div>
+
+          {/* Right: Claims Analysis & Signature Verification */}
+          <div className="flex flex-col gap-4">
+            {/* Claims Expiry Status Card */}
+            <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <Clock className="w-4 h-4 text-emerald-500" />
+                <span>标准时间戳 Claims 校验分析</span>
+              </div>
+
+              {expInfo ? (
+                <div
+                  className={`p-3 rounded-lg border text-xs flex items-center justify-between ${
+                    expInfo.isExpired
+                      ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300'
+                      : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
+                  <div>
+                    <div className="font-semibold">
+                      {expInfo.isExpired ? 'Token 已失效 (Expired)' : 'Token 在有效期内 (Active)'}
+                    </div>
+                    <div className="text-[11px] mt-0.5 opacity-90">
+                      过期时间: {expInfo.formatted} ({expInfo.relative})
+                    </div>
+                  </div>
+                  {expInfo.isExpired ? (
+                    <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                  )}
+                </div>
+              ) : (
+                <div className="text-xs text-slate-400">
+                  当前 Token Payload 中未声明 exp (过期时间) 字段
+                </div>
+              )}
+
+              {iatInfo && (
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  签发时间 (iat): {iatInfo.formatted}
+                </div>
+              )}
+            </div>
+
+            {/* Signature Verification Box */}
+            <div className="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-cyan-200 dark:border-cyan-900/50 shadow-sm overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2 border-b border-cyan-200 dark:border-cyan-900/50 bg-cyan-50/50 dark:bg-cyan-950/30 text-xs">
+                <span className="font-semibold text-cyan-700 dark:text-cyan-400">
+                  VERIFY SIGNATURE (HMAC-SHA256 验签)
+                </span>
+                {signatureValid !== null && (
+                  <span
+                    className={`inline-flex items-center gap-1 font-semibold ${
+                      signatureValid ? 'text-emerald-600' : 'text-rose-600'
+                    }`}
+                  >
+                    {signatureValid ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" /> 签名正确通过
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-3.5 h-3.5" /> 签名不匹配
+                      </>
+                    )}
+                  </span>
+                )}
+              </div>
+
+              <div className="p-4 space-y-3 text-xs">
+                <div>
+                  <label className="block text-slate-500 dark:text-slate-400 mb-1">
+                    用于验签的密钥 (Secret Key):
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={secretKey}
+                      onChange={(e) => setSecretKey(e.target.value)}
+                      placeholder="在此输入生成签名时使用的 secret 密钥..."
+                      className="flex-1 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    />
+                    <label className="flex items-center gap-1 text-slate-500 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isBase64Secret}
+                        onChange={(e) => setIsBase64Secret(e.target.checked)}
+                        className="rounded border-slate-300 text-emerald-500"
+                      />
+                      <span>Base64</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg text-slate-600 dark:text-slate-300 font-mono text-[11px] break-all leading-relaxed">
+                  HMACSHA256(
+                  <br />
+                  &nbsp;&nbsp;base64UrlEncode(header) + &quot;.&quot; +
+                  <br />
+                  &nbsp;&nbsp;base64UrlEncode(payload),
+                  <br />
+                  &nbsp;&nbsp;{secretKey ? `"${secretKey}"` : 'secret'}
+                  <br />
+                  )
+                </div>
+
+                {signatureRaw && (
+                  <div>
+                    <span className="text-slate-400 text-[11px] block mb-1">
+                      Token 中的原始签名字符串:
+                    </span>
+                    <div className="font-mono text-[11px] text-cyan-600 dark:text-cyan-400 break-all p-2 bg-slate-100 dark:bg-slate-800 rounded">
+                      {signatureRaw}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ToolLayout>
+  );
+};
