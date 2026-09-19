@@ -112,6 +112,7 @@ export const XmlHtmlTool: React.FC = () => {
   return (
     <ToolLayout
       tool={toolMeta}
+      showLayoutToggle={true}
       onClear={() => {
         setInput('');
         setOutput('');

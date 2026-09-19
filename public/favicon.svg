@@ -3,12 +3,7 @@
     <linearGradient id="fav_light_bg" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>
       <stop offset="60%" stop-color="#F0FDF4"/>
-      <stop offset="100%" stop-color="#E6FFFA"/>
-    </linearGradient>
-
-    <linearGradient id="fav_border" x1="32" y1="32" x2="480" y2="480" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#A7F3D0" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ECFDF5"/>
     </linearGradient>
 
     <linearGradient id="fav_left" x1="130" y1="170" x2="200" y2="340" gradientUnits="userSpaceOnUse">
@@ -27,8 +22,7 @@
     </linearGradient>
   </defs>
 
-  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#fav_light_bg)"/>
-  <rect x="24" y="24" width="464" height="464" rx="112" stroke="url(#fav_border)" stroke-width="8"/>
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#fav_light_bg)"/>
 
   <path
     d="M202 172L134 246C128.5 252 128.5 260 134 266L202 340"

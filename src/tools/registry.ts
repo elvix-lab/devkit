@@ -25,6 +25,7 @@ import {
   Activity,
   LayoutGrid,
   Waves,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { ToolCategory, ToolItem } from '../types';
 
@@ -127,7 +128,7 @@ export const TOOLS_LIST: ToolItem[] = [
     keywords: ['base64', 'encode', 'decode', 'image', 'dataurl', '编码', '解码', '图片转换'],
     icon: FileCode,
     badge: '常用',
-    sampleInput: `Hello, DevTools Hub! 程序员在线工具箱 - 纯前端安全极速计算。`,
+    sampleInput: `Hello, DevKit! 程序员在线工具箱 - 纯前端安全极速计算。`,
   },
   {
     id: 'url-encoder',
@@ -159,7 +160,7 @@ export const TOOLS_LIST: ToolItem[] = [
     keywords: ['html', 'entity', 'escape', 'unescape', 'xss', '转义', '实体'],
     icon: Code2,
     sampleInput: `<div class="container" id="main">
-  <h1>Welcome & Enjoy "DevTools Hub"!</h1>
+  <h1>Welcome & Enjoy "DevKit"!</h1>
   <p>Cost is < $50 & temperature > 25°C. © 2026 Developer's Paradise.</p>
 </div>`,
   },
@@ -184,7 +185,7 @@ export const TOOLS_LIST: ToolItem[] = [
     keywords: ['hash', 'md5', 'sha1', 'sha256', 'sha512', 'hmac', '散列', '哈希', '摘要'],
     icon: Hash,
     badge: '常用',
-    sampleInput: `DevTools Hub - Secure & Pure Client-side Engineering 2026`,
+    sampleInput: `DevKit - Secure & Pure Client-side Engineering 2026`,
   },
   {
     id: 'symmetric-crypto',
@@ -298,6 +299,16 @@ Charlie: charlie.test+filter@work.co.uk (Tel: 13588997766, IP: 172.16.254.1)`,
     sampleInput: `https://github.com/developer/devtools-hub`,
   },
   {
+    id: 'image-studio',
+    categoryId: 'graphics',
+    name: '图片格式转换、压缩与编辑',
+    nameEn: 'Image Converter, Compress & Editor',
+    description: '纯浏览器端本地极速处理，支持 ICO (Favicon多合一图标包)/PNG/JPG/WebP/AVIF/BMP/SVG 格式互转、质量与目标体积智能压缩、尺寸缩放与滤镜调色',
+    keywords: ['image', 'compress', 'convert', 'ico', 'favicon', 'webp', 'png', 'jpeg', 'svg', 'avif', 'bmp', 'edit', '图标制作', '图片压缩', '格式转换', '图片编辑'],
+    icon: ImageIcon,
+    badge: '推荐',
+  },
+  {
     id: 'color-converter',
     categoryId: 'graphics',
     name: '颜色转换与调色板',
@@ -324,7 +335,7 @@ Charlie: charlie.test+filter@work.co.uk (Tel: 13588997766, IP: 172.16.254.1)`,
     description: '统计字符、汉字、单词、行数、字节数，一键转换 camelCase、snake_case、kebab-case、PascalCase',
     keywords: ['text', 'count', 'words', 'camelcase', 'snake_case', 'kebab-case', '命名转换', '字数统计'],
     icon: Type,
-    sampleInput: `DevTools Hub is an open-source, client-side, zero-backend collection of essential utilities for software engineers!
+    sampleInput: `DevKit is an open-source, client-side, zero-backend collection of essential utilities for software engineers!
 支持中文字符统计与多种代码命名风格一键转换。`,
   },
   {

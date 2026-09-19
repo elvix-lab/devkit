@@ -67,6 +67,7 @@ export const SqlTool: React.FC = () => {
   return (
     <ToolLayout
       tool={toolMeta}
+      showLayoutToggle={true}
       onClear={() => {
         setInput('');
         setOutput('');

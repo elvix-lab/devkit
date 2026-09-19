@@ -26,7 +26,7 @@ const toolMeta =
     description: '统计字符、汉字、单词、行数、字节数，一键转换 camelCase、snake_case、kebab-case、PascalCase',
     keywords: ['text', 'count', 'words', 'camelcase', 'snake_case', 'kebab-case', '命名转换', '字数统计'],
     icon: Type,
-    sampleInput: `DevTools Hub is an open-source, client-side, zero-backend collection of essential utilities for software engineers!
+    sampleInput: `DevKit is an open-source, client-side, zero-backend collection of essential utilities for software engineers!
 支持中文字符统计与多种代码命名风格一键转换。
 欢迎体验极速、安全、无后端的开发者瑞士军刀。`,
   };

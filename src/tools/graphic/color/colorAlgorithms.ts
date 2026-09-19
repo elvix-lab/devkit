@@ -597,14 +597,49 @@ export async function renderCanvasPalettePng(
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Header Title
+  // Header Logo & Title
+  // 1. Draw Mini DevKit Logo Icon
+  const logoX = 24;
+  const logoY = 20;
+  const logoSize = 36;
+  ctx.save();
+  ctx.fillStyle = '#10B981';
+  ctx.beginPath();
+  ctx.roundRect(logoX, logoY, logoSize, logoSize, 9);
+  ctx.fill();
+
+  // Mini glyph inside logo
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  // Left bracket <
+  ctx.beginPath();
+  ctx.moveTo(logoX + 13, logoY + 11);
+  ctx.lineTo(logoX + 7, logoY + 18);
+  ctx.lineTo(logoX + 13, logoY + 25);
+  ctx.stroke();
+  // Center slash /
+  ctx.beginPath();
+  ctx.moveTo(logoX + 21, logoY + 10);
+  ctx.lineTo(logoX + 16, logoY + 26);
+  ctx.stroke();
+  // Right bracket >
+  ctx.beginPath();
+  ctx.moveTo(logoX + 23, logoY + 11);
+  ctx.lineTo(logoX + 29, logoY + 18);
+  ctx.lineTo(logoX + 23, logoY + 25);
+  ctx.stroke();
+  ctx.restore();
+
+  // 2. Title and metadata aligned to logo
   ctx.fillStyle = '#F8FAFC';
-  ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  ctx.fillText('DevKit Palette Studio', 24, 38);
+  ctx.font = 'bold 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  ctx.fillText('DevKit Palette Studio', 68, 34);
 
   ctx.fillStyle = '#94A3B8';
-  ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-  ctx.fillText(`Prefix: ${tokenPrefix}   ·   Base Color: ${baseHex.toUpperCase()}   ·   Algorithm: ${algorithm.toUpperCase()} (${steps.length} Steps)`, 24, 58);
+  ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  ctx.fillText(`Prefix: ${tokenPrefix}   ·   Base Color: ${baseHex.toUpperCase()}   ·   Algorithm: ${algorithm.toUpperCase()} (${steps.length} Steps)`, 68, 52);
 
   // Swatches
   const startX = 24;

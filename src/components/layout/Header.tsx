@@ -52,7 +52,7 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
 
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <div
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center p-0.5 shadow-2xs shrink-0 transition-transform active:scale-95 bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 overflow-hidden"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0 transition-transform active:scale-95"
           >
             <img src="/icon.svg" alt="DevKit Logo" className="w-full h-full object-contain" />
           </div>

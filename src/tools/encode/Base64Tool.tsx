@@ -121,6 +121,7 @@ export const Base64Tool: React.FC = () => {
   return (
     <ToolLayout
       tool={toolMeta}
+      showLayoutToggle={true}
       onClear={() => {
         setTextInput('');
         setTextOutput('');

@@ -12,6 +12,7 @@ interface ToolLayoutProps {
   onLoadSample?: () => void;
   extraActions?: React.ReactNode;
   statusBar?: React.ReactNode;
+  showLayoutToggle?: boolean;
 }
 
 export const ToolLayout: React.FC<ToolLayoutProps> = ({
@@ -21,6 +22,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   onLoadSample,
   extraActions,
   statusBar,
+  showLayoutToggle = false,
 }) => {
   const { isFavorite, toggleFavorite, layoutMode, toggleLayoutMode } = useApp();
   const Icon = tool.icon;
@@ -92,23 +94,25 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               </Button>
             )}
 
-            <Button
-              variant="secondary"
-              size="xs"
-              onClick={toggleLayoutMode}
-              title={layoutMode === 'split' ? '切换为上下布局' : '切换为左右分栏'}
-              leftIcon={
-                layoutMode === 'split' ? (
-                  <Rows2 className="w-3 h-3" />
-                ) : (
-                  <Columns2 className="w-3 h-3" />
-                )
-              }
-            >
-              <span className="hidden md:inline">
-                {layoutMode === 'split' ? '上下布局' : '左右分栏'}
-              </span>
-            </Button>
+            {showLayoutToggle && (
+              <Button
+                variant="secondary"
+                size="xs"
+                onClick={toggleLayoutMode}
+                title={layoutMode === 'split' ? '切换为上下布局' : '切换为左右分栏'}
+                leftIcon={
+                  layoutMode === 'split' ? (
+                    <Rows2 className="w-3 h-3" />
+                  ) : (
+                    <Columns2 className="w-3 h-3" />
+                  )
+                }
+              >
+                <span className="hidden md:inline">
+                  {layoutMode === 'split' ? '上下布局' : '左右分栏'}
+                </span>
+              </Button>
+            )}
 
             <Button
               variant="secondary"

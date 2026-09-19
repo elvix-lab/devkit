@@ -5,6 +5,7 @@ import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
 import { CommandPalette } from './components/layout/CommandPalette';
 import { ToastContainer } from './components/common/ToastContainer';
+import { AppLoader } from './components/layout/AppLoader';
 
 // Tool Components
 // 1. Format
@@ -37,7 +38,7 @@ import { HttpStatusTool } from './tools/devops/HttpStatusTool';
 // 5. Graphic & CSS
 import { QrTool } from './tools/graphic/QrTool';
 import { ColorTool } from './tools/graphic/ColorTool';
-import { ImageCompressTool } from './tools/graphic/ImageCompressTool';
+import { ImageStudioTool } from './tools/graphic/ImageStudioTool';
 import { CssGradientTool } from './tools/graphic/CssGradientTool';
 import { TextInspectorTool } from './tools/graphic/TextInspectorTool';
 import { AnimationCurveTool } from './tools/graphic/AnimationCurveTool';
@@ -107,8 +108,9 @@ const MainContent: React.FC = () => {
         return <QrTool />;
       case 'color-converter':
         return <ColorTool />;
+      case 'image-studio':
       case 'image-compressor':
-        return <ImageCompressTool />;
+        return <ImageStudioTool />;
       case 'css-gradient':
       case 'css-shadow':
         return <CssGradientTool />;
@@ -164,7 +166,9 @@ function AppLayout() {
 export function App() {
   return (
     <AppProvider>
-      <AppLayout />
+      <AppLoader>
+        <AppLayout />
+      </AppLoader>
     </AppProvider>
   );
 }

@@ -512,10 +512,10 @@ export const ColorTool: React.FC = () => {
               size="sm"
               onClick={handleExportCanvasImage}
               disabled={isExportingCanvas}
-              className="gap-1.5 text-xs whitespace-nowrap shrink-0"
+              leftIcon={<Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+              className="h-9 px-3 text-xs font-medium whitespace-nowrap shrink-0 flex items-center flex-row flex-nowrap gap-1.5"
             >
-              <Download className="w-3.5 h-3.5 text-emerald-500" />
-              <span>{isExportingCanvas ? '渲染长图中...' : '导出长图'}</span>
+              <span className="whitespace-nowrap shrink-0">{isExportingCanvas ? '渲染长图中...' : '导出长图'}</span>
             </Button>
           </div>
         </div>
@@ -1197,15 +1197,15 @@ export const ColorTool: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={handleExportCanvasImage}
                     disabled={isExportingCanvas}
-                    className="text-xs whitespace-nowrap shrink-0"
+                    leftIcon={<Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+                    className="text-xs font-medium whitespace-nowrap shrink-0 flex items-center flex-row flex-nowrap"
                   >
-                    <Download className="w-3.5 h-3.5 text-emerald-500" />
                     <span>导出高清 PNG 长图</span>
                   </Button>
                   <Button
@@ -1215,9 +1215,9 @@ export const ColorTool: React.FC = () => {
                       const svgStr = exportSvgPalette(colorSteps, tokenPrefix, hexColor, algorithm);
                       downloadFile(svgStr, `palette-${hexColor.replace('#', '')}.svg`, 'image/svg+xml');
                     }}
-                    className="text-xs whitespace-nowrap shrink-0"
+                    leftIcon={<Download className="w-3.5 h-3.5 text-cyan-500 shrink-0" />}
+                    className="text-xs font-medium whitespace-nowrap shrink-0 flex items-center flex-row flex-nowrap"
                   >
-                    <Download className="w-3.5 h-3.5 text-cyan-500" />
                     <span>下载 SVG 色板</span>
                   </Button>
                 </div>
