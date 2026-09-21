@@ -20,7 +20,9 @@ export interface ParsedCron {
   dayOfMonth: string;
   month: string;
   dayOfWeek: string;
+  year?: string;
   hasSeconds: boolean;
+  hasYear: boolean;
   isValid: boolean;
   error?: string;
 }
@@ -42,6 +44,7 @@ export function parseCronExpression(cron: string): ParsedCron {
       month: parts[3],
       dayOfWeek: parts[4],
       hasSeconds: false,
+      hasYear: false,
       isValid: true,
     };
   } else if (parts.length === 6) {
@@ -53,6 +56,20 @@ export function parseCronExpression(cron: string): ParsedCron {
       month: parts[4],
       dayOfWeek: parts[5],
       hasSeconds: true,
+      hasYear: false,
+      isValid: true,
+    };
+  } else if (parts.length === 7) {
+    return {
+      seconds: parts[0],
+      minutes: parts[1],
+      hours: parts[2],
+      dayOfMonth: parts[3],
+      month: parts[4],
+      dayOfWeek: parts[5],
+      year: parts[6],
+      hasSeconds: true,
+      hasYear: true,
       isValid: true,
     };
   }
@@ -63,8 +80,9 @@ export function parseCronExpression(cron: string): ParsedCron {
     month: '*',
     dayOfWeek: '*',
     hasSeconds: false,
+    hasYear: false,
     isValid: false,
-    error: 'Cron 表达式必须包含 5 个 (Linux) 或 6 个 (Quartz/Spring) 字段',
+    error: 'Cron 表达式必须包含 5 个 (Linux)、6 个 (Spring) 或 7 个 (Quartz含年) 字段',
   };
 }
 
@@ -72,9 +90,24 @@ export function parseCronExpression(cron: string): ParsedCron {
 export function explainCronChinese(parsed: ParsedCron): string {
   if (!parsed.isValid) return parsed.error || '无效的表达式';
 
-  const { seconds, minutes, hours, dayOfMonth, month, dayOfWeek, hasSeconds } = parsed;
+  const { seconds, minutes, hours, dayOfMonth, month, dayOfWeek, year, hasSeconds, hasYear } = parsed;
 
   const descParts: string[] = [];
+
+  // Year
+  if (hasYear && year && year !== '*' && year !== '?') {
+    if (year.includes('/')) {
+      const [start, step] = year.split('/');
+      descParts.push(`从 ${start} 年起每隔 ${step} 年`);
+    } else if (year.includes('-')) {
+      const [start, end] = year.split('-');
+      descParts.push(`在 ${start} 至 ${end} 年期间`);
+    } else if (year.includes(',')) {
+      descParts.push(`在 ${year} 年`);
+    } else {
+      descParts.push(`在 ${year} 年`);
+    }
+  }
 
   // Month
   if (month === '*') {
@@ -260,8 +293,10 @@ export function calculateNextExecutions(cron: string, count: number = 10): NextR
     const domMatch = matchField(dom, parsed.dayOfMonth, 1);
     const monMatch = matchField(mon, parsed.month, 1);
     const dowMatch = matchDayOfWeek(current, parsed.dayOfWeek);
+    const yr = current.getFullYear();
+    const yearMatch = parsed.hasYear && parsed.year ? matchField(yr, parsed.year, 1970) : true;
 
-    if (secMatch && minMatch && hrMatch && domMatch && monMatch && dowMatch) {
+    if (secMatch && minMatch && hrMatch && domMatch && monMatch && dowMatch && yearMatch) {
       const d = new Date(current);
       results.push({
         date: d,

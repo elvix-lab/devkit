@@ -312,7 +312,7 @@ export const PasswordTool: React.FC = () => {
             </div>
 
             {/* Generated Passwords List */}
-            <div className="lg:col-span-2 flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div className="lg:col-span-2 flex flex-col min-h-[240px] bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">
                   生成结果列表 ({passwords.length})
@@ -435,7 +435,7 @@ export const PasswordTool: React.FC = () => {
             </div>
 
             {/* List */}
-            <div className="lg:col-span-2 flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div className="lg:col-span-2 flex flex-col min-h-[240px] bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">
                   生成标识符列表 ({uuids.length})

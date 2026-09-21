@@ -134,7 +134,7 @@ export const SqlTool: React.FC = () => {
           }`}
         >
           {/* Input */}
-          <div className="flex flex-col flex-1 min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden">
+          <div className="flex flex-col flex-1 min-h-[240px] sm:min-h-[280px] lg:min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden">
             <div className="flex items-center justify-between px-3.5 py-2 border-b border-slate-200/90 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-800/40 text-xs shrink-0">
               <span className="font-semibold text-slate-700 dark:text-slate-200">
                 原始 SQL 语句
@@ -151,7 +151,7 @@ export const SqlTool: React.FC = () => {
           </div>
 
           {/* Output */}
-          <div className="flex flex-col flex-1 min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden">
+          <div className="flex flex-col flex-1 min-h-[240px] sm:min-h-[280px] lg:min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden">
             <div className="flex items-center justify-between px-3.5 py-2 border-b border-slate-200/90 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-800/40 text-xs shrink-0">
               <span className="font-semibold text-slate-700 dark:text-slate-200">
                 美化格式化 SQL

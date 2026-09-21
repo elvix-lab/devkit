@@ -143,15 +143,15 @@ export const UnicodeTool: React.FC = () => {
 
         {/* Character Code Inspection Table */}
         {charDetails.length > 0 && (
-          <div className="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <div className="flex-1 min-h-[240px] flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-700 dark:text-slate-200 shrink-0">
               <Table className="w-4 h-4 text-emerald-500" />
               <span>字符编码对照表 (Unicode / ASCII / 十进制 / 十六进制 / 二进制 / UTF-8)</span>
             </div>
-            <div className="flex-1 overflow-x-auto max-h-[300px]">
+            <div className="flex-1 min-h-0 overflow-auto">
               <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 text-slate-500 font-medium">
+                <thead className="sticky top-0 bg-slate-100 dark:bg-slate-850 shadow-2xs z-10">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 font-medium">
                     <th className="p-2.5 w-12 text-center">#</th>
                     <th className="p-2.5">字符</th>
                     <th className="p-2.5 font-mono">十进制 (Decimal)</th>

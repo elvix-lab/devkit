@@ -1107,7 +1107,7 @@ export const ImageStudioTool: React.FC = () => {
 
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="flex-1 flex items-center justify-center p-4 bg-slate-100/70 dark:bg-slate-950/60 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 relative overflow-hidden group cursor-pointer"
+              className="flex-1 flex items-center justify-center p-4 bg-slate-100/70 dark:bg-slate-950/60 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 relative overflow-hidden group cursor-pointer min-h-[220px]"
             >
               {srcImage ? (
                 <img

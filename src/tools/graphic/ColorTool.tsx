@@ -441,12 +441,12 @@ export const ColorTool: React.FC = () => {
                   type="text"
                   value={hexColor}
                   onChange={(e) => updateColor(e.target.value)}
-                  className="w-28 sm:w-32 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 font-mono font-bold text-sm text-slate-900 dark:text-white uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  className="h-9 w-28 sm:w-32 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 font-mono font-bold text-sm text-slate-900 dark:text-white uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                   maxLength={7}
                 />
                 <button
                   onClick={handleEyeDropper}
-                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors shrink-0"
+                  className="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors shrink-0 cursor-pointer"
                   title="EyeDropper 屏幕吸色"
                 >
                   <Pipette className="w-4 h-4 text-emerald-500" />
@@ -456,7 +456,7 @@ export const ColorTool: React.FC = () => {
                     const randomHex = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
                     updateColor(randomHex);
                   }}
-                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors shrink-0"
+                  className="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors shrink-0 cursor-pointer"
                   title="随机色彩推演"
                 >
                   <RefreshCw className="w-4 h-4 text-slate-500" />
@@ -468,11 +468,11 @@ export const ColorTool: React.FC = () => {
           {/* Right Action Stack: Undo/Redo & Color Blindness Simulator */}
           <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap shrink-0">
             {/* Undo / Redo */}
-            <div className="flex items-center bg-slate-100 dark:bg-slate-800/60 rounded-xl p-1 border border-slate-200 dark:border-slate-700/60 shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 onClick={undo}
                 disabled={historyIndex <= 0}
-                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0 cursor-pointer"
                 title="撤销 (Undo)"
               >
                 <Undo2 className="w-4 h-4" />
@@ -480,7 +480,7 @@ export const ColorTool: React.FC = () => {
               <button
                 onClick={redo}
                 disabled={historyIndex >= history.length - 1}
-                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0 cursor-pointer"
                 title="重做 (Redo)"
               >
                 <Redo2 className="w-4 h-4" />
@@ -488,7 +488,7 @@ export const ColorTool: React.FC = () => {
             </div>
 
             {/* Color Blindness Simulation Selector */}
-            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/60 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/60 shrink-0">
+            <div className="h-9 flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/60 px-3 rounded-xl border border-slate-200 dark:border-slate-700/60 shrink-0">
               <Eye className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span className="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
                 色盲模拟:
@@ -513,9 +513,9 @@ export const ColorTool: React.FC = () => {
               onClick={handleExportCanvasImage}
               disabled={isExportingCanvas}
               leftIcon={<Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
-              className="h-9 px-3 text-xs font-medium whitespace-nowrap shrink-0 flex items-center flex-row flex-nowrap gap-1.5"
+              className="h-9 px-3 text-xs font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
             >
-              <span className="whitespace-nowrap shrink-0">{isExportingCanvas ? '渲染长图中...' : '导出长图'}</span>
+              {isExportingCanvas ? '渲染长图中...' : '导出长图'}
             </Button>
           </div>
         </div>
@@ -1204,9 +1204,9 @@ export const ColorTool: React.FC = () => {
                     onClick={handleExportCanvasImage}
                     disabled={isExportingCanvas}
                     leftIcon={<Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
-                    className="text-xs font-medium whitespace-nowrap shrink-0 flex items-center flex-row flex-nowrap"
+                    className="text-xs font-medium whitespace-nowrap shrink-0"
                   >
-                    <span>导出高清 PNG 长图</span>
+                    导出高清 PNG 长图
                   </Button>
                   <Button
                     variant="outline"
@@ -1216,9 +1216,9 @@ export const ColorTool: React.FC = () => {
                       downloadFile(svgStr, `palette-${hexColor.replace('#', '')}.svg`, 'image/svg+xml');
                     }}
                     leftIcon={<Download className="w-3.5 h-3.5 text-cyan-500 shrink-0" />}
-                    className="text-xs font-medium whitespace-nowrap shrink-0 flex items-center flex-row flex-nowrap"
+                    className="text-xs font-medium whitespace-nowrap shrink-0"
                   >
-                    <span>下载 SVG 色板</span>
+                    下载 SVG 色板
                   </Button>
                 </div>
               </div>
@@ -1411,10 +1411,10 @@ export const ColorTool: React.FC = () => {
                     size="sm"
                     onClick={handleExportThemesJson}
                     disabled={savedThemes.length === 0}
+                    leftIcon={<Share2 className="w-3.5 h-3.5 text-blue-500 shrink-0" />}
                     className="text-xs whitespace-nowrap shrink-0"
                   >
-                    <Share2 className="w-3.5 h-3.5 text-blue-500" />
-                    <span>导出 JSON</span>
+                    导出 JSON
                   </Button>
                   <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-colors">
                     <input

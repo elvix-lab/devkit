@@ -320,7 +320,7 @@ export const JsonTool: React.FC = () => {
           }`}
         >
           {/* Input Panel */}
-          <div className="flex flex-col flex-1 min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden">
+          <div className="flex flex-col flex-1 min-h-[240px] sm:min-h-[280px] lg:min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden">
             <div className="flex items-center justify-between px-3.5 py-2 border-b border-slate-200/90 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-800/40 text-xs shrink-0">
               <span className="font-semibold text-slate-700 dark:text-slate-200">
                 输入 JSON 数据
@@ -337,7 +337,7 @@ export const JsonTool: React.FC = () => {
           </div>
 
           {/* Output Panel */}
-          <div className="flex flex-col flex-1 min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden">
+          <div className="flex flex-col flex-1 min-h-[240px] sm:min-h-[280px] lg:min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden">
             <div className="flex items-center justify-between px-3 sm:px-3.5 py-2 border-b border-slate-200/90 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-800/40 text-xs flex-wrap gap-2 shrink-0">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">

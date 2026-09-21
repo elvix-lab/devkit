@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Code2,
   Palette,
+  Pipette,
   Layers,
   Activity,
   Check,
@@ -293,24 +294,89 @@ ${paths}
               />
             </div>
 
-            {/* Color */}
-            <div>
-              <label className="block text-slate-600 dark:text-slate-300 mb-1 font-medium">
-                波浪色彩
-              </label>
+            {/* Wave Color Designer */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <Palette className="w-3.5 h-3.5 text-emerald-500" />
+                  波浪色彩与色板
+                </span>
+                <span className="font-mono text-[11px] text-slate-400 uppercase">
+                  {baseColor}
+                </span>
+              </div>
+
+              {/* Main color input bar */}
               <div className="flex items-center gap-2">
-                <input
-                  type="color"
-                  value={baseColor}
-                  onChange={(e) => setBaseColor(e.target.value)}
-                  className="w-7 h-7 rounded-lg cursor-pointer border-0 p-0"
-                />
-                <input
-                  type="text"
-                  value={baseColor}
-                  onChange={(e) => setBaseColor(e.target.value)}
-                  className="w-24 px-2 py-1 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs text-slate-800 dark:text-slate-200"
-                />
+                <div className="relative flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 transition-colors flex-1 min-w-0">
+                  <div
+                    className="w-5 h-5 rounded-full ring-2 ring-white dark:ring-slate-900 shadow-2xs shrink-0 cursor-pointer overflow-hidden relative"
+                    style={{ backgroundColor: baseColor }}
+                    title="点击打开系统调色盘"
+                  >
+                    <input
+                      type="color"
+                      value={baseColor}
+                      onChange={(e) => setBaseColor(e.target.value)}
+                      className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    value={baseColor}
+                    onChange={(e) => setBaseColor(e.target.value)}
+                    placeholder="#10b981"
+                    maxLength={7}
+                    className="w-full bg-transparent font-mono text-xs font-bold text-slate-800 dark:text-slate-200 uppercase focus:outline-none"
+                  />
+                  {'EyeDropper' in window && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const dropper = new (window as any).EyeDropper();
+                          const result = await dropper.open();
+                          if (result?.sRGBHex) {
+                            setBaseColor(result.sRGBHex);
+                            showToast(`已吸取颜色: ${result.sRGBHex}`);
+                          }
+                        } catch {}
+                      }}
+                      className="p-1 rounded-md text-slate-400 hover:text-emerald-500 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors shrink-0 cursor-pointer"
+                      title="屏幕吸色"
+                    >
+                      <Pipette className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Curated quick color swatches */}
+              <div className="flex items-center gap-1.5 pt-0.5 overflow-x-auto no-scrollbar">
+                {[
+                  { name: '翠绿', color: '#10b981' },
+                  { name: '海青', color: '#06b6d4' },
+                  { name: '科技蓝', color: '#3b82f6' },
+                  { name: '靛蓝', color: '#6366f1' },
+                  { name: '魅紫', color: '#8b5cf6' },
+                  { name: '赤霞', color: '#f43f5e' },
+                  { name: '暖橙', color: '#f97316' },
+                  { name: '金珀', color: '#f59e0b' },
+                  { name: '玄青', color: '#0f172a' },
+                ].map((swatch) => (
+                  <button
+                    key={swatch.color}
+                    type="button"
+                    onClick={() => setBaseColor(swatch.color)}
+                    title={swatch.name}
+                    className={`w-5 h-5 rounded-full transition-transform hover:scale-115 shrink-0 cursor-pointer ${
+                      baseColor.toLowerCase() === swatch.color.toLowerCase()
+                        ? 'ring-2 ring-emerald-500 ring-offset-2 dark:ring-offset-slate-900 scale-110 shadow-xs'
+                        : 'border border-black/10 dark:border-white/10'
+                    }`}
+                    style={{ backgroundColor: swatch.color }}
+                  />
+                ))}
               </div>
             </div>
           </div>

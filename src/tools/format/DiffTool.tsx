@@ -150,7 +150,7 @@ export const DiffTool: React.FC = () => {
               value={oldText}
               onChange={(e) => setOldText(e.target.value)}
               placeholder="粘贴旧版本文本或代码..."
-              className="w-full h-44 p-3 font-mono text-xs leading-relaxed bg-transparent resize-none focus:outline-none text-slate-800 dark:text-slate-200"
+              className="w-full h-56 sm:h-60 lg:h-48 p-3.5 font-mono text-xs leading-relaxed bg-transparent resize-none focus:outline-none text-slate-800 dark:text-slate-200"
               spellCheck={false}
             />
           </div>
@@ -167,7 +167,7 @@ export const DiffTool: React.FC = () => {
               value={newText}
               onChange={(e) => setNewText(e.target.value)}
               placeholder="粘贴新版本文本或代码..."
-              className="w-full h-44 p-3 font-mono text-xs leading-relaxed bg-transparent resize-none focus:outline-none text-slate-800 dark:text-slate-200"
+              className="w-full h-56 sm:h-60 lg:h-48 p-3.5 font-mono text-xs leading-relaxed bg-transparent resize-none focus:outline-none text-slate-800 dark:text-slate-200"
               spellCheck={false}
             />
           </div>

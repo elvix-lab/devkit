@@ -211,7 +211,7 @@ export const UrlTool: React.FC = () => {
               parseUrl(e.target.value);
             }}
             placeholder="在此输入完整的 URL 链接，如 https://api.example.com/search?q=devtools&lang=zh..."
-            className="w-full h-20 p-3 font-mono text-xs leading-relaxed bg-slate-50/60 dark:bg-slate-800/40 rounded-lg border border-slate-200 dark:border-slate-700/80 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-800 dark:text-slate-200"
+            className="w-full min-h-[96px] h-24 p-3 font-mono text-xs leading-relaxed bg-slate-50/60 dark:bg-slate-800/40 rounded-lg border border-slate-200 dark:border-slate-700/80 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-800 dark:text-slate-200"
             spellCheck={false}
           />
         </div>
