@@ -6,6 +6,7 @@ import { Sidebar } from './components/layout/Sidebar';
 import { CommandPalette } from './components/layout/CommandPalette';
 import { ToastContainer } from './components/common/ToastContainer';
 import { AppLoader } from './components/layout/AppLoader';
+import { UpdateNotifier } from './components/common/UpdateNotifier';
 
 // Tool Components
 // 1. Format
@@ -159,6 +160,7 @@ function AppLayout() {
       </div>
       <CommandPalette />
       <ToastContainer />
+      <UpdateNotifier />
     </div>
   );
 }

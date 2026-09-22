@@ -1,21 +1,28 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { createVersionFilePlugin } from './scripts/plugins/versionPlugin';
 
 export default defineConfig(() => {
+  const appVersion = process.env.npm_package_version || '1.0.1';
+
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+    },
     plugins: [
       react(),
       tailwindcss(),
+      createVersionFilePlugin(),
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         includeAssets: ['favicon.ico', 'icon.svg'],
         manifest: {
           id: '/',
-          name: 'DevTools Hub - 程序员在线工具箱',
-          short_name: 'DevTools',
+          name: 'DevKit - 程序员在线工具箱',
+          short_name: 'DevKit',
           description: '开箱即用、零后端、纯前端客户端计算的极速程序员小工具合集',
           theme_color: '#10b981',
           background_color: '#0f172a',
