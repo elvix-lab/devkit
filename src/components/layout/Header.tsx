@@ -149,12 +149,18 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
           </button>
 
           {paletteOpen && (
-            <div className="absolute right-0 mt-2 w-64 p-3 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 z-50 animate-in fade-in zoom-in-95">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2.5">
+            <div
+              className={`absolute right-0 mt-2 w-72 sm:w-80 p-2.5 rounded-2xl shadow-xl border z-50 animate-in fade-in zoom-in-95 select-none ${
+                crystalGlass
+                  ? 'bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-white/60 dark:border-white/10 shadow-2xl'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 px-1.5 pt-1 pb-2 mb-1 border-b border-slate-100 dark:border-slate-800/80">
                 <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
                 <span>品牌主题色彩 ({THEME_PRESETS.length} 种预设)</span>
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {THEME_PRESETS.map((preset) => {
                   const active = themeColor === preset.id;
                   const isFrost = preset.id === 'frost';
@@ -166,36 +172,34 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
                         setPaletteOpen(false);
                         showToast(`已切换至「${preset.name}」主题`, 'info');
                       }}
-                      className={`w-full flex items-center justify-between p-2 rounded-xl text-left text-xs transition-all ${
+                      className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
                         active
-                          ? 'bg-slate-100 dark:bg-slate-800 font-semibold'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                          ? 'bg-slate-100/90 dark:bg-slate-800/90 ring-1 ring-slate-200/80 dark:ring-slate-700/80'
+                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <span
-                          className="w-4 h-4 rounded-full shadow-sm shrink-0 flex items-center justify-center text-white relative"
+                          className="w-4 h-4 rounded-full shadow-2xs shrink-0 ring-1 ring-black/10 dark:ring-white/10"
                           style={{ backgroundColor: preset.color }}
-                        >
-                          {active && <Check className="w-2.5 h-2.5" />}
-                        </span>
-                        <div>
-                          <div className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                            <span>{preset.name}</span>
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-800 dark:text-slate-100">
+                            <span className="truncate">{preset.name}</span>
                             {isFrost && (
-                              <span className="px-1 py-0.2 rounded text-[9px] font-medium bg-cyan-100 dark:bg-cyan-900/60 text-cyan-700 dark:text-cyan-300">
+                              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-cyan-100 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-300 border border-cyan-300/70 dark:border-cyan-700/70 shrink-0 whitespace-nowrap leading-none">
                                 ❄️ 冰雪
                               </span>
                             )}
                           </div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[11px] text-slate-400 dark:text-slate-400/90 leading-tight mt-0.5 truncate">
                             {preset.description}
                           </div>
                         </div>
                       </div>
-                      <span className="font-mono text-[10px] text-slate-400">
-                        {preset.color}
-                      </span>
+                      {active && (
+                        <Check className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0 ml-2" />
+                      )}
                     </button>
                   );
                 })}
