@@ -1,12 +1,19 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import fs from 'fs';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { createVersionFilePlugin } from './scripts/plugins/versionPlugin';
 
 export default defineConfig(() => {
-  const appVersion = process.env.npm_package_version || '1.0.1';
+  let appVersion = '1.1.0';
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
+    if (pkg.version) appVersion = pkg.version;
+  } catch {
+    // fallback
+  }
 
   return {
     define: {

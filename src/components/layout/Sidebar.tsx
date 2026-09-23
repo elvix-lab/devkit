@@ -85,6 +85,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
     favorites,
     sidebarCollapsed,
     toggleSidebar,
+    crystalGlass,
   } = useApp();
 
   const [sidebarFilter, setSidebarFilter] = useState('');
@@ -124,7 +125,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
   };
 
   const content = (
-    <div className="flex flex-col h-full bg-white dark:bg-slate-900 select-none border-r border-slate-200/90 dark:border-slate-800/90">
+    <div
+      className={`flex flex-col h-full select-none border-r transition-all duration-300 ${
+        crystalGlass
+          ? 'bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border-white/40 dark:border-white/10'
+          : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800/90'
+      }`}
+    >
       {/* Search Filter in Sidebar */}
       {!sidebarCollapsed && (
         <div className="p-3 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50">
@@ -435,8 +442,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
         {!sidebarCollapsed && (
           <div className="p-2 mb-2 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400 shadow-2xs">
             <div className="flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300 mb-0.5">
-              <Shield className="w-3.5 h-3.5 text-emerald-500" />
-              <span>纯本地计算保障</span>
+              <Shield className={`w-3.5 h-3.5 ${crystalGlass ? 'text-cyan-400' : 'text-emerald-500'}`} />
+              <span>{crystalGlass ? '冰晶离线安全保障' : '纯本地计算保障'}</span>
             </div>
             <span>所有编解码与分析均在浏览器端运行</span>
           </div>

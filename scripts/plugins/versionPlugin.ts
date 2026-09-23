@@ -151,7 +151,7 @@ export function createVersionFilePlugin(): Plugin {
       const latestChangelog = changelogs.find((c) => c.version === version) || changelogs[0];
 
       const versionData: VersionData = {
-        version: process.env.npm_package_version || version,
+        version: version,
         buildTime: Date.now(),
         releaseDate: latestChangelog?.date || new Date().toISOString().split('T')[0],
         title: latestChangelog?.title || `v${version} 升级发布`,

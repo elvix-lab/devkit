@@ -3,11 +3,12 @@ import { ThemeColor, ThemeMode } from '../types';
 import { executeThemeTransition } from '../utils/themeTransition';
 
 export const THEME_COLOR_PRESETS = [
+  { id: 'frost' as const, name: '艾莎冰晶 (Elsa Frost)', color: '#06B6D4', description: '冰雪奇缘专属，阿伦黛尔冰晶蔚蓝' },
   { id: 'emerald' as const, name: '极客绿 (Emerald)', color: '#10B981', description: '经典终端科技绿，极客首选' },
   { id: 'gold' as const, name: '曜石金 (Gold)', color: '#F59E0B', description: '温润明亮，琥珀暖金尊贵质感' },
   { id: 'rose' as const, name: '绯焰红 (Crimson)', color: '#F43F5E', description: '赤霞醒目，热情活力现代风尚' },
   { id: 'blue' as const, name: '深海蓝 (Navy)', color: '#3B82F6', description: '严谨沉稳，标准 IDE 质感' },
-  { id: 'violet' as const, name: '紫罗兰 (Violet)', color: '#8B5CF6', description: '暗夜霓虹，个性与现代' },
+  { id: 'violet' as const, name: '冰魄紫 (Arendelle Violet)', color: '#8B5CF6', description: '北欧极光，梦幻魔法国度' },
 ];
 
 /**
@@ -18,10 +19,10 @@ export function useTheme() {
   const [themeColor, setThemeColorState] = useState<ThemeColor>(() => {
     const saved = localStorage.getItem('devtools_theme_color');
     if (saved === 'teal') return 'gold';
-    if (saved === 'emerald' || saved === 'gold' || saved === 'rose' || saved === 'blue' || saved === 'violet') {
+    if (saved === 'frost' || saved === 'emerald' || saved === 'gold' || saved === 'rose' || saved === 'blue' || saved === 'violet') {
       return saved as ThemeColor;
     }
-    return 'emerald';
+    return 'frost';
   });
 
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {

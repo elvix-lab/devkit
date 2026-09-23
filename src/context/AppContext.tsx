@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { ThemeColor, ThemeMode, LayoutMode, ToastMessage } from '../types';
 import { useTheme, THEME_COLOR_PRESETS } from '../hooks/useTheme';
 import { TOOLS_LIST } from '../tools/registry';
+import { CrystalSparkleOverlay } from '../components/common/CrystalSparkleOverlay';
 
 export const THEME_PRESETS = THEME_COLOR_PRESETS;
 
@@ -25,6 +26,8 @@ interface AppContextType {
   layoutMode: LayoutMode;
   setLayoutMode: (mode: LayoutMode) => void;
   toggleLayoutMode: () => void;
+  crystalGlass: boolean;
+  toggleCrystalGlass: () => void;
   commandPaletteOpen: boolean;
   setCommandPaletteOpen: (open: boolean) => void;
   toasts: ToastMessage[];
@@ -72,6 +75,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [layoutMode, setLayoutModeState] = useState<LayoutMode>(() => {
     return (localStorage.getItem('devtools_layout_mode') as LayoutMode) || 'split';
   });
+
+  // iOS 26 水晶玻璃拟物态 UI 开关与冰雪奇缘 Sparkle 特效
+  const [crystalGlass, setCrystalGlass] = useState<boolean>(() => {
+    return localStorage.getItem('devtools_crystal_glass') === 'true';
+  });
+  const [sparkleActive, setSparkleActive] = useState(false);
 
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -122,6 +131,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     localStorage.setItem('devtools_layout_mode', layoutMode);
   }, [layoutMode]);
+
+  // 同步 crystal-glass 类名至 html 标签
+  useEffect(() => {
+    localStorage.setItem('devtools_crystal_glass', String(crystalGlass));
+    if (crystalGlass) {
+      document.documentElement.classList.add('crystal-glass');
+    } else {
+      document.documentElement.classList.remove('crystal-glass');
+    }
+  }, [crystalGlass]);
+
+  const toggleCrystalGlass = () => {
+    // 触发冰雪奇缘水晶变身 Sparkle 特效
+    setSparkleActive(true);
+    setCrystalGlass((prev) => {
+      const next = !prev;
+      if (next) {
+        // 自动适配冰雪奇缘专属「艾莎冰晶」主题色
+        setThemeColor('frost');
+      }
+      setTimeout(() => {
+        showToast(
+          next ? '❄️ 已开启「冰雪奇缘 · 水晶玻璃」主题全域浸润' : '已切换为高对比度极简工程模式',
+          'success',
+          next ? 'Frozen Crystal Theme' : 'Standard Mode'
+        );
+      }, 300);
+      return next;
+    });
+  };
 
   // Global Keyboard shortcuts (Cmd/Ctrl + K, etc.)
   useEffect(() => {
@@ -208,6 +247,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         layoutMode,
         setLayoutMode,
         toggleLayoutMode,
+        crystalGlass,
+        toggleCrystalGlass,
         commandPaletteOpen,
         setCommandPaletteOpen,
         toasts,
@@ -215,6 +256,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         removeToast,
       }}
     >
+      {/* 冰雪奇缘水晶变换 Sparkle 特效全屏遮罩 */}
+      <CrystalSparkleOverlay
+        active={sparkleActive}
+        onFinish={() => setSparkleActive(false)}
+      />
       {children}
     </AppContext.Provider>
   );

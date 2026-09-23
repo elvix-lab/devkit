@@ -13,6 +13,7 @@ import {
   Sparkles,
   Command,
   History,
+  Snowflake,
 } from 'lucide-react';
 
 export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileMenuClick }) => {
@@ -21,6 +22,8 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
     setThemeColor,
     themeMode,
     toggleThemeMode,
+    crystalGlass,
+    toggleCrystalGlass,
     setCommandPaletteOpen,
     showToast,
   } = useApp();
@@ -40,7 +43,13 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
   }, []);
 
   return (
-    <header className="h-14 sm:h-16 shrink-0 border-b border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md z-30 px-3 sm:px-5 md:px-6 flex items-center justify-between gap-2 sm:gap-4 select-none">
+    <header
+      className={`h-14 sm:h-16 shrink-0 border-b z-30 px-3 sm:px-5 md:px-6 flex items-center justify-between gap-2 sm:gap-4 select-none transition-all duration-300 ${
+        crystalGlass
+          ? 'bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border-white/40 dark:border-white/10 shadow-xs'
+          : 'bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-slate-200/90 dark:border-slate-800/90'
+      }`}
+    >
       {/* Left: Mobile Menu & Brand */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
@@ -53,25 +62,40 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
 
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <div
-            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0 transition-transform active:scale-95"
+            className="relative w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0 transition-transform active:scale-95"
           >
             <img src="/icon.svg" alt="DevKit Logo" className="w-full h-full object-contain" />
+            {crystalGlass && (
+              <span className="absolute -top-1 -right-1 text-[11px] select-none animate-spin" style={{ animationDuration: '8s' }}>
+                ❄️
+              </span>
+            )}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
-                DevKit
+              <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate flex items-center gap-1">
+                <span>DevKit</span>
+                {crystalGlass && (
+                  <span className="hidden xl:inline text-[11px] font-medium text-cyan-500 dark:text-cyan-300 font-sans">
+                    · 冰雪之境
+                  </span>
+                )}
               </span>
               <button
                 onClick={() => window.dispatchEvent(new CustomEvent('devkit:open-changelog'))}
                 title="点击查看版本更新历史与变更清单"
-                className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 dark:hover:bg-emerald-500/30 transition-all cursor-pointer shadow-2xs"
+                className={`hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold transition-all cursor-pointer shadow-2xs ${
+                  crystalGlass
+                    ? 'bg-cyan-500/15 dark:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/25'
+                    : 'bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 dark:hover:bg-emerald-500/30'
+                }`}
               >
+                {crystalGlass && <Snowflake className="w-2.5 h-2.5 animate-pulse text-cyan-400" />}
                 <span>{typeof __APP_VERSION__ !== 'undefined' ? `v${__APP_VERSION__}` : 'v1.0.2'}</span>
               </button>
             </div>
             <p className="text-[11px] text-slate-400 hidden lg:block truncate leading-none mt-0.5">
-              程序员在线工具箱 · 纯前端安全极速
+              {crystalGlass ? '冰雪水晶奇缘 · 纯前端离线安全极速' : '程序员在线工具箱 · 纯前端安全极速'}
             </p>
           </div>
         </div>
@@ -128,11 +152,12 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
             <div className="absolute right-0 mt-2 w-64 p-3 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 z-50 animate-in fade-in zoom-in-95">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2.5">
                 <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-                <span>品牌主题色彩 (4 种预设)</span>
+                <span>品牌主题色彩 ({THEME_PRESETS.length} 种预设)</span>
               </div>
               <div className="space-y-1.5">
                 {THEME_PRESETS.map((preset) => {
                   const active = themeColor === preset.id;
+                  const isFrost = preset.id === 'frost';
                   return (
                     <button
                       key={preset.id}
@@ -149,14 +174,19 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
                     >
                       <div className="flex items-center gap-2.5">
                         <span
-                          className="w-4 h-4 rounded-full shadow-sm shrink-0 flex items-center justify-center text-white"
+                          className="w-4 h-4 rounded-full shadow-sm shrink-0 flex items-center justify-center text-white relative"
                           style={{ backgroundColor: preset.color }}
                         >
                           {active && <Check className="w-2.5 h-2.5" />}
                         </span>
                         <div>
-                          <div className="text-slate-800 dark:text-slate-200">
-                            {preset.name}
+                          <div className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                            <span>{preset.name}</span>
+                            {isFrost && (
+                              <span className="px-1 py-0.2 rounded text-[9px] font-medium bg-cyan-100 dark:bg-cyan-900/60 text-cyan-700 dark:text-cyan-300">
+                                ❄️ 冰雪
+                              </span>
+                            )}
                           </div>
                           <div className="text-[10px] text-slate-400">
                             {preset.description}
@@ -185,6 +215,26 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
             <Sun className="w-4 h-4 text-amber-400 transition-transform duration-200 hover:rotate-45" />
           ) : (
             <Moon className="w-4 h-4 text-slate-600 transition-transform duration-200 hover:-rotate-12" />
+          )}
+        </button>
+
+        {/* Crystal Glass (iOS 26 玻璃质感) Switcher */}
+        <button
+          id="crystal-glass-toggle"
+          onClick={toggleCrystalGlass}
+          title={crystalGlass ? '已开启：iOS 26 冰雪水晶玻璃模式 (点击切换为高对比度极简模式)' : '开启：iOS 26 冰雪水晶玻璃模式 (点击体验冰雪奇缘特效)'}
+          className={`relative p-2 rounded-xl border transition-all shrink-0 active:scale-95 cursor-pointer ${
+            crystalGlass
+              ? 'bg-gradient-to-tr from-cyan-400/20 via-sky-300/30 to-violet-400/20 text-cyan-600 dark:text-cyan-300 border-cyan-400/50 dark:border-cyan-400/40 shadow-sm shadow-cyan-500/25 ring-1 ring-cyan-400/30'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border-transparent hover:border-slate-200 dark:hover:border-slate-700'
+          }`}
+        >
+          <Sparkles className={`w-4 h-4 transition-transform ${crystalGlass ? 'text-cyan-500 dark:text-cyan-300 scale-110 drop-shadow-[0_0_6px_rgba(34,211,238,0.7)]' : ''}`} />
+          {crystalGlass && (
+            <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+            </span>
           )}
         </button>
 

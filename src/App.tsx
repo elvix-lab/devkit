@@ -7,6 +7,7 @@ import { CommandPalette } from './components/layout/CommandPalette';
 import { ToastContainer } from './components/common/ToastContainer';
 import { AppLoader } from './components/layout/AppLoader';
 import { UpdateNotifier } from './components/common/UpdateNotifier';
+import { CrystalAuroraBackground } from './components/common/CrystalAuroraBackground';
 
 // Tool Components
 // 1. Format
@@ -48,7 +49,7 @@ import { SvgEditorTool } from './tools/graphic/SvgEditorTool';
 import { WaveGeneratorTool } from './tools/graphic/WaveGeneratorTool';
 
 const MainContent: React.FC = () => {
-  const { activeToolId } = useApp();
+  const { activeToolId, crystalGlass } = useApp();
   const { toolId: routeToolId } = useParams<{ toolId?: string }>();
   const effectiveId = routeToolId || activeToolId || 'json-formatter';
 
@@ -135,7 +136,11 @@ const MainContent: React.FC = () => {
   };
 
   return (
-    <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-slate-50 dark:bg-slate-950">
+    <main
+      className={`flex-1 flex flex-col min-w-0 h-full overflow-hidden transition-colors duration-300 ${
+        crystalGlass ? 'bg-transparent' : 'bg-slate-50 dark:bg-slate-950'
+      }`}
+    >
       {renderTool()}
     </main>
   );
@@ -143,11 +148,17 @@ const MainContent: React.FC = () => {
 
 function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const { crystalGlass } = useApp();
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300">
+    <div
+      className={`relative flex flex-col h-screen w-screen overflow-hidden text-slate-900 dark:text-slate-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300 transition-colors duration-300 ${
+        crystalGlass ? 'bg-slate-100/60 dark:bg-[#070b14]/75' : 'bg-slate-50 dark:bg-slate-950'
+      }`}
+    >
+      <CrystalAuroraBackground />
       <Header onMobileMenuClick={() => setMobileMenuOpen(true)} />
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <div className="flex flex-1 min-h-0 overflow-hidden relative z-10">
         <Sidebar
           mobileOpen={mobileMenuOpen}
           onMobileClose={() => setMobileMenuOpen(false)}

@@ -24,7 +24,30 @@
     --text-muted: #94a3b8;
   }
 
-  /* Emerald Geek (Default) */
+  /* Elsa Frost / Frozen Glacier (冰雪奇缘专属主题) */
+  [data-theme="frost"] {
+    --primary: #06b6d4;
+    --primary-hover: #0891b2;
+    --primary-rgb: 6, 182, 212;
+  }
+  [data-theme="frost"]:not(.dark) {
+    --bg-page: #f0f9ff;
+    --bg-surface: #ffffff;
+    --bg-surface-secondary: #e0f2fe;
+    --border-color: #bae6fd;
+    --text-main: #0c4a6e;
+    --text-muted: #0284c7;
+  }
+  [data-theme="frost"].dark {
+    --bg-page: #060e1a;
+    --bg-surface: #0a192f;
+    --bg-surface-secondary: #102a45;
+    --border-color: #173d63;
+    --text-main: #f0f9ff;
+    --text-muted: #7dd3fc;
+  }
+
+  /* Emerald Geek */
   [data-theme="emerald"] {
     --primary: #10b981;
     --primary-hover: #059669;
@@ -169,5 +192,208 @@
 .dark::view-transition-new(root) {
   z-index: 9999;
 }
+
+/* ==========================================================================
+   High-Performance GPU-Composited Crystal Animations & Ambient Motions
+   ========================================================================== */
+
+@keyframes sparkleBurst {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    transform: translate3d(calc(var(--move-x) * 0.4), calc(var(--move-y) * 0.4), 0) scale(1.25) rotate(calc(var(--rot) * 0.4));
+    opacity: 1;
+  }
+  70% {
+    transform: translate3d(var(--move-x), var(--move-y), 0) scale(1) rotate(calc(var(--rot) * 0.8));
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--move-x), calc(var(--move-y) + 2.5vh), 0) scale(0.2) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+@keyframes crystalPing {
+  0% {
+    transform: scale(0.1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+@keyframes crystalPulse {
+  0% {
+    transform: scale(0.08);
+    opacity: 0.8;
+  }
+  45% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes crystalFloat1 {
+  0% { transform: translate3d(0px, 0px, 0); }
+  50% { transform: translate3d(35px, 20px, 0); }
+  100% { transform: translate3d(-20px, 30px, 0); }
+}
+
+@keyframes crystalFloat2 {
+  0% { transform: translate3d(0px, 0px, 0); }
+  50% { transform: translate3d(-30px, -25px, 0); }
+  100% { transform: translate3d(25px, 15px, 0); }
+}
+
+@keyframes crystalFloat3 {
+  0% { transform: translate3d(0px, 0px, 0); }
+  50% { transform: translate3d(25px, -30px, 0); }
+  100% { transform: translate3d(-15px, -15px, 0); }
+}
+
+@keyframes crystalFloat4 {
+  0% { transform: translate3d(0px, 0px, 0); }
+  50% { transform: translate3d(-20px, 25px, 0); }
+  100% { transform: translate3d(30px, -10px, 0); }
+}
+
+@keyframes snowDrift {
+  0% {
+    transform: translate3d(0, -30px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 20px), 105vh, 0) rotate(var(--drift-rot, 360deg));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   iOS 26 / VisionOS Ultra-Clear Liquid Frosted Crystal Glass Theme
+   ========================================================================== */
+
+/* Hardware accelerated smooth background */
+html.crystal-glass body {
+  background-color: #f8fafc !important;
+}
+
+html.crystal-glass.dark body {
+  background-color: #070a13 !important;
+}
+
+/* Glass structural surfaces (Header, Sidebar, and Panels) */
+html.crystal-glass header,
+html.crystal-glass aside,
+html.crystal-glass aside > div,
+html.crystal-glass .glass-panel {
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Light mode Glass: Crisp, high-contrast, luminous bevel */
+html.crystal-glass:not(.dark) header,
+html.crystal-glass:not(.dark) aside > div {
+  background-color: rgba(255, 255, 255, 0.76) !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Dark mode Glass: Obsidian depth, subtle cosmic glow */
+html.crystal-glass.dark header,
+html.crystal-glass.dark aside > div {
+  background-color: rgba(13, 19, 32, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+/* 
+  Target Content Cards inside tools:
+  CRITICAL: Strictly exclude ANY element that has an inline style attribute,
+  such as color swatches, color pickers, progress bars, chart SVG wrappers, etc.!
+*/
+html.crystal-glass:not(.dark) main div[class*="bg-white"]:not([style]):not([data-no-glass]),
+html.crystal-glass:not(.dark) main div[class*="bg-slate-50"]:not([style]):not([data-no-glass]),
+html.crystal-glass:not(.dark) main section[class*="bg-white"]:not([style]):not([data-no-glass]) {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border-color: rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.95) !important;
+}
+
+html.crystal-glass.dark main div[class*="dark:bg-slate-900"]:not([style]):not([data-no-glass]),
+html.crystal-glass.dark main div[class*="dark:bg-slate-950"]:not([style]):not([data-no-glass]),
+html.crystal-glass.dark main div[class*="dark:bg-slate-900/"]:not([style]):not([data-no-glass]),
+html.crystal-glass.dark main section[class*="dark:bg-slate-900"]:not([style]):not([data-no-glass]) {
+  background-color: rgba(13, 19, 33, 0.72) !important;
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Sub-inputs in crystal glass mode (when no inline style is present) */
+html.crystal-glass:not(.dark) main input:not([type="color"]):not([style]),
+html.crystal-glass:not(.dark) main textarea:not([style]),
+html.crystal-glass:not(.dark) main select:not([style]) {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+  border-color: rgba(226, 232, 240, 0.85) !important;
+}
+
+html.crystal-glass.dark main input:not([type="color"]):not([style]),
+html.crystal-glass.dark main textarea:not([style]),
+html.crystal-glass.dark main select:not([style]) {
+  background-color: rgba(15, 23, 42, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Absolute protection for color chips, preview swatches and theme indicators */
+[style*="background"],
+[style*="background-color"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Frosted crystal scrollbars in crystal mode */
+html.crystal-glass ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html.crystal-glass ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html.crystal-glass:not(.dark) ::-webkit-scrollbar-thumb {
+  background: rgba(6, 182, 212, 0.25);
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+html.crystal-glass:not(.dark) ::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 182, 212, 0.45);
+}
+html.crystal-glass.dark ::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.22);
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+html.crystal-glass.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
+}
+
+
 
 

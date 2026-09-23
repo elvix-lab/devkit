@@ -1,15 +1,16 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { RefreshCw, Sparkles, X, ChevronRight, CheckCircle2, History } from 'lucide-react';
+import { RefreshCw, Sparkles, X, ChevronRight, CheckCircle2, History, Loader2 } from 'lucide-react';
 import { ChangelogModal } from './ChangelogModal';
 import type { ChangelogItem } from '../../../scripts/plugins/versionPlugin';
 
 // 当前应用编译时的本地版本号（通过 Vite define 注入）
-const CURRENT_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.1';
+const CURRENT_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.1.0';
 
 export const UpdateNotifier: React.FC = () => {
   const [needRefresh, setNeedRefresh] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [isUpgrading, setIsUpgrading] = useState(false);
   const [remoteVersion, setRemoteVersion] = useState('');
   const [remoteTitle, setRemoteTitle] = useState('');
   const [changelogItems, setChangelogItems] = useState<string[]>([]);
@@ -94,13 +95,23 @@ export const UpdateNotifier: React.FC = () => {
     return () => window.removeEventListener('devkit:open-changelog', handleOpenHistory);
   }, []);
 
-  // 触发刷新升级
+  // 触发刷新升级，附带流畅 Loading 状态与加载过渡动画
   const handleReload = () => {
-    if (swNeedRefresh) {
-      updateServiceWorker(true);
-    } else {
-      window.location.reload();
+    if (isUpgrading) return;
+    setIsUpgrading(true);
+
+    try {
+      if (swNeedRefresh) {
+        updateServiceWorker(true);
+      }
+    } catch (e) {
+      console.warn('SW update error:', e);
     }
+
+    // 延迟 700ms 平滑执行页面重载，让用户明确感知升级过程而非干等或误以为无反应
+    setTimeout(() => {
+      window.location.reload();
+    }, 750);
   };
 
   return (
@@ -111,7 +122,29 @@ export const UpdateNotifier: React.FC = () => {
           id="update-notifier-toast"
           className="fixed bottom-5 right-5 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300 w-[92vw] max-w-md select-none"
         >
-          <div className="bg-slate-900/95 dark:bg-slate-900/95 text-slate-100 border border-emerald-500/50 backdrop-blur-xl p-4 sm:p-5 rounded-3xl shadow-2xl shadow-emerald-950/50 space-y-3.5">
+          <div className="relative bg-slate-900/95 dark:bg-slate-900/95 text-slate-100 border border-emerald-500/50 backdrop-blur-xl p-4 sm:p-5 rounded-3xl shadow-2xl shadow-emerald-950/60 space-y-3.5 overflow-hidden">
+            {/* Loading 升级中全卡片遮罩与动态进度条 */}
+            {isUpgrading && (
+              <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-md z-30 flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200">
+                <div className="relative mb-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                    <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
+                  </div>
+                  <Sparkles className="w-4 h-4 text-emerald-300 absolute -top-1 -right-1 animate-pulse" />
+                </div>
+                <h4 className="text-sm font-bold text-white mb-1">
+                  正在升级并载入新版本资源...
+                </h4>
+                <p className="text-xs text-emerald-300/80 mb-3">
+                  正在同步更新离线缓存与应用包，页面即将自动刷新
+                </p>
+                {/* Shimmering progress bar */}
+                <div className="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden relative">
+                  <div className="h-full bg-gradient-to-r from-emerald-500 via-teal-300 to-emerald-400 rounded-full animate-pulse w-full" />
+                </div>
+              </div>
+            )}
+
             {/* Top Bar */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -137,8 +170,9 @@ export const UpdateNotifier: React.FC = () => {
 
               <button
                 id="update-dismiss-btn"
+                disabled={isUpgrading}
                 onClick={() => setDismissed(true)}
-                className="p-1.5 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer rounded-lg hover:bg-slate-800"
+                className="p-1.5 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer rounded-lg hover:bg-slate-800 disabled:opacity-50"
                 title="稍后提醒"
               >
                 <X className="w-4 h-4" />
@@ -174,8 +208,9 @@ export const UpdateNotifier: React.FC = () => {
             {/* Bottom Actions */}
             <div className="flex items-center justify-between gap-2 pt-1">
               <button
+                disabled={isUpgrading}
                 onClick={() => setShowHistoryModal(true)}
-                className="text-xs text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 transition-colors cursor-pointer"
+                className="text-xs text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <History className="w-3.5 h-3.5" />
                 <span>查看完整历史清单</span>
@@ -184,19 +219,30 @@ export const UpdateNotifier: React.FC = () => {
 
               <div className="flex items-center gap-2 shrink-0">
                 <button
+                  disabled={isUpgrading}
                   onClick={() => setDismissed(true)}
-                  className="px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   稍后
                 </button>
                 <button
                   id="update-upgrade-btn"
+                  disabled={isUpgrading}
                   onClick={handleReload}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 text-xs font-bold rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 text-xs font-bold rounded-xl transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                   title="立即更新"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>一键升级</span>
+                  {isUpgrading ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>正在更新...</span>
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>一键升级</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>

@@ -3,7 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { ToolItem } from '../../types';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
-import { Star, RefreshCw, Trash2, Columns2, Rows2, ShieldCheck } from 'lucide-react';
+import { Star, RefreshCw, Trash2, Columns2, Rows2, ShieldCheck, Snowflake } from 'lucide-react';
 
 interface ToolLayoutProps {
   tool: ToolItem;
@@ -24,14 +24,24 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   statusBar,
   showLayoutToggle = false,
 }) => {
-  const { isFavorite, toggleFavorite, layoutMode, toggleLayoutMode } = useApp();
+  const { isFavorite, toggleFavorite, layoutMode, toggleLayoutMode, crystalGlass } = useApp();
   const Icon = tool.icon;
   const favorite = isFavorite(tool.id);
 
   return (
-    <div className="flex flex-col h-full w-full overflow-hidden bg-slate-50 dark:bg-slate-950">
+    <div
+      className={`flex flex-col h-full w-full overflow-hidden transition-colors duration-300 ${
+        crystalGlass ? 'bg-transparent' : 'bg-slate-50 dark:bg-slate-950'
+      }`}
+    >
       {/* Tool Header */}
-      <div className="shrink-0 px-4 md:px-5 py-2.5 border-b border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-2xs">
+      <div
+        className={`shrink-0 px-4 md:px-5 py-2.5 border-b shadow-2xs transition-all duration-300 ${
+          crystalGlass
+            ? 'bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-white/20 dark:border-white/10'
+            : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800/90'
+        }`}
+      >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div
@@ -56,9 +66,17 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                     {tool.badge}
                   </span>
                 )}
-                <Badge variant="success" size="sm" className="gap-1 py-0.5 text-[10px] shrink-0 whitespace-nowrap">
-                  <ShieldCheck className="w-3 h-3" />
-                  <span>本地离线计算</span>
+                <Badge
+                  variant={crystalGlass ? 'info' : 'success'}
+                  size="sm"
+                  className={`gap-1 py-0.5 text-[10px] shrink-0 whitespace-nowrap ${
+                    crystalGlass
+                      ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-400/40 shadow-2xs'
+                      : ''
+                  }`}
+                >
+                  {crystalGlass ? <Snowflake className="w-3 h-3 text-cyan-400 animate-pulse" /> : <ShieldCheck className="w-3 h-3" />}
+                  <span>{crystalGlass ? '冰晶离线纯前端' : '本地离线计算'}</span>
                 </Badge>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-2xl truncate leading-tight mt-0.5">

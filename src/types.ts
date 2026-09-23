@@ -2,7 +2,7 @@ import { LucideIcon } from 'lucide-react';
 
 export type ThemeMode = 'light' | 'dark';
 
-export type ThemeColor = 'emerald' | 'gold' | 'rose' | 'blue' | 'violet';
+export type ThemeColor = 'frost' | 'emerald' | 'gold' | 'rose' | 'blue' | 'violet';
 
 export interface ThemePreset {
   id: ThemeColor;
