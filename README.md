@@ -14,9 +14,10 @@
 
 - **🛡️ 纯客户端零数据泄露 (Zero-Backend Privacy)**：所有 JSON、SQL、密码、密钥、代码对比与敏感文本均在浏览器沙箱本地即时计算，数据绝不上传任何第三方服务器。
 - **⚡ 秒级即时响应与离线支持 (PWA & Offline-First)**：采用 Vite 构建体系与 Workbox 离线缓存，支持桌面与移动端 PWA 安装，断网无缝使用。
-- **🔄 双轨平滑实时升级机制 (Realtime Version Auto-Update)**：
-  - 构建阶段通过 `scripts/plugins/versionPlugin.ts` 自动生成包含时间戳与语义版本号的 `version.json`；
-  - 客户端通过 Service Worker 生命周期与页面可见性监听（Visibility Change）双重感知版本变动，提供「发现新版本，一键升级」无感刷新体验。
+- **🔄 双轨平滑实时升级与版本发布历史清单 (Auto-Update & Changelog)**：
+  - 构建阶段通过 `scripts/plugins/versionPlugin.ts` 自动扫描 `changelogs/v*.md` 独立版本日志，聚合输出根目录 `CHANGELOG.md` 及运行时 `version.json`；
+  - 客户端通过 Service Worker 生命周期与页面可见性监听（`visibilitychange`）双重感知版本变动；
+  - 浮现高保真升级提醒卡片，展示新版版本号、关键更新清单并支持「一键升级」及随时查阅「版本历史更新清单」。
 - **🎨 统一高保真设计语言 (Tailwind CSS v4 + Lucide)**：支持深色/浅色主题自适应无缝切换、全局快捷指令面板（`Cmd/Ctrl + K`）、一键清空与复制、常用收藏等便捷操作。
 
 ---

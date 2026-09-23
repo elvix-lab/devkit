@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
   Command,
+  History,
 } from 'lucide-react';
 
 export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileMenuClick }) => {
@@ -61,9 +62,13 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
               <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
                 DevKit
               </span>
-              <Badge variant="default" size="sm" className="hidden sm:inline-flex uppercase font-bold tracking-wider text-[10px]">
-                v1.0
-              </Badge>
+              <button
+                onClick={() => window.dispatchEvent(new CustomEvent('devkit:open-changelog'))}
+                title="点击查看版本更新历史与变更清单"
+                className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 dark:hover:bg-emerald-500/30 transition-all cursor-pointer shadow-2xs"
+              >
+                <span>{typeof __APP_VERSION__ !== 'undefined' ? `v${__APP_VERSION__}` : 'v1.0.2'}</span>
+              </button>
             </div>
             <p className="text-[11px] text-slate-400 hidden lg:block truncate leading-none mt-0.5">
               程序员在线工具箱 · 纯前端安全极速
@@ -174,13 +179,22 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
           id="theme-mode-toggle"
           onClick={(e) => toggleThemeMode(e)}
           title={themeMode === 'dark' ? '切换为浅色模式' : '切换为深色模式'}
-          className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors shrink-0 active:scale-95"
+          className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors shrink-0 active:scale-95 cursor-pointer"
         >
           {themeMode === 'dark' ? (
             <Sun className="w-4 h-4 text-amber-400 transition-transform duration-200 hover:rotate-45" />
           ) : (
             <Moon className="w-4 h-4 text-slate-600 transition-transform duration-200 hover:-rotate-12" />
           )}
+        </button>
+
+        {/* Changelog History Modal trigger */}
+        <button
+          onClick={() => window.dispatchEvent(new CustomEvent('devkit:open-changelog'))}
+          title="查看版本更新记录与发布清单"
+          className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors shrink-0 active:scale-95 cursor-pointer"
+        >
+          <History className="w-4 h-4 text-emerald-500" />
         </button>
 
         {/* GitHub link */}
