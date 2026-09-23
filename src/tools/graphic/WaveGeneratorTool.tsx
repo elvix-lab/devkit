@@ -30,6 +30,13 @@ const toolMeta = {
 
 const WAVE_PRESETS = [
   {
+    name: '冰雪之境 (Frozen Frost)',
+    layers: 4,
+    frequency: 3,
+    amplitude: 70,
+    color: '#06b6d4',
+  },
+  {
     name: '海浪涌动 (Gentle Ocean)',
     layers: 3,
     frequency: 3,
@@ -41,14 +48,14 @@ const WAVE_PRESETS = [
     layers: 4,
     frequency: 4,
     amplitude: 75,
-    color: '#06b6d4',
+    color: '#3b82f6',
   },
   {
     name: '动感深澜 (Deep Horizon)',
     layers: 3,
     frequency: 2,
     amplitude: 95,
-    color: '#6366f1',
+    color: '#8b5cf6',
   },
   {
     name: '极简微澜 (Minimal Soft)',
@@ -60,14 +67,14 @@ const WAVE_PRESETS = [
 ];
 
 export const WaveGeneratorTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, crystalGlass } = useApp();
 
   // Wave parameters
   const [layersCount, setLayersCount] = useState(3);
   const [frequency, setFrequency] = useState(3); // number of wave peaks
   const [amplitude, setAmplitude] = useState(65); // wave height / amplitude
   const [isTop, setIsTop] = useState(false); // top or bottom divider
-  const [baseColor, setBaseColor] = useState('#10b981');
+  const [baseColor, setBaseColor] = useState('#06b6d4');
   const [seed, setSeed] = useState(42);
   const [activeTab, setActiveTab] = useState<'svg' | 'css'>('svg');
 
@@ -237,80 +244,103 @@ ${paths}
           </div>
         </div>
 
-        {/* Parameters Controls Card */}
-        <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 text-xs">
-            {/* Layers */}
-            <div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300 mb-1 font-medium">
-                <span>波浪层数 (Layers):</span>
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                  {layersCount} 层
-                </span>
+        {/* Parameters & Wave Color Section */}
+        <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            {/* Left Zone: 3 Numeric Geometry Sliders (7 cols on lg) */}
+            <div className="lg:col-span-7 flex flex-col justify-between space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <Activity className="w-3.5 h-3.5 text-cyan-500" />
+                <span>波动几何参数 (Wave Geometry)</span>
               </div>
-              <input
-                type="range"
-                min="1"
-                max="5"
-                value={layersCount}
-                onChange={(e) => setLayersCount(Number(e.target.value))}
-                className="w-full accent-emerald-500 cursor-pointer"
-              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                {/* Layers */}
+                <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/60">
+                  <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 mb-1.5 font-medium">
+                    <span className="text-[11px]">波浪层数:</span>
+                    <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-cyan-100 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-300 border border-cyan-300/60 dark:border-cyan-700/60">
+                      {layersCount} 层
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1"
+                    max="5"
+                    value={layersCount}
+                    onChange={(e) => setLayersCount(Number(e.target.value))}
+                    className="w-full accent-cyan-500 cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
+                    <span>1</span>
+                    <span>5</span>
+                  </div>
+                </div>
+
+                {/* Frequency */}
+                <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/60">
+                  <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 mb-1.5 font-medium">
+                    <span className="text-[11px]">波峰频率:</span>
+                    <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-cyan-100 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-300 border border-cyan-300/60 dark:border-cyan-700/60">
+                      {frequency} 峰
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1"
+                    max="6"
+                    value={frequency}
+                    onChange={(e) => setFrequency(Number(e.target.value))}
+                    className="w-full accent-cyan-500 cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
+                    <span>1</span>
+                    <span>6</span>
+                  </div>
+                </div>
+
+                {/* Amplitude */}
+                <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/60">
+                  <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 mb-1.5 font-medium">
+                    <span className="text-[11px]">波浪振幅:</span>
+                    <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-cyan-100 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-300 border border-cyan-300/60 dark:border-cyan-700/60">
+                      {amplitude}px
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="20"
+                    max="120"
+                    value={amplitude}
+                    onChange={(e) => setAmplitude(Number(e.target.value))}
+                    className="w-full accent-cyan-500 cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
+                    <span>20</span>
+                    <span>120</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Frequency */}
-            <div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300 mb-1 font-medium">
-                <span>波峰频率 (Frequency):</span>
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                  {frequency} 峰
-                </span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="6"
-                value={frequency}
-                onChange={(e) => setFrequency(Number(e.target.value))}
-                className="w-full accent-emerald-500 cursor-pointer"
-              />
-            </div>
-
-            {/* Amplitude */}
-            <div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300 mb-1 font-medium">
-                <span>波浪振幅 (Amplitude):</span>
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                  {amplitude}px
-                </span>
-              </div>
-              <input
-                type="range"
-                min="20"
-                max="120"
-                value={amplitude}
-                onChange={(e) => setAmplitude(Number(e.target.value))}
-                className="w-full accent-emerald-500 cursor-pointer"
-              />
-            </div>
-
-            {/* Wave Color Designer */}
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
-                <span className="flex items-center gap-1.5 font-semibold">
-                  <Palette className="w-3.5 h-3.5 text-emerald-500" />
-                  波浪色彩与色板
-                </span>
-                <span className="font-mono text-[11px] text-slate-400 uppercase">
+            {/* Right Zone: Color Designer & Swatches (5 cols on lg, with elegant vertical separator) */}
+            <div className="lg:col-span-5 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800/80 lg:pl-5 flex flex-col justify-between space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <div className="flex items-center gap-1.5">
+                  <Palette className="w-3.5 h-3.5 text-cyan-500" />
+                  <span>波浪色彩与色板 (Wave Palette)</span>
+                </div>
+                <span className="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   {baseColor}
                 </span>
               </div>
 
-              {/* Main color input bar */}
-              <div className="flex items-center gap-2">
-                <div className="relative flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 transition-colors flex-1 min-w-0">
+              {/* Color input bar + curated swatches in one well-spaced responsive flow */}
+              <div className="flex items-center gap-2.5 flex-wrap">
+                {/* Main color input bar */}
+                <div className="relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 transition-colors w-36 shrink-0 shadow-2xs">
                   <div
-                    className="w-5 h-5 rounded-full ring-2 ring-white dark:ring-slate-900 shadow-2xs shrink-0 cursor-pointer overflow-hidden relative"
+                    className="w-5 h-5 rounded-full ring-1 ring-black/10 dark:ring-white/20 shadow-2xs shrink-0 cursor-pointer overflow-hidden relative"
                     style={{ backgroundColor: baseColor }}
                     title="点击打开系统调色盘"
                   >
@@ -325,7 +355,7 @@ ${paths}
                     type="text"
                     value={baseColor}
                     onChange={(e) => setBaseColor(e.target.value)}
-                    placeholder="#10b981"
+                    placeholder="#06b6d4"
                     maxLength={7}
                     className="w-full bg-transparent font-mono text-xs font-bold text-slate-800 dark:text-slate-200 uppercase focus:outline-none"
                   />
@@ -342,41 +372,47 @@ ${paths}
                           }
                         } catch {}
                       }}
-                      className="p-1 rounded-md text-slate-400 hover:text-emerald-500 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors shrink-0 cursor-pointer"
+                      className="p-1 rounded text-slate-400 hover:text-cyan-500 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors shrink-0 cursor-pointer"
                       title="屏幕吸色"
                     >
                       <Pipette className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
-              </div>
 
-              {/* Curated quick color swatches */}
-              <div className="flex items-center gap-1.5 pt-0.5 overflow-x-auto no-scrollbar">
-                {[
-                  { name: '翠绿', color: '#10b981' },
-                  { name: '海青', color: '#06b6d4' },
-                  { name: '科技蓝', color: '#3b82f6' },
-                  { name: '靛蓝', color: '#6366f1' },
-                  { name: '魅紫', color: '#8b5cf6' },
-                  { name: '赤霞', color: '#f43f5e' },
-                  { name: '暖橙', color: '#f97316' },
-                  { name: '金珀', color: '#f59e0b' },
-                  { name: '玄青', color: '#0f172a' },
-                ].map((swatch) => (
-                  <button
-                    key={swatch.color}
-                    type="button"
-                    onClick={() => setBaseColor(swatch.color)}
-                    title={swatch.name}
-                    className={`w-5 h-5 rounded-full transition-transform hover:scale-115 shrink-0 cursor-pointer ${
-                      baseColor.toLowerCase() === swatch.color.toLowerCase()
-                        ? 'ring-2 ring-emerald-500 ring-offset-2 dark:ring-offset-slate-900 scale-110 shadow-xs'
-                        : 'border border-black/10 dark:border-white/10'
-                    }`}
-                    style={{ backgroundColor: swatch.color }}
-                  />
-                ))}
+                {/* Curated quick color swatches - fully responsive, no scrollbars, elegant checkmarks */}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {[
+                    { name: '海青/冰晶', color: '#06b6d4' },
+                    { name: '翠绿', color: '#10b981' },
+                    { name: '科技蓝', color: '#3b82f6' },
+                    { name: '魅紫', color: '#8b5cf6' },
+                    { name: '赤霞', color: '#f43f5e' },
+                    { name: '暖橙', color: '#f97316' },
+                    { name: '金珀', color: '#f59e0b' },
+                    { name: '曜黑', color: '#0f172a' },
+                  ].map((swatch) => {
+                    const isSelected = baseColor.toLowerCase() === swatch.color.toLowerCase();
+                    return (
+                      <button
+                        key={swatch.color}
+                        type="button"
+                        onClick={() => setBaseColor(swatch.color)}
+                        title={swatch.name}
+                        className={`relative w-6 h-6 rounded-full transition-all hover:scale-110 shrink-0 cursor-pointer flex items-center justify-center ${
+                          isSelected
+                            ? 'ring-2 ring-cyan-400 dark:ring-cyan-300 ring-offset-2 dark:ring-offset-slate-900 scale-105 shadow-xs'
+                            : 'border border-black/10 dark:border-white/10 hover:shadow-2xs'
+                        }`}
+                        style={{ backgroundColor: swatch.color }}
+                      >
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
@@ -394,7 +430,7 @@ ${paths}
 
           {/* Simulated Web Page Hero Section */}
           <div className="py-8 px-4 sm:py-10 sm:px-6 bg-slate-50/80 dark:bg-slate-950/80 flex flex-col items-center justify-center text-center gap-2">
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-400/20 uppercase tracking-wider">
               {isTop ? '网页顶部波浪分割' : '网页底部流体波浪'}
             </span>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
@@ -422,7 +458,7 @@ ${paths}
                 onClick={() => setActiveTab('svg')}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   activeTab === 'svg'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold'
+                    ? 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 font-bold border border-cyan-300/30'
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
