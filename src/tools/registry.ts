@@ -25,6 +25,7 @@ import {
   Activity,
   LayoutGrid,
   Waves,
+  TrendingUp,
   Image as ImageIcon,
 } from 'lucide-react';
 import { ToolCategory, ToolItem } from '../types';
@@ -377,5 +378,16 @@ Charlie: charlie.test+filter@work.co.uk (Tel: 13588997766, IP: 172.16.254.1)`,
     keywords: ['wave', 'svg', 'divider', 'curve', 'waves', '波浪', '分割线'],
     icon: Waves,
     sampleInput: '波浪高度: 120px, 波峰数: 3, 层数: 3',
+  },
+  {
+    id: 'curve-fitting',
+    categoryId: 'graphics',
+    name: '曲线拟合与方程求解器',
+    nameEn: 'Curve Fitting & Equation Solver',
+    description: '多维数据曲线拟合与方程求解，支持线性、多项式(2~4阶)、指数、对数、幂函数、高斯峰值与逻辑斯蒂(4PL)模型，内置 R² 统计检验、残差图与值预测',
+    keywords: ['curve fit', 'regression', 'fitting', 'polynomial', 'linear', 'exponential', 'gaussian', 'logistic', '拟合', '回归', '曲线拟合', '方程拟合', '最小二乘法'],
+    icon: TrendingUp,
+    badge: '全新',
+    sampleInput: 'X: 1 2 3 4 5 6 7 8\nY: 2.1 4.3 6.2 8.0 10.1 12.2 13.9 16.1',
   },
 ];

@@ -47,6 +47,7 @@ import { AnimationCurveTool } from './tools/graphic/AnimationCurveTool';
 import { CssLayoutTool } from './tools/graphic/CssLayoutTool';
 import { SvgEditorTool } from './tools/graphic/SvgEditorTool';
 import { WaveGeneratorTool } from './tools/graphic/WaveGeneratorTool';
+import { CurveFittingTool } from './tools/graphic/CurveFittingTool';
 
 const MainContent: React.FC = () => {
   const { activeToolId, crystalGlass } = useApp();
@@ -129,6 +130,10 @@ const MainContent: React.FC = () => {
         return <SvgEditorTool />;
       case 'wave-generator':
         return <WaveGeneratorTool />;
+      case 'curve-fitting':
+      case 'curve-fit':
+      case 'equation-fitting':
+        return <CurveFittingTool />;
 
       default:
         return <JsonTool />;
