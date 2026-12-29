@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import { Copy, Sparkles, BookOpen, AlertCircle, Replace } from 'lucide-react';
 
 const toolMeta = TOOLS_LIST.find((t) => t.id === 'regex-tester')!;
@@ -80,9 +81,9 @@ export const RegexTool: React.FC = () => {
     }
   }, [pattern, flagG, flagI, flagM, flagS, testText, replaceText, showReplace]);
 
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    showToast('已复制');
+  const handleCopy = async (text: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) showToast('已复制');
   };
 
   return (
@@ -119,7 +120,7 @@ export const RegexTool: React.FC = () => {
                   type="checkbox"
                   checked={flagG}
                   onChange={(e) => setFlagG(e.target.checked)}
-                  className="rounded border-slate-300 text-emerald-500"
+                  className="rounded border-slate-300"
                 />
                 <span className="font-mono">g (全局)</span>
               </label>
@@ -128,7 +129,7 @@ export const RegexTool: React.FC = () => {
                   type="checkbox"
                   checked={flagI}
                   onChange={(e) => setFlagI(e.target.checked)}
-                  className="rounded border-slate-300 text-emerald-500"
+                  className="rounded border-slate-300"
                 />
                 <span className="font-mono">i (忽略大小写)</span>
               </label>
@@ -137,7 +138,7 @@ export const RegexTool: React.FC = () => {
                   type="checkbox"
                   checked={flagM}
                   onChange={(e) => setFlagM(e.target.checked)}
-                  className="rounded border-slate-300 text-emerald-500"
+                  className="rounded border-slate-300"
                 />
                 <span className="font-mono">m (多行)</span>
               </label>
@@ -146,7 +147,7 @@ export const RegexTool: React.FC = () => {
                   type="checkbox"
                   checked={flagS}
                   onChange={(e) => setFlagS(e.target.checked)}
-                  className="rounded border-slate-300 text-emerald-500"
+                  className="rounded border-slate-300"
                 />
                 <span className="font-mono">s (dotAll)</span>
               </label>
@@ -160,7 +161,7 @@ export const RegexTool: React.FC = () => {
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
               placeholder="在此输入正则表达式，如 \w+@\w+\.\w+..."
-              className="flex-1 px-3 py-2 text-sm font-mono rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-900 dark:text-white"
+              className="flex-1 px-3 py-2 text-sm font-mono rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-[var(--primary)] text-slate-900 dark:text-white"
             />
             <span className="font-mono text-slate-400 text-sm">
               /{flagG ? 'g' : ''}{flagI ? 'i' : ''}{flagM ? 'm' : ''}{flagS ? 's' : ''}
@@ -177,7 +178,7 @@ export const RegexTool: React.FC = () => {
           {/* Quick Presets Bar */}
           <div className="flex items-center gap-2 overflow-x-auto pt-1 pb-0.5 text-xs">
             <span className="text-slate-400 shrink-0 flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
+              <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
               常用预设:
             </span>
             {PRESETS.map((p) => (
@@ -273,7 +274,7 @@ export const RegexTool: React.FC = () => {
                     >
                       <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                          <span className="font-bold font-mono" style={{ color: 'var(--primary)' }}>
                             #{idx + 1}
                           </span>
                           <span className="text-[11px] text-slate-400">
@@ -282,7 +283,7 @@ export const RegexTool: React.FC = () => {
                         </div>
                         <button
                           onClick={() => handleCopy(item.text)}
-                          className="p-1 text-slate-400 hover:text-emerald-500"
+                          className="p-1 text-slate-400 hover:text-cyan-500"
                         >
                           <Copy className="w-3.5 h-3.5" />
                         </button>

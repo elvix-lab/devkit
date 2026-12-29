@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
+import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
   FileCode,
   Download,
@@ -9,30 +11,15 @@ import {
   ZoomOut,
   Sparkles,
   Code2,
-  Check,
   Shapes,
   Eye,
   AlignLeft,
-  Layers,
   FileCheck,
   RotateCcw,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 
-const toolMeta = {
-  id: 'svg-editor',
-  categoryId: 'graphics' as const,
-  name: 'SVG 矢量图形与代码编辑器',
-  nameEn: 'SVG Vector & Code Studio',
-  description: '实时 SVG 矢量预览与编辑、路径列表与检测、代码格式化/压缩、React JSX 组件转换与 Data-URI 导出',
-  keywords: ['svg', 'vector', 'code', 'editor', 'jsx', 'data-uri', '矢量图', '路径'],
-  icon: FileCode,
-  sampleInput: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="50" cy="50" r="45" fill="#10b981" />
-  <circle cx="50" cy="50" r="38" fill="none" stroke="#34d399" stroke-width="2" />
-  <path d="M32 50 L45 62 L68 38" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</svg>`,
-};
+const toolMeta = TOOLS_LIST.find((t) => t.id === 'svg-editor')!;
 
 interface PathItem {
   id: number;
@@ -242,9 +229,9 @@ background-size: contain;`;
     showToast('已下载 SVG 文件', 'success');
   };
 
-  const copyText = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    showToast(`已复制 ${label}`, 'success');
+  const copyText = async (text: string, label: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) showToast(`已复制 ${label}`, 'success');
   };
 
   // Minify SVG
@@ -283,7 +270,11 @@ background-size: contain;`;
   };
 
   return (
-    <ToolLayout tool={toolMeta as any}>
+    <ToolLayout
+      tool={toolMeta}
+      onClear={() => setSvgCode('')}
+      onLoadSample={() => setSvgCode(SAMPLE_SVGS[0].svg)}
+    >
       <div className="w-full space-y-3">
         {/* Compact Top Action Bar */}
         <div className="flex items-center justify-between bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex-wrap gap-2">
@@ -339,8 +330,8 @@ background-size: contain;`;
           <div className="lg:col-span-6 flex flex-col bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs">
             <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800/80 mb-2.5">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                <FileCode className="w-4 h-4 text-emerald-500" />
-                SVG 源码编辑 (实时双向联动)
+                <FileCode className="w-4 h-4" style={{ color: 'var(--primary)' }} />
+                SVG 源码编辑
               </span>
               <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
                 <span>{svgCode.length} 字符</span>
@@ -353,7 +344,7 @@ background-size: contain;`;
               value={svgCode}
               onChange={(e) => setSvgCode(e.target.value)}
               placeholder="粘贴或编写 <svg> ... </svg> 代码"
-              className="w-full h-[420px] p-3 rounded-lg bg-slate-50 dark:bg-slate-950 font-mono text-xs text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-1.5 focus:ring-emerald-500 leading-relaxed resize-none"
+              className="w-full h-[420px] p-3 rounded-lg bg-slate-50 dark:bg-slate-950 font-mono text-xs text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-1.5 focus:ring-[var(--primary)] leading-relaxed resize-none"
             />
 
             <div className="flex items-center justify-between pt-2.5 mt-1 border-t border-slate-100 dark:border-slate-800/80">
@@ -457,7 +448,7 @@ background-size: contain;`;
 
               {/* Viewport Canvas: Guarantees Visible Scaled Vector Graphic */}
               <div
-                className={`w-full h-[250px] rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-center overflow-hidden transition-all relative ${
+                className={`w-full h-[250px] rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-center overflow-hidden transition-[transform,background-color,border-color,color,box-shadow,opacity] relative ${
                   bgStyle === 'dark'
                     ? 'bg-slate-950'
                     : bgStyle === 'white'
@@ -486,7 +477,7 @@ background-size: contain;`;
                     onClick={() => setActiveTab('paths')}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                       activeTab === 'paths'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold'
+                        ? 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 font-bold'
                         : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
@@ -555,7 +546,7 @@ background-size: contain;`;
                         className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 text-xs"
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold shrink-0">
                             &lt;{item.tag}&gt;
                           </span>
                           {item.d ? (
@@ -586,7 +577,7 @@ background-size: contain;`;
                         {item.d && (
                           <button
                             onClick={() => copyText(item.d!, `路径 #${item.id} 数据`)}
-                            className="text-[11px] px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:text-emerald-500 shrink-0 ml-2 font-medium"
+                            className="text-[11px] px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:text-cyan-500 shrink-0 ml-2 font-medium"
                           >
                             复制路径 d
                           </button>

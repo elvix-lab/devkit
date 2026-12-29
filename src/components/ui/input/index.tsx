@@ -39,9 +39,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             disabled={disabled}
             className={cn(
-              'w-full py-1.5 text-xs rounded-lg transition-all duration-150',
+              'w-full py-1.5 text-xs rounded-lg transition-[border-color,background-color,box-shadow] duration-150 ease-[var(--ease-out)]',
               'bg-white dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder-slate-400',
-              'border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500',
+              'border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-[var(--primary)] focus:border-[var(--primary)]',
               'disabled:bg-slate-100 dark:disabled:bg-slate-900 disabled:opacity-60 disabled:cursor-not-allowed',
               leftIcon ? 'pl-9' : 'pl-3',
               rightIcon ? 'pr-9' : 'pr-3',

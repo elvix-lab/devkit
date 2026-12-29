@@ -122,7 +122,16 @@ export const JsonTool: React.FC = () => {
       const parsed = JSON.parse(input);
       const minified = JSON.stringify(parsed);
       setOutput(minified);
+      setParsedObj(parsed);
       setError(null);
+      setErrorPos(null);
+      const computedStats = calculateStats(parsed);
+      setStats({
+        keys: computedStats.keys,
+        depth: computedStats.maxDepth,
+        sizeBytes: new TextEncoder().encode(minified).length,
+        lines: 1,
+      });
       showToast('已完成 JSON 紧凑压缩');
     } catch (err: any) {
       setError(err.message);
@@ -143,11 +152,21 @@ export const JsonTool: React.FC = () => {
 
   const handleUnescape = () => {
     try {
-      let trimmed = input.trim();
-      if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || trimmed.startsWith("'")) {
-        trimmed = JSON.parse(trimmed);
+      const trimmed = input.trim();
+      if (!trimmed) return;
+      let result = trimmed;
+      if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
+        result = JSON.parse(trimmed);
+      } else {
+        result = trimmed
+          .replace(/\\n/g, '\n')
+          .replace(/\\r/g, '\r')
+          .replace(/\\t/g, '\t')
+          .replace(/\\"/g, '"')
+          .replace(/\\\//g, '/')
+          .replace(/\\\\/g, '\\');
       }
-      setInput(trimmed);
+      setInput(result);
       showToast('已完成去转义');
     } catch {
       showToast('去转义失败，请检查输入格式', 'warning');
@@ -291,7 +310,7 @@ export const JsonTool: React.FC = () => {
                 value={jsonPath}
                 onChange={(e) => setJsonPath(e.target.value)}
                 placeholder="键路径提取 (例如 data.user)"
-                className="w-full pl-8 pr-2.5 py-1 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono text-slate-800 dark:text-slate-200 placeholder-slate-400"
+                className="w-full pl-8 pr-2.5 py-1 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-cyan-500 font-mono text-slate-800 dark:text-slate-200 placeholder-slate-400"
               />
             </div>
           </div>
@@ -348,18 +367,18 @@ export const JsonTool: React.FC = () => {
                 <div className="inline-flex rounded-lg p-0.5 bg-slate-200/80 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700 text-xs">
                   <button
                     onClick={() => setViewMode('tree')}
-                    className={`px-2 py-0.5 rounded-md flex items-center gap-1 whitespace-nowrap shrink-0 transition-all ${
+                    className={`px-2 py-0.5 rounded-md flex items-center gap-1 whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                       viewMode === 'tree'
                         ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-medium shadow-xs'
                         : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
-                    <Network className="w-3 h-3 text-emerald-500 shrink-0" />
+                    <Network className="w-3 h-3 shrink-0" style={{ color: 'var(--primary)' }} />
                     <span className="whitespace-nowrap shrink-0">折叠树形</span>
                   </button>
                   <button
                     onClick={() => setViewMode('raw')}
-                    className={`px-2 py-0.5 rounded-md flex items-center gap-1 whitespace-nowrap shrink-0 transition-all ${
+                    className={`px-2 py-0.5 rounded-md flex items-center gap-1 whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                       viewMode === 'raw'
                         ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-medium shadow-xs'
                         : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'

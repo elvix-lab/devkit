@@ -1,27 +1,8 @@
 import type { Plugin } from 'vite';
 import fs from 'fs';
 import path from 'path';
+import type { ChangelogItem, VersionData } from '../../src/types';
 
-export interface ChangelogItem {
-  version: string;
-  date: string;
-  title: string;
-  items: string[];
-  rawMarkdown: string;
-}
-
-export interface VersionData {
-  version: string;
-  buildTime: number;
-  releaseDate: string;
-  title: string;
-  changelog: string[];
-  history: ChangelogItem[];
-}
-
-/**
- * 比较两个语义版本号 (如 1.0.2 与 1.0.1)
- */
 function compareSemver(v1: string, v2: string): number {
   const clean1 = v1.replace(/^v/, '');
   const clean2 = v2.replace(/^v/, '');
@@ -30,14 +11,11 @@ function compareSemver(v1: string, v2: string): number {
   for (let i = 0; i < Math.max(parts1.length, parts2.length); i++) {
     const n1 = parts1[i] || 0;
     const n2 = parts2[i] || 0;
-    if (n1 !== n2) return n2 - n1; // 倒序排列 (最新的在前)
+    if (n1 !== n2) return n2 - n1;
   }
   return 0;
 }
 
-/**
- * 解析单个 changelog markdown 文件
- */
 function parseChangelogFile(filePath: string): ChangelogItem | null {
   try {
     const content = fs.readFileSync(filePath, 'utf-8');
@@ -49,7 +27,6 @@ function parseChangelogFile(filePath: string): ChangelogItem | null {
 
     for (const line of lines) {
       const trimmed = line.trim();
-      // 匹配 # v1.0.2 (2026-09-23)
       if (trimmed.startsWith('# ')) {
         const headerMatch = trimmed.match(/#\s+v?([\d.]+)(?:\s+\((.*?)\))?/);
         if (headerMatch) {
@@ -84,9 +61,6 @@ function parseChangelogFile(filePath: string): ChangelogItem | null {
   }
 }
 
-/**
- * 扫描 changelogs 目录并汇总所有版本的变更日志
- */
 function loadAllChangelogs(): ChangelogItem[] {
   const changelogsDir = path.resolve(process.cwd(), 'changelogs');
   if (!fs.existsSync(changelogsDir)) {
@@ -105,71 +79,58 @@ function loadAllChangelogs(): ChangelogItem[] {
   return changelogs;
 }
 
-/**
- * 将各个独立版本 markdown 汇总输出为根目录的 CHANGELOG.md (保持业界标准)
- */
-function generateMasterChangelogFile(changelogs: ChangelogItem[]) {
-  const masterPath = path.resolve(process.cwd(), 'CHANGELOG.md');
-  let masterContent = `# DevKit 变更历史与发布清单 (Changelog)\n\n`;
-  masterContent += `> 本文件由构建脚本依据 \`/changelogs/v*.md\` 自动合并生成，遵循 [Keep a Changelog](https://keepachangelog.com/) 规范。\n\n---\n\n`;
-
-  for (const entry of changelogs) {
-    masterContent += `${entry.rawMarkdown.trim()}\n\n---\n\n`;
+function buildVersionData(): VersionData {
+  const pkgPath = path.resolve(process.cwd(), 'package.json');
+  let version = '1.1.0';
+  try {
+    if (fs.existsSync(pkgPath)) {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
+      if (pkg.version) version = pkg.version;
+    }
+  } catch {
+    // use default version
   }
 
-  fs.writeFileSync(masterPath, masterContent, 'utf-8');
+  const changelogs = loadAllChangelogs();
+  const latestChangelog = changelogs.find((c) => c.version === version) || changelogs[0];
+
+  return {
+    version,
+    buildTime: Date.now(),
+    releaseDate: latestChangelog?.date || new Date().toISOString().split('T')[0],
+    title: latestChangelog?.title || `v${version} 升级发布`,
+    changelog: latestChangelog?.items || ['性能优化与稳定性提升'],
+    history: changelogs,
+  };
 }
 
 /**
- * 自定义 Vite 插件：构建时在 public 目录写入 version.json
- * 用于客户端版本比对与实时升级检测，并自动汇总历史清单
+ * Vite plugin serving /version.json virtually in dev and emitting it into dist/ during build
+ * without mutating tracked workspace files on disk.
  */
 export function createVersionFilePlugin(): Plugin {
   return {
     name: 'create-version-file',
-    buildStart() {
-      const pkgPath = path.resolve(process.cwd(), 'package.json');
-      let version = '1.0.2';
-      try {
-        if (fs.existsSync(pkgPath)) {
-          const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
-          if (pkg.version) version = pkg.version;
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const reqPath = req.url?.split('?')[0];
+        if (reqPath === '/version.json') {
+          const payload = JSON.stringify(buildVersionData(), null, 2);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(payload);
+          return;
         }
-      } catch {
-        // use default version
-      }
-
-      // 1. 加载所有独立的 changelog 文件
-      const changelogs = loadAllChangelogs();
-
-      // 2. 自动汇总至根目录 CHANGELOG.md
-      if (changelogs.length > 0) {
-        generateMasterChangelogFile(changelogs);
-      }
-
-      // 3. 获取当前版本最新变更日志
-      const latestChangelog = changelogs.find((c) => c.version === version) || changelogs[0];
-
-      const versionData: VersionData = {
-        version: version,
-        buildTime: Date.now(),
-        releaseDate: latestChangelog?.date || new Date().toISOString().split('T')[0],
-        title: latestChangelog?.title || `v${version} 升级发布`,
-        changelog: latestChangelog?.items || ['性能优化与稳定性提升'],
-        history: changelogs,
-      };
-
-      const publicDir = path.resolve(process.cwd(), 'public');
-      if (!fs.existsSync(publicDir)) {
-        fs.mkdirSync(publicDir, { recursive: true });
-      }
-
-      // 写入 public/version.json 供前端运行时通过 HTTP 获取比对
-      fs.writeFileSync(
-        path.resolve(publicDir, 'version.json'),
-        JSON.stringify(versionData, null, 2),
-        'utf-8'
-      );
+        next();
+      });
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify(buildVersionData(), null, 2),
+      });
     },
   };
 }

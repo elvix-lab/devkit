@@ -285,7 +285,7 @@ export const CronTool: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <button
             onClick={() => updateField(activeTab, '*')}
-            className={`p-2.5 rounded-xl border text-left flex items-start gap-2 transition-all ${
+            className={`p-2.5 rounded-xl border text-left flex items-start gap-2 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
               isEvery
                 ? 'bg-emerald-500/10 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-medium'
                 : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -303,7 +303,7 @@ export const CronTool: React.FC = () => {
           {allowQuestion && (
             <button
               onClick={() => updateField(activeTab, '?')}
-              className={`p-2.5 rounded-xl border text-left flex items-start gap-2 transition-all ${
+              className={`p-2.5 rounded-xl border text-left flex items-start gap-2 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                 isQuestion
                   ? 'bg-emerald-500/10 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-medium'
                   : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -326,7 +326,7 @@ export const CronTool: React.FC = () => {
               else if (activeTab === 'year') updateField(activeTab, '2025/1');
               else updateField(activeTab, '*/3');
             }}
-            className={`p-2.5 rounded-xl border text-left flex items-start gap-2 transition-all ${
+            className={`p-2.5 rounded-xl border text-left flex items-start gap-2 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
               isStep
                 ? 'bg-emerald-500/10 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-medium'
                 : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -348,7 +348,7 @@ export const CronTool: React.FC = () => {
               else if (activeTab === 'year') updateField(activeTab, '2024-2030');
               else updateField(activeTab, `${min}-${Math.min(min + 5, max)}`);
             }}
-            className={`p-2.5 rounded-xl border text-left flex items-start gap-2 transition-all ${
+            className={`p-2.5 rounded-xl border text-left flex items-start gap-2 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
               isRange
                 ? 'bg-emerald-500/10 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-medium'
                 : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -499,7 +499,7 @@ export const CronTool: React.FC = () => {
                 <button
                   key={num}
                   onClick={() => toggleNum(num)}
-                  className={`py-1.5 px-1 rounded-md text-xs font-mono font-medium transition-all ${
+                  className={`py-1.5 px-1 rounded-md text-xs font-mono font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                     active
                       ? 'bg-emerald-500 text-white shadow-xs scale-102 font-bold'
                       : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60 hover:border-emerald-400'
@@ -582,7 +582,7 @@ export const CronTool: React.FC = () => {
               <div className="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 text-xs">
                 <button
                   onClick={() => handleStandardChange('linux5')}
-                  className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                     standardMode === 'linux5'
                       ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-2xs font-semibold'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -592,7 +592,7 @@ export const CronTool: React.FC = () => {
                 </button>
                 <button
                   onClick={() => handleStandardChange('spring6')}
-                  className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                     standardMode === 'spring6'
                       ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-2xs font-semibold'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -602,7 +602,7 @@ export const CronTool: React.FC = () => {
                 </button>
                 <button
                   onClick={() => handleStandardChange('quartz7')}
-                  className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                     standardMode === 'quartz7'
                       ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-2xs font-semibold'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -623,7 +623,7 @@ export const CronTool: React.FC = () => {
                   <button
                     key={f.id}
                     onClick={() => setActiveTab(f.id)}
-                    className={`group flex flex-col items-center justify-center min-w-[54px] sm:min-w-[62px] px-3 py-2 rounded-xl transition-all cursor-pointer border ${
+                    className={`group flex flex-col items-center justify-center min-w-[54px] sm:min-w-[62px] px-3 py-2 rounded-xl transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer border ${
                       active
                         ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm ring-2 ring-emerald-500/20'
                         : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200/90 dark:border-slate-700/80 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-slate-50/80'
@@ -651,7 +651,7 @@ export const CronTool: React.FC = () => {
             <div className="flex items-center gap-2 self-end md:self-center shrink-0">
               <button
                 onClick={() => handleCopy(cronInput)}
-                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-xs transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer"
               >
                 {copied ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4 text-white" />}
                 <span>{copied ? '已复制' : '复制表达式'}</span>
@@ -702,7 +702,7 @@ export const CronTool: React.FC = () => {
                 <button
                   key={f.id}
                   onClick={() => setActiveTab(f.id)}
-                  className={`px-2 py-1 text-xs rounded-lg transition-all ${
+                  className={`px-2 py-1 text-xs rounded-lg transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                     activeTab === f.id
                       ? 'bg-emerald-500 text-white font-bold'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
@@ -783,7 +783,7 @@ export const CronTool: React.FC = () => {
                           setCronInput(preset.expr);
                           showToast(`已应用预设：${preset.label}`);
                         }}
-                        className="p-2.5 text-left rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200/80 dark:border-slate-700/60 hover:border-emerald-300 transition-all group"
+                        className="p-2.5 text-left rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200/80 dark:border-slate-700/60 hover:border-emerald-300 transition-[transform,background-color,border-color,color,box-shadow,opacity] group"
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">

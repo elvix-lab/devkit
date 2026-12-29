@@ -97,7 +97,7 @@ export const HttpStatusTool: React.FC = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="搜索状态码 (如 404, 502) 或关键词 (Gateway, 重定向, 鉴权, 超时)..."
-                className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-500 text-slate-900 dark:text-white placeholder-slate-400 tracking-wide transition-all"
+                className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-500 text-slate-900 dark:text-white placeholder-slate-400 tracking-wide transition-[transform,background-color,border-color,color,box-shadow,opacity]"
               />
               {search && (
                 <button
@@ -122,7 +122,7 @@ export const HttpStatusTool: React.FC = () => {
                     setCategoryFilter('all');
                     setSearch(String(c));
                   }}
-                  className={`px-2 py-1 rounded-md font-mono text-[11px] font-medium transition-all shrink-0 cursor-pointer ${
+                  className={`px-2 py-1 rounded-md font-mono text-[11px] font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] shrink-0 cursor-pointer ${
                     search === String(c)
                       ? 'bg-emerald-500 text-white font-bold shadow-xs'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600'
@@ -145,7 +145,7 @@ export const HttpStatusTool: React.FC = () => {
                 <button
                   key={cat.id}
                   onClick={() => setCategoryFilter(cat.id as any)}
-                  className={`p-2 rounded-xl text-left border transition-all flex items-center gap-2.5 cursor-pointer ${
+                  className={`p-2 rounded-xl text-left border transition-[transform,background-color,border-color,color,box-shadow,opacity] flex items-center gap-2.5 cursor-pointer ${
                     active
                       ? 'bg-emerald-500/10 border-emerald-500 dark:border-emerald-400 text-emerald-900 dark:text-emerald-200 shadow-2xs'
                       : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
@@ -192,7 +192,7 @@ export const HttpStatusTool: React.FC = () => {
               return (
                 <div
                   key={item.code}
-                  className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs hover:border-emerald-500/60 hover:shadow-xs transition-all flex flex-col justify-between gap-3 text-xs group"
+                  className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs hover:border-emerald-500/60 hover:shadow-xs transition-[transform,background-color,border-color,color,box-shadow,opacity] flex flex-col justify-between gap-3 text-xs group"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
@@ -210,7 +210,7 @@ export const HttpStatusTool: React.FC = () => {
                       </div>
                       <button
                         onClick={() => handleCopy(item.code, item.phrase)}
-                        className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                        className={`p-1.5 rounded-lg transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                           isCopied
                             ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600'
                             : 'text-slate-400 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-slate-800'

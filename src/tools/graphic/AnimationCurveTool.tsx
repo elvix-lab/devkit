@@ -1,31 +1,18 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
-  Play,
   RotateCcw,
   Copy,
-  Check,
-  Sparkles,
   Activity,
   Sliders,
-  Maximize2,
-  Minimize2,
   Code2,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 
-const toolMeta = {
-  id: 'animation-curve',
-  categoryId: 'graphics' as const,
-  name: 'CSS 动画与贝塞尔缓动曲线',
-  nameEn: 'Cubic Bezier & Animation Curve Studio',
-  description: '交互式调节三次贝塞尔曲线 (cubic-bezier)，可视化对比动画加速/减速/回弹动效与代码导出',
-  keywords: ['bezier', 'cubic-bezier', 'animation', 'easing', 'css', '缓动曲线', '动画'],
-  icon: Activity,
-  sampleInput: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-};
+const toolMeta = TOOLS_LIST.find((t) => t.id === 'animation-curve')!;
 
 interface PresetCurve {
   name: string;
@@ -122,18 +109,28 @@ export const AnimationCurveTool: React.FC = () => {
     });
   };
 
-  const copyText = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    showToast(`已复制 ${label}: ${text}`);
+  const copyText = async (text: string, label: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) showToast(`已复制 ${label}: ${text}`);
   };
 
   return (
-    <ToolLayout tool={toolMeta as any}>
+    <ToolLayout
+      tool={toolMeta}
+      onLoadSample={() => {
+        setX1(0.34);
+        setY1(1.56);
+        setX2(0.64);
+        setY2(1.0);
+        setDurationMs(800);
+        restartAnimation();
+      }}
+    >
       <div className="w-full space-y-3">
         {/* Top Bezier Output & Presets Banner */}
         <div className="flex items-center justify-between bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex-wrap gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800" style={{ color: 'var(--primary)' }}>
               <Activity className="w-4 h-4" />
             </div>
             <div>
@@ -176,8 +173,8 @@ export const AnimationCurveTool: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <Sliders className="w-4 h-4 text-emerald-500" />
-                  二维交互控制平面 (拖拽 P1 与 P2 控制柄)
+                  <Sliders className="w-4 h-4" style={{ color: 'var(--primary)' }} />
+                  二维交互控制平面 (拖拽 P1 与 P2)
                 </h3>
                 <span className="text-[11px] text-slate-400 font-mono">0.00 ~ 1.00</span>
               </div>
@@ -254,9 +251,8 @@ export const AnimationCurveTool: React.FC = () => {
                       x2
                     )} ${toSvgY(y2)}, ${toSvgX(1)} ${toSvgY(1)}`}
                     fill="none"
-                    stroke="#0f172a"
+                    stroke="var(--primary)"
                     strokeWidth="3.5"
-                    className="dark:stroke-emerald-400"
                   />
 
                   {/* P0 Start point */}
@@ -264,12 +260,12 @@ export const AnimationCurveTool: React.FC = () => {
                   {/* P3 End point */}
                   <circle cx={toSvgX(1)} cy={toSvgY(1)} r="4.5" fill="#64748b" />
 
-                  {/* P1 Handle (Green) */}
+                  {/* P1 Handle (Primary) */}
                   <circle
                     cx={toSvgX(x1)}
                     cy={toSvgY(y1)}
                     r="8"
-                    fill="#10b981"
+                    fill="var(--primary)"
                     stroke="#ffffff"
                     strokeWidth="2.5"
                     onPointerDown={handlePointerDown(1)}
@@ -278,7 +274,7 @@ export const AnimationCurveTool: React.FC = () => {
                   <text
                     x={toSvgX(x1) + 10}
                     y={toSvgY(y1) + 4}
-                    className="text-[10px] font-mono fill-emerald-600 dark:fill-emerald-400 font-bold"
+                    className="text-[10px] font-mono font-bold fill-[var(--primary)]"
                   >
                     P1 ({x1.toFixed(2)}, {y1.toFixed(2)})
                   </text>
@@ -309,7 +305,7 @@ export const AnimationCurveTool: React.FC = () => {
                 <div>
                   <div className="flex justify-between text-slate-500">
                     <span>X1 (0~1)</span>
-                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span className="font-mono text-[var(--primary)] font-bold">
                       {x1}
                     </span>
                   </div>
@@ -320,14 +316,14 @@ export const AnimationCurveTool: React.FC = () => {
                     step="0.01"
                     value={x1}
                     onChange={(e) => setX1(parseFloat(e.target.value))}
-                    className="w-full accent-emerald-500"
+                    className="w-full"
                   />
                 </div>
 
                 <div>
                   <div className="flex justify-between text-slate-500">
                     <span>Y1 (-0.5~1.5)</span>
-                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span className="font-mono text-[var(--primary)] font-bold">
                       {y1}
                     </span>
                   </div>
@@ -338,7 +334,7 @@ export const AnimationCurveTool: React.FC = () => {
                     step="0.01"
                     value={y1}
                     onChange={(e) => setY1(parseFloat(e.target.value))}
-                    className="w-full accent-emerald-500"
+                    className="w-full"
                   />
                 </div>
 
@@ -402,7 +398,7 @@ export const AnimationCurveTool: React.FC = () => {
                       setY2(p.y2);
                       restartAnimation();
                     }}
-                    className="p-2.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/50 flex flex-col gap-1.5 text-left transition-all hover:bg-slate-50 dark:hover:bg-slate-800/60 group shadow-2xs"
+                    className="p-2.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 hover:border-[var(--primary)]/50 flex flex-col gap-1.5 text-left transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:bg-slate-50 dark:hover:bg-slate-800/60 group shadow-2xs"
                   >
                     <div className="flex items-center justify-between gap-1.5 min-w-0">
                       <span className="font-medium text-slate-800 dark:text-slate-200 truncate min-w-0 flex-1 text-xs">
@@ -452,7 +448,7 @@ export const AnimationCurveTool: React.FC = () => {
                       type="checkbox"
                       checked={loop}
                       onChange={(e) => setLoop(e.target.checked)}
-                      className="rounded accent-emerald-500"
+                      className="rounded"
                     />
                     <span>循环动效</span>
                   </label>
@@ -474,11 +470,12 @@ export const AnimationCurveTool: React.FC = () => {
                       setPreviewWidget(mode.id as any);
                       restartAnimation();
                     }}
-                    className={`px-2.5 py-1 rounded-lg transition-all ${
+                    className={`px-2.5 py-1 rounded-lg transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                       previewWidget === mode.id
-                        ? 'bg-emerald-500 text-white font-medium shadow-xs'
+                        ? 'text-white font-medium shadow-xs'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                     }`}
+                    style={previewWidget === mode.id ? { backgroundColor: 'var(--primary)' } : undefined}
                   >
                     {mode.label}
                   </button>
@@ -495,7 +492,7 @@ export const AnimationCurveTool: React.FC = () => {
                   step="50"
                   value={durationMs}
                   onChange={(e) => setDurationMs(Number(e.target.value))}
-                  className="flex-1 accent-emerald-500"
+                  className="flex-1"
                 />
                 <span className="font-mono text-slate-700 dark:text-slate-200 w-14 text-right font-bold">
                   {durationMs}ms
@@ -507,8 +504,8 @@ export const AnimationCurveTool: React.FC = () => {
                 {/* Track 1: Custom Curve */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex justify-between text-xs font-semibold">
-                    <span className="text-emerald-600 dark:text-emerald-400">
-                      ★ 自定义曲线 (Your Custom Curve)
+                    <span style={{ color: 'var(--primary)' }}>
+                      ★ 自定义曲线
                     </span>
                     <span className="font-mono text-[10px] text-slate-400">
                       {bezierString}
@@ -518,8 +515,9 @@ export const AnimationCurveTool: React.FC = () => {
                   <div className="h-14 w-full bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2 flex items-center relative overflow-hidden">
                     {isPlaying && (
                       <div
-                        className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shadow-md"
+                        className="w-10 h-10 rounded-xl text-white flex items-center justify-center font-bold text-xs shadow-md"
                         style={{
+                          backgroundColor: 'var(--primary)',
                           animation: `curveCustomAnim ${durationMs}ms ${bezierString} ${
                             loop ? 'infinite alternate' : 'forwards'
                           }`,

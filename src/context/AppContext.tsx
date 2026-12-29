@@ -143,21 +143,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [crystalGlass]);
 
   const toggleCrystalGlass = () => {
-    // 触发冰雪奇缘水晶变身 Sparkle 特效
     setSparkleActive(true);
     setCrystalGlass((prev) => {
       const next = !prev;
       if (next) {
-        // 自动适配冰雪奇缘专属「艾莎冰晶」主题色
         setThemeColor('frost');
       }
-      setTimeout(() => {
-        showToast(
-          next ? '❄️ 已开启「冰雪奇缘 · 水晶玻璃」主题全域浸润' : '已切换为高对比度极简工程模式',
-          'success',
-          next ? 'Frozen Crystal Theme' : 'Standard Mode'
-        );
-      }, 300);
+      showToast(
+        next ? '已开启冰晶玻璃模式' : '已切换为标准高对比度模式',
+        'info'
+      );
       return next;
     });
   };

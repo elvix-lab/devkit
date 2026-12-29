@@ -142,7 +142,7 @@ const MainContent: React.FC = () => {
 
   return (
     <main
-      className={`flex-1 flex flex-col min-w-0 h-full overflow-hidden transition-colors duration-300 ${
+      className={`flex-1 flex flex-col min-w-0 h-full overflow-hidden transition-colors duration-200 ${
         crystalGlass ? 'bg-transparent' : 'bg-slate-50 dark:bg-slate-950'
       }`}
     >
@@ -157,7 +157,7 @@ function AppLayout() {
 
   return (
     <div
-      className={`relative flex flex-col h-screen w-screen overflow-hidden text-slate-900 dark:text-slate-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300 transition-colors duration-300 ${
+      className={`relative flex flex-col h-screen w-screen overflow-hidden text-slate-900 dark:text-slate-100 font-sans selection:bg-[rgba(var(--primary-rgb),0.2)] transition-colors duration-200 ${
         crystalGlass ? 'bg-slate-100/60 dark:bg-[#070b14]/75' : 'bg-slate-50 dark:bg-slate-950'
       }`}
     >

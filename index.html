@@ -16,54 +16,24 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   </head>
-  <body class="antialiased selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:bg-emerald-500/30 dark:selection:text-emerald-300">
+  <body class="antialiased selection:bg-[rgba(var(--primary-rgb),0.18)] selection:text-slate-900 dark:selection:text-slate-100">
     <div id="root">
-      <div id="initial-loader" style="position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #090D16; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; z-index: 99999;">
+      <div id="initial-loader" style="position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #f8fafc; color: #0f172a; z-index: 99999;">
         <style>
-          @keyframes pulse-glow {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.4)); }
-            50% { transform: scale(1.06); filter: drop-shadow(0 0 28px rgba(16, 185, 129, 0.8)); }
-          }
-          @keyframes shimmer-bar {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(200%); }
-          }
-          @keyframes code-blink {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 1; }
+          @media (prefers-color-scheme: dark) {
+            #initial-loader { background: #090d16 !important; color: #f8fafc !important; }
           }
         </style>
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 320px; text-align: center;">
-          <!-- Glowing Logo Icon -->
-          <div style="width: 72px; height: 72px; animation: pulse-glow 2s infinite ease-in-out; display: flex; items-center; justify-content: center;">
-            <svg viewBox="0 0 512 512" fill="none" style="width: 100%; height: 100%;">
-              <rect x="32" y="32" width="448" height="448" rx="112" fill="#0F172A" stroke="#1E293B" stroke-width="8"/>
-              <path d="M202 172L134 246C128.5 252 128.5 260 134 266L202 340" stroke="#10B981" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M280 156L232 356" stroke="#34D399" stroke-width="42" stroke-linecap="round"/>
-              <path d="M310 172L378 246C383.5 252 383.5 260 378 266L310 340" stroke="#38BDF8" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-
-          <!-- Brand Title & Tagline -->
-          <div>
-            <div style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px;">
-              <span>DevKit</span>
-              <span style="font-size: 11px; font-weight: 700; padding: 2px 7px; background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 6px; text-transform: uppercase;">v1.0</span>
-            </div>
-            <p style="font-size: 12px; color: #94A3B8; margin-top: 6px; letter-spacing: 0.02em;">
-              纯前端安全极速计算引擎加载中
-              <span style="animation: code-blink 1.2s infinite;">_</span>
-            </p>
-          </div>
-
-          <!-- Futuristic Progress Shimmer -->
-          <div style="width: 180px; height: 3px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; position: relative;">
-            <div style="position: absolute; inset: 0; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, #10B981, transparent); animation: shimmer-bar 1.4s infinite cubic-bezier(0.4, 0, 0.2, 1);"></div>
-          </div>
+        <div style="width: 44px; height: 44px; opacity: 0.9;">
+          <svg viewBox="0 0 512 512" fill="none" style="width: 100%; height: 100%;">
+            <rect x="32" y="32" width="448" height="448" rx="112" fill="#0F172A" stroke="#1E293B" stroke-width="8"/>
+            <path d="M202 172L134 246C128.5 252 128.5 260 134 266L202 340" stroke="#06B6D4" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M280 156L232 356" stroke="#38BDF8" stroke-width="42" stroke-linecap="round"/>
+            <path d="M310 172L378 246C383.5 252 383.5 260 378 266L310 340" stroke="#94A3B8" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

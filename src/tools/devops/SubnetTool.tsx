@@ -2,19 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
-import { Network, Copy, Check, Table, Globe } from 'lucide-react';
+import { copyTextToClipboard } from '../../utils/clipboard';
+import { Copy, Check, Table, Globe, Network } from 'lucide-react';
 
-const toolMeta =
-  TOOLS_LIST.find((t) => t.id === 'ip-subnet-calculator' || t.id === 'cidr-calculator') || {
-    id: 'ip-subnet-calculator',
-    categoryId: 'devops',
-    name: 'IP 地址与子网掩码计算',
-    nameEn: 'IP & Subnet CIDR Calculator',
-    description: '输入 IPv4 地址与 CIDR 前缀，即时计算网络地址、广播地址、掩码、可用主机数与范围',
-    keywords: ['ip', 'subnet', 'cidr', 'mask', 'network', 'broadcast'],
-    icon: Network,
-    sampleInput: '192.168.10.45/24',
-  };
+const toolMeta = TOOLS_LIST.find((t) => t.id === 'ip-subnet-calculator' || t.id === 'cidr-calculator')!;
 
 export const SubnetTool: React.FC = () => {
   const { showToast } = useApp();
@@ -108,9 +99,9 @@ export const SubnetTool: React.FC = () => {
     }
   }, [cidrInput]);
 
-  const handleCopy = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    showToast(`已复制 ${label}`);
+  const handleCopy = async (text: string, label: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) showToast(`已复制 ${label}`);
   };
 
   return (
@@ -135,7 +126,7 @@ export const SubnetTool: React.FC = () => {
         <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <Network className="w-4 h-4 text-emerald-500" />
+              <Network className="w-4 h-4 text-[var(--primary)]" />
               <span>CIDR IP 地址与掩码前缀输入</span>
             </span>
             <span className="text-slate-400">格式: IP/前缀长度 (如 10.0.0.1/16)</span>
@@ -147,7 +138,7 @@ export const SubnetTool: React.FC = () => {
               value={cidrInput}
               onChange={(e) => setCidrInput(e.target.value)}
               placeholder="例如: 192.168.1.100/24"
-              className="flex-1 px-4 py-2.5 text-base font-mono font-bold tracking-wider rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white"
+              className="flex-1 px-4 py-2.5 text-base font-mono font-bold tracking-wider rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[var(--primary)] text-slate-900 dark:text-white"
             />
             {/* Quick prefix buttons */}
             <div className="hidden sm:flex items-center gap-1">

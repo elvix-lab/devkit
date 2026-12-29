@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
   Upload,
   Download,
@@ -449,13 +450,13 @@ export const ImageStudioTool: React.FC = () => {
     if (!resultBlob) return;
     try {
       if (outputFormat === 'text/base64') {
-        await navigator.clipboard.writeText(base64Content);
-        showToast('已成功复制完整 Base64 DataURI 代码');
+        const ok = await copyTextToClipboard(base64Content);
+        showToast(ok ? '已成功复制完整 Base64 DataURI 代码' : '复制失败，请检查剪贴板权限', ok ? 'success' : 'error');
         return;
       }
       if (outputFormat === 'image/svg+xml') {
-        await navigator.clipboard.writeText(svgContent);
-        showToast('已成功复制完整 SVG 代码');
+        const ok = await copyTextToClipboard(svgContent);
+        showToast(ok ? '已成功复制完整 SVG 代码' : '复制失败，请检查剪贴板权限', ok ? 'success' : 'error');
         return;
       }
 
@@ -555,7 +556,7 @@ export const ImageStudioTool: React.FC = () => {
             <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs">
               <button
                 onClick={() => setActiveModule('convert')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                   activeModule === 'convert'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -567,7 +568,7 @@ export const ImageStudioTool: React.FC = () => {
 
               <button
                 onClick={() => setActiveModule('compress')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                   activeModule === 'compress'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -579,7 +580,7 @@ export const ImageStudioTool: React.FC = () => {
 
               <button
                 onClick={() => setActiveModule('edit')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                   activeModule === 'edit'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -594,7 +595,7 @@ export const ImageStudioTool: React.FC = () => {
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 border border-slate-200/80 dark:border-slate-700"
+                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] flex items-center gap-1.5 border border-slate-200/80 dark:border-slate-700"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>更换图片</span>
@@ -603,7 +604,7 @@ export const ImageStudioTool: React.FC = () => {
               <button
                 onClick={resetAllEdits}
                 title="重置所有参数"
-                className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 rounded-lg text-xs transition-all"
+                className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 rounded-lg text-xs transition-[transform,background-color,border-color,color,box-shadow,opacity]"
               >
                 重置
               </button>
@@ -611,7 +612,7 @@ export const ImageStudioTool: React.FC = () => {
               <button
                 onClick={handleCopy}
                 disabled={!resultBlob}
-                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] flex items-center gap-1.5"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>{outputFormat === 'text/base64' ? '复制Base64' : outputFormat === 'image/svg+xml' ? '复制SVG代码' : '复制图片'}</span>
@@ -620,7 +621,8 @@ export const ImageStudioTool: React.FC = () => {
               <button
                 onClick={handleDownload}
                 disabled={!resultBlob}
-                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all"
+                style={{ backgroundColor: 'var(--primary)' }}
+                className="px-3.5 py-1.5 hover:opacity-90 disabled:opacity-40 text-white rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{outputFormat === 'image/x-icon' ? '下载 favicon.ico' : '下载处理后文件'}</span>
@@ -704,7 +706,7 @@ export const ImageStudioTool: React.FC = () => {
                     <button
                       key={fmt.id}
                       onClick={() => setOutputFormat(fmt.id)}
-                      className={`p-3 rounded-xl border text-left transition-all relative overflow-hidden ${
+                      className={`p-3 rounded-xl border text-left transition-[transform,background-color,border-color,color,box-shadow,opacity] relative overflow-hidden ${
                         active
                           ? 'bg-cyan-500/10 border-cyan-500 text-cyan-900 dark:text-cyan-200 shadow-xs ring-1 ring-cyan-500/30'
                           : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-slate-300'
@@ -752,7 +754,7 @@ export const ImageStudioTool: React.FC = () => {
                         <button
                           key={preset.id}
                           onClick={() => setIcoPresetId(preset.id)}
-                          className={`p-2 rounded-lg border text-left text-xs transition-all ${
+                          className={`p-2 rounded-lg border text-left text-xs transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                             selected
                               ? 'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200 font-semibold'
                               : 'bg-white/60 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-slate-300'
@@ -776,11 +778,11 @@ export const ImageStudioTool: React.FC = () => {
                       <code>&lt;link rel="icon" type="image/x-icon" href="/favicon.ico"&gt;</code>
                     </div>
                     <button
-                      onClick={() => {
-                        navigator.clipboard.writeText('<link rel="icon" type="image/x-icon" href="/favicon.ico">');
-                        showToast('已复制 HTML Favicon 引入标签');
+                      onClick={async () => {
+                        const ok = await copyTextToClipboard('<link rel="icon" type="image/x-icon" href="/favicon.ico">');
+                        showToast(ok ? '已复制 HTML Favicon 引入标签' : '复制失败', ok ? 'success' : 'error');
                       }}
-                      className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-medium text-xs flex items-center gap-1.5 transition-all shadow-2xs shrink-0"
+                      className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-medium text-xs flex items-center gap-1.5 transition-[transform,background-color,border-color,color,box-shadow,opacity] shadow-2xs shrink-0"
                     >
                       <Copy className="w-3.5 h-3.5" />
                       <span>复制 HTML 引入代码</span>
@@ -798,9 +800,9 @@ export const ImageStudioTool: React.FC = () => {
                       <span>SVG 矢量容器代码预览 (已内嵌高清位图，自适应任意缩放)：</span>
                     </span>
                     <button
-                      onClick={() => {
-                        navigator.clipboard.writeText(svgContent);
-                        showToast('已复制完整 SVG 代码');
+                      onClick={async () => {
+                        const ok = await copyTextToClipboard(svgContent);
+                        showToast(ok ? '已复制完整 SVG 代码' : '复制失败', ok ? 'success' : 'error');
                       }}
                       className="text-orange-600 hover:text-orange-700 font-medium flex items-center gap-1"
                     >
@@ -824,27 +826,27 @@ export const ImageStudioTool: React.FC = () => {
                     </span>
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(`<img src="${base64Content}" alt="${fileName}" />`);
-                          showToast('已复制 HTML <img> 代码');
+                        onClick={async () => {
+                          const ok = await copyTextToClipboard(`<img src="${base64Content}" alt="${fileName}" />`);
+                          showToast(ok ? '已复制 HTML <img> 代码' : '复制失败', ok ? 'success' : 'error');
                         }}
                         className="px-2 py-1 bg-white dark:bg-slate-800 border rounded text-slate-700 dark:text-slate-300 hover:bg-slate-50"
                       >
                         复制 HTML 标签
                       </button>
                       <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(`background-image: url("${base64Content}");`);
-                          showToast('已复制 CSS background-image');
+                        onClick={async () => {
+                          const ok = await copyTextToClipboard(`background-image: url("${base64Content}");`);
+                          showToast(ok ? '已复制 CSS background-image' : '复制失败', ok ? 'success' : 'error');
                         }}
                         className="px-2 py-1 bg-white dark:bg-slate-800 border rounded text-slate-700 dark:text-slate-300 hover:bg-slate-50"
                       >
                         复制 CSS 背景
                       </button>
                       <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(base64Content);
-                          showToast('已复制完整 DataURI');
+                        onClick={async () => {
+                          const ok = await copyTextToClipboard(base64Content);
+                          showToast(ok ? '已复制完整 DataURI' : '复制失败', ok ? 'success' : 'error');
                         }}
                         className="px-2 py-1 bg-indigo-600 text-white rounded font-medium hover:bg-indigo-700"
                       >
@@ -875,7 +877,7 @@ export const ImageStudioTool: React.FC = () => {
                   max="100"
                   value={quality}
                   onChange={(e) => setQuality(Number(e.target.value))}
-                  className="w-full accent-emerald-500 cursor-pointer"
+                  className="w-full cursor-pointer"
                 />
                 <div className="flex justify-between text-[10px] text-slate-400">
                   <span>极限压缩 (体积最小)</span>
@@ -922,7 +924,7 @@ export const ImageStudioTool: React.FC = () => {
                       type="checkbox"
                       checked={lockAspect}
                       onChange={(e) => setLockAspect(e.target.checked)}
-                      className="rounded accent-emerald-500"
+                      className="rounded"
                     />
                     <span>锁定宽高比</span>
                   </label>
@@ -978,7 +980,7 @@ export const ImageStudioTool: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setFlipH((f) => !f)}
-                  className={`px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-all ${
+                  className={`px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                     flipH
                       ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-500 text-indigo-600 font-semibold'
                       : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-700 dark:text-slate-200'
@@ -989,7 +991,7 @@ export const ImageStudioTool: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setFlipV((f) => !f)}
-                  className={`px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-all ${
+                  className={`px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                     flipV
                       ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-500 text-indigo-600 font-semibold'
                       : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-700 dark:text-slate-200'
@@ -1000,7 +1002,7 @@ export const ImageStudioTool: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setInvert((inv) => !inv)}
-                  className={`px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-all ${
+                  className={`px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                     invert
                       ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-500 text-purple-600 font-semibold'
                       : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-700 dark:text-slate-200'

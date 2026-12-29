@@ -5,15 +5,15 @@ import { Loader2 } from 'lucide-react';
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'text-white shadow-xs hover:brightness-105 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-500',
+    'text-white shadow-xs hover:brightness-105 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--primary)]',
   secondary:
-    'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98]',
+    'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.97]',
   outline:
-    'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98]',
+    'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.97]',
   ghost:
-    'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-[0.98]',
+    'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/80 active:scale-[0.97]',
   danger:
-    'bg-rose-600 text-white hover:bg-rose-700 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-rose-500 shadow-xs',
+    'bg-rose-600 text-white hover:bg-rose-700 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-rose-500 shadow-xs',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -53,7 +53,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           ...style,
         }}
         className={cn(
-          'inline-flex items-center justify-center font-medium transition-all duration-150 select-none cursor-pointer',
+          'inline-flex items-center justify-center font-medium transition-[transform,background-color,border-color,color,box-shadow,filter] duration-150 ease-[var(--ease-out)] select-none cursor-pointer',
           'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
           variantClasses[variant],
           sizeClasses[size],

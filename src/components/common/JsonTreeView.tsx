@@ -9,6 +9,7 @@ import {
   Minimize2,
   FolderOpen,
 } from 'lucide-react';
+import { copyTextToClipboard } from '../../utils/clipboard';
 
 interface JsonTreeViewProps {
   data: any;
@@ -188,7 +189,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
 
       {/* Children Nodes with Tree Connecting Line */}
       {isContainer && !isCollapsed && (
-        <div className="relative ml-2.5 pl-3 sm:ml-3 sm:pl-3.5 border-l-2 border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition-colors">
+        <div className="relative ml-2.5 pl-3 sm:ml-3 sm:pl-3.5 border-l-2 border-slate-200 dark:border-slate-800 hover:border-[var(--primary)]/60 transition-colors">
           {keys.map((k: any, idx: number) => {
             const childValue = isArray ? value[k] : value[k];
             const childPath = path ? `${path}.${k}` : String(k);
@@ -300,8 +301,9 @@ export const JsonTreeView: React.FC<JsonTreeViewProps> = ({
     setCollapsedPaths(set);
   };
 
-  const handleCopyText = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
+  const handleCopyText = async (text: string, label: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (!ok) return;
     if (onCopyPath && label === 'JSON 路径') {
       onCopyPath(text);
     }
@@ -370,7 +372,7 @@ export const JsonTreeView: React.FC<JsonTreeViewProps> = ({
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
               placeholder="搜索树节点..."
-              className="pl-6 pr-2 py-0.5 text-[11px] rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 w-28 sm:w-36"
+              className="pl-6 pr-2 py-0.5 text-[11px] rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[var(--primary)] w-28 sm:w-36"
             />
           </div>
         </div>

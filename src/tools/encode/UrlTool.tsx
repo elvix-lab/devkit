@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
-import { Copy, Plus, Trash2, ArrowRight, ExternalLink, RefreshCw } from 'lucide-react';
+import { copyTextToClipboard } from '../../utils/clipboard';
+import { Copy, Plus, Trash2 } from 'lucide-react';
 
 const toolMeta = TOOLS_LIST.find((t) => t.id === 'url-encoder')!;
 
@@ -24,12 +25,17 @@ export const UrlTool: React.FC = () => {
     hash: string;
   }>({ protocol: '', host: '', pathname: '', hash: '' });
   const [params, setParams] = useState<QueryParam[]>([]);
+  const skipNextParseRef = useRef(false);
 
-  // Parse URL on input change
   const parseUrl = (urlString: string) => {
+    const raw = urlString.trim();
+    if (!raw) {
+      setUrlParts({ protocol: '', host: '', pathname: '', hash: '' });
+      setParams([]);
+      return;
+    }
     try {
-      // Add pseudo protocol if missing for URL parser
-      let valid = urlString.trim();
+      let valid = raw;
       if (!valid.startsWith('http://') && !valid.startsWith('https://') && !valid.startsWith('//')) {
         valid = 'https://' + valid;
       }
@@ -44,7 +50,7 @@ export const UrlTool: React.FC = () => {
       const parsedParams: QueryParam[] = [];
       u.searchParams.forEach((value, key) => {
         parsedParams.push({
-          id: Math.random().toString(36).substr(2, 9),
+          id: `${key}-${parsedParams.length}`,
           key,
           value,
           enabled: true,
@@ -52,13 +58,17 @@ export const UrlTool: React.FC = () => {
       });
       setParams(parsedParams);
     } catch {
-      // If incomplete URL, don't crash
+      // Ignore incomplete URL while typing
     }
   };
 
   useEffect(() => {
+    if (skipNextParseRef.current) {
+      skipNextParseRef.current = false;
+      return;
+    }
     parseUrl(urlInput);
-  }, []);
+  }, [urlInput]);
 
   const handleEncode = () => {
     try {
@@ -88,7 +98,11 @@ export const UrlTool: React.FC = () => {
   const updateUrlFromParams = (newParams: QueryParam[]) => {
     setParams(newParams);
     try {
-      let base = urlInput.split('?')[0];
+      const hashIdx = urlInput.indexOf('#');
+      const withoutHash = hashIdx !== -1 ? urlInput.slice(0, hashIdx) : urlInput;
+      const hashPart = hashIdx !== -1 ? urlInput.slice(hashIdx) : '';
+      const base = withoutHash.split('?')[0];
+
       const searchParams = new URLSearchParams();
       newParams.forEach((p) => {
         if (p.enabled && p.key) {
@@ -96,7 +110,8 @@ export const UrlTool: React.FC = () => {
         }
       });
       const queryString = searchParams.toString();
-      const finalUrl = queryString ? `${base}?${queryString}` : base;
+      const finalUrl = `${base}${queryString ? `?${queryString}` : ''}${hashPart}`;
+      skipNextParseRef.current = true;
       setUrlInput(finalUrl);
     } catch {
       // ignored
@@ -115,7 +130,7 @@ export const UrlTool: React.FC = () => {
 
   const handleAddParam = () => {
     const newParam: QueryParam = {
-      id: Math.random().toString(36).substr(2, 9),
+      id: Math.random().toString(36).slice(2, 11),
       key: '',
       value: '',
       enabled: true,
@@ -123,9 +138,9 @@ export const UrlTool: React.FC = () => {
     updateUrlFromParams([...params, newParam]);
   };
 
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    showToast('已复制到剪贴板');
+  const handleCopy = async (text: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) showToast('已复制到剪贴板');
   };
 
   return (
@@ -208,10 +223,9 @@ export const UrlTool: React.FC = () => {
             value={urlInput}
             onChange={(e) => {
               setUrlInput(e.target.value);
-              parseUrl(e.target.value);
             }}
             placeholder="在此输入完整的 URL 链接，如 https://api.example.com/search?q=devtools&lang=zh..."
-            className="w-full min-h-[96px] h-24 p-3 font-mono text-xs leading-relaxed bg-slate-50/60 dark:bg-slate-800/40 rounded-lg border border-slate-200 dark:border-slate-700/80 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-800 dark:text-slate-200"
+            className="w-full min-h-[96px] h-24 p-3 font-mono text-xs leading-relaxed bg-slate-50/60 dark:bg-slate-800/40 rounded-lg border border-slate-200 dark:border-slate-700/80 focus:outline-none focus:ring-1 focus:ring-cyan-500 text-slate-800 dark:text-slate-200"
             spellCheck={false}
           />
         </div>
@@ -288,7 +302,7 @@ export const UrlTool: React.FC = () => {
                           onChange={(e) =>
                             handleParamChange(param.id, 'enabled', e.target.checked)
                           }
-                          className="rounded border-slate-300 text-emerald-500 focus:ring-emerald-500"
+                          className="rounded border-slate-300"
                         />
                       </td>
                       <td className="p-2">
@@ -299,7 +313,7 @@ export const UrlTool: React.FC = () => {
                             handleParamChange(param.id, 'key', e.target.value)
                           }
                           placeholder="键名..."
-                          className="w-full px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 text-slate-800 dark:text-slate-100 focus:outline-none"
+                          className="w-full px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-cyan-500 text-slate-800 dark:text-slate-100 focus:outline-none"
                         />
                       </td>
                       <td className="p-2">
@@ -310,7 +324,7 @@ export const UrlTool: React.FC = () => {
                             handleParamChange(param.id, 'value', e.target.value)
                           }
                           placeholder="参数值..."
-                          className="w-full px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 text-slate-800 dark:text-slate-100 focus:outline-none"
+                          className="w-full px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-cyan-500 text-slate-800 dark:text-slate-100 focus:outline-none"
                         />
                       </td>
                       <td className="p-2 text-center">

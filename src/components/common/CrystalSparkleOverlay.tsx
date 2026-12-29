@@ -1,16 +1,12 @@
 import React, { useEffect, useState } from 'react';
 
-interface Particle {
+interface Facet {
   id: number;
-  startX: number;
-  startY: number;
   moveX: number;
   moveY: number;
   size: number;
   delay: number;
   duration: number;
-  symbol: string;
-  color: string;
   rotation: number;
 }
 
@@ -19,87 +15,68 @@ interface CrystalSparkleOverlayProps {
   onFinish?: () => void;
 }
 
-const SYMBOLS = ['✦', '✧', '✨', '❄️', '💎', '★', '❅', '✵'];
-const COLORS = [
-  'text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.9)]',
-  'text-sky-200 drop-shadow-[0_0_8px_rgba(186,230,253,0.9)]',
-  'text-emerald-300 drop-shadow-[0_0_8px_rgba(110,231,183,0.9)]',
-  'text-amber-200 drop-shadow-[0_0_8px_rgba(253,230,138,0.9)]',
-  'text-violet-300 drop-shadow-[0_0_8px_rgba(196,181,253,0.9)]',
-  'text-white drop-shadow-[0_0_10px_rgba(255,255,255,1)]',
-];
-
 export const CrystalSparkleOverlay: React.FC<CrystalSparkleOverlayProps> = ({
   active,
   onFinish,
 }) => {
-  const [particles, setParticles] = useState<Particle[]>([]);
+  const [facets, setFacets] = useState<Facet[]>([]);
 
   useEffect(() => {
     if (!active) {
-      setParticles([]);
+      setFacets([]);
       return;
     }
 
-    // 采用放射状径向扩散粒子模型 (如艾莎水晶鞋着地瞬间冰晶迸发)
-    const count = 38;
-    const centerX = 50;
-    const centerY = 45;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (onFinish) onFinish();
+      return;
+    }
 
-    const generated: Particle[] = Array.from({ length: count }).map((_, i) => {
-      const angle = (i / count) * 2 * Math.PI + (Math.random() - 0.5) * 0.4;
-      const distance = 15 + Math.random() * 36; // 扩散距离
+    const count = 12;
+    const generated: Facet[] = Array.from({ length: count }).map((_, i) => {
+      const angle = (i / count) * 2 * Math.PI;
+      const distance = 12 + (i % 3) * 8;
       return {
         id: i,
-        startX: centerX + (Math.random() - 0.5) * 6,
-        startY: centerY + (Math.random() - 0.5) * 6,
         moveX: Math.cos(angle) * distance,
         moveY: Math.sin(angle) * distance,
-        size: Math.floor(Math.random() * 18) + 14,
-        delay: Math.random() * 0.18,
-        duration: 0.75 + Math.random() * 0.45,
-        symbol: SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        rotation: Math.floor(Math.random() * 360),
+        size: 6 + (i % 3) * 3,
+        delay: (i % 4) * 0.03,
+        duration: 0.48 + (i % 3) * 0.06,
+        rotation: (i % 2 === 0 ? 135 : -135),
       };
     });
 
-    setParticles(generated);
+    setFacets(generated);
 
     const timer = setTimeout(() => {
       if (onFinish) onFinish();
-    }, 1250);
+    }, 620);
 
     return () => clearTimeout(timer);
   }, [active, onFinish]);
 
-  if (!active || particles.length === 0) return null;
+  if (!active || facets.length === 0) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] pointer-events-none overflow-hidden select-none">
-      {/* 冰晶冲击光环 (Hardware accelerated ring shockwave) */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="w-16 h-16 rounded-full bg-cyan-400/30 blur-md animate-[crystalPing_0.9s_cubic-bezier(0.16,1,0.3,1)_forwards]" />
-        <div className="w-[100vw] h-[100vw] max-w-[1200px] max-h-[1200px] rounded-full border border-cyan-300/40 bg-gradient-to-r from-cyan-400/10 via-sky-300/15 to-violet-400/10 blur-[2px] animate-[crystalPulse_1.1s_cubic-bezier(0.16,1,0.3,1)_forwards] will-change-transform" />
-      </div>
+    <div className="fixed inset-0 z-[9999] pointer-events-none overflow-hidden select-none flex items-center justify-center">
+      {/* Subtle Frost Refraction Ring */}
+      <div className="w-24 h-24 rounded-full border border-cyan-400/45 bg-cyan-400/10 animate-[crystalRing_520ms_var(--ease-out)_forwards] will-change-transform" />
 
-      {/* 晶莹闪烁粒子 */}
-      {particles.map((p) => (
+      {/* Minimal Geometric Facets */}
+      {facets.map((f) => (
         <div
-          key={p.id}
-          className={`absolute ${p.color} font-serif will-change-transform`}
+          key={f.id}
+          className="absolute rounded-[2px] bg-cyan-400/80 dark:bg-cyan-300/85 will-change-transform"
           style={{
-            left: `${p.startX}vw`,
-            top: `${p.startY}vh`,
-            fontSize: `${p.size}px`,
-            ['--move-x' as any]: `${p.moveX}vw`,
-            ['--move-y' as any]: `${p.moveY}vh`,
-            ['--rot' as any]: `${p.rotation}deg`,
-            animation: `sparkleBurst ${p.duration}s cubic-bezier(0.16, 1, 0.3, 1) ${p.delay}s forwards`,
+            width: `${f.size}px`,
+            height: `${f.size}px`,
+            ['--move-x' as string]: `${f.moveX}vw`,
+            ['--move-y' as string]: `${f.moveY}vh`,
+            ['--rot' as string]: `${f.rotation}deg`,
+            animation: `facetBurst ${f.duration}s cubic-bezier(0.23, 1, 0.32, 1) ${f.delay}s forwards`,
           }}
-        >
-          {p.symbol}
-        </div>
+        />
       ))}
     </div>
   );

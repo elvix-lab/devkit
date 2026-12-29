@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
   Type,
   Copy,
@@ -17,19 +18,7 @@ import {
   CheckCheck,
 } from 'lucide-react';
 
-const toolMeta =
-  TOOLS_LIST.find((t) => t.id === 'text-inspector') || {
-    id: 'text-inspector',
-    categoryId: 'graphics',
-    name: '文本字数统计与命名转换',
-    nameEn: 'Text Inspector & Case Converter',
-    description: '统计字符、汉字、单词、行数、字节数，一键转换 camelCase、snake_case、kebab-case、PascalCase',
-    keywords: ['text', 'count', 'words', 'camelcase', 'snake_case', 'kebab-case', '命名转换', '字数统计'],
-    icon: Type,
-    sampleInput: `DevKit is an open-source, client-side, zero-backend collection of essential utilities for software engineers!
-支持中文字符统计与多种代码命名风格一键转换。
-欢迎体验极速、安全、无后端的开发者瑞士军刀。`,
-  };
+const toolMeta = TOOLS_LIST.find((t) => t.id === 'text-inspector')!;
 
 export const TextInspectorTool: React.FC = () => {
   const { showToast } = useApp();
@@ -149,8 +138,9 @@ export const TextInspectorTool: React.FC = () => {
     ];
   }, [text]);
 
-  const handleCopy = (val: string, key: string) => {
-    navigator.clipboard.writeText(val);
+  const handleCopy = async (val: string, key: string) => {
+    const ok = await copyTextToClipboard(val);
+    if (!ok) return;
     setCopiedKey(key);
     showToast(`已复制: ${val.slice(0, 30)}${val.length > 30 ? '...' : ''}`, 'success');
     setTimeout(() => setCopiedKey(null), 1500);
@@ -309,7 +299,7 @@ export const TextInspectorTool: React.FC = () => {
                 <div
                   key={idx}
                   onClick={() => handleCopy(conv.value, conv.label)}
-                  className="group flex items-center justify-between p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-all"
+                  className="group flex items-center justify-between p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-[transform,background-color,border-color,color,box-shadow,opacity]"
                 >
                   <div className="min-w-0 flex-1 mr-2">
                     <div className="flex items-center gap-1.5 mb-0.5">

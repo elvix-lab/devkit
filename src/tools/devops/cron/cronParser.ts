@@ -215,31 +215,77 @@ export function explainCronChinese(parsed: ParsedCron): string {
   return descParts.join(' ') + ' 执行任务';
 }
 
+const MONTH_ALIASES: Record<string, string> = {
+  JAN: '1', FEB: '2', MAR: '3', APR: '4', MAY: '5', JUN: '6',
+  JUL: '7', AUG: '8', SEP: '9', OCT: '10', NOV: '11', DEC: '12',
+};
+
+const WEEK_ALIASES: Record<string, string> = {
+  SUN: '0', MON: '1', TUE: '2', WED: '3', THU: '4', FRI: '5', SAT: '6',
+};
+
+function replaceAliases(expr: string, map: Record<string, string>): string {
+  let out = expr.toUpperCase();
+  for (const [alias, num] of Object.entries(map)) {
+    out = out.replace(new RegExp(`\\b${alias}\\b`, 'g'), num);
+  }
+  return out;
+}
+
+function getDaysInMonth(year: number, month1Based: number): number {
+  return new Date(year, month1Based, 0).getDate();
+}
+
+function getNearestWeekday(year: number, month1Based: number, targetDay: number): number {
+  const daysInMonth = getDaysInMonth(year, month1Based);
+  const clamped = Math.min(Math.max(1, targetDay), daysInMonth);
+  const dow = new Date(year, month1Based - 1, clamped).getDay();
+  if (dow >= 1 && dow <= 5) return clamped;
+  if (dow === 6) {
+    // Saturday: move to Friday unless it crosses into previous month
+    return clamped - 1 >= 1 ? clamped - 1 : clamped + 2;
+  }
+  // Sunday: move to Monday unless it crosses into next month
+  return clamped + 1 <= daysInMonth ? clamped + 1 : clamped - 2;
+}
+
 // Calculate the next N upcoming execution times
 export function calculateNextExecutions(cron: string, count: number = 10): NextRunItem[] {
   const parsed = parseCronExpression(cron);
   if (!parsed.isValid) return [];
 
   const results: NextRunItem[] = [];
-  const start = new Date();
-  // Round to next second
+  const now = new Date();
+  const start = new Date(now);
   start.setMilliseconds(0);
-  start.setSeconds(start.getSeconds() + 1);
+  if (parsed.hasSeconds) {
+    start.setSeconds(start.getSeconds() + 1);
+  } else {
+    start.setSeconds(0);
+    start.setMinutes(start.getMinutes() + 1);
+  }
 
   let current = new Date(start);
-  const maxIterations = 20000;
+  const maxIterations = 60000;
   let iterations = 0;
 
-  // Helper match functions
-  const matchField = (val: number, expr: string, minVal: number = 0): boolean => {
+  const matchSimpleField = (val: number, expr: string, minVal: number = 0): boolean => {
     if (expr === '*' || expr === '?') return true;
     if (expr.includes(',')) {
-      return expr.split(',').some((sub) => matchField(val, sub, minVal));
+      return expr.split(',').some((sub) => matchSimpleField(val, sub, minVal));
     }
     if (expr.includes('/')) {
       const [startStr, stepStr] = expr.split('/');
-      const step = parseInt(stepStr, 10) || 1;
+      const step = parseInt(stepStr, 10);
+      if (isNaN(step) || step <= 0) return false;
+      if (startStr.includes('-')) {
+        const [sStr, eStr] = startStr.split('-');
+        const s = parseInt(sStr, 10);
+        const e = parseInt(eStr, 10);
+        return val >= s && val <= e && (val - s) % step === 0;
+      }
       const startNum = startStr === '*' ? minVal : parseInt(startStr, 10);
+      if (isNaN(startNum)) return false;
       return val >= startNum && (val - startNum) % step === 0;
     }
     if (expr.includes('-')) {
@@ -251,61 +297,144 @@ export function calculateNextExecutions(cron: string, count: number = 10): NextR
     return parseInt(expr, 10) === val;
   };
 
-  const matchDayOfWeek = (date: Date, expr: string): boolean => {
+  const matchDayOfMonth = (date: Date, rawExpr: string): boolean => {
+    const expr = rawExpr.toUpperCase();
     if (expr === '*' || expr === '?') return true;
-    const day = date.getDay(); // 0 is Sunday, 6 is Saturday
-    // In some cron, 7 is also Sunday
-    if (expr.includes(',')) {
-      return expr.split(',').some((sub) => matchDayOfWeek(date, sub));
-    }
-    if (expr.includes('-')) {
-      const [sStr, eStr] = expr.split('-');
-      const s = parseInt(sStr, 10);
-      const e = parseInt(eStr, 10);
-      const matchDay = (d: number) => (day === 0 ? (d === 0 || d === 7) : day === d);
-      for (let i = s; i <= e; i++) {
-        if (matchDay(i)) return true;
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const dom = date.getDate();
+    const lastDay = getDaysInMonth(year, month);
+
+    return expr.split(',').some((sub) => {
+      if (sub === 'L') return dom === lastDay;
+      if (/^L-\d+$/.test(sub)) {
+        const offset = parseInt(sub.slice(2), 10);
+        return dom === Math.max(1, lastDay - offset);
       }
-      return false;
-    }
-    const target = parseInt(expr, 10);
-    if (target === 7 && day === 0) return true;
-    return day === target;
+      if (sub === 'LW') {
+        return dom === getNearestWeekday(year, month, lastDay);
+      }
+      if (/^\d+W$/.test(sub)) {
+        const target = parseInt(sub.slice(0, -1), 10);
+        return dom === getNearestWeekday(year, month, target);
+      }
+      return matchSimpleField(dom, sub, 1);
+    });
   };
 
-  const stepSeconds = parsed.hasSeconds ? 1 : 60;
-  if (!parsed.hasSeconds) {
-    current.setSeconds(0);
-  }
+  const matchDayOfWeek = (date: Date, rawExpr: string): boolean => {
+    const expr = replaceAliases(rawExpr, WEEK_ALIASES);
+    if (expr === '*' || expr === '?') return true;
+    const day = date.getDay(); // 0=Sun..6=Sat
+
+    return expr.split(',').some((sub) => {
+      // Nth weekday of month: e.g. 1#3 (3rd Monday)
+      if (sub.includes('#')) {
+        const [dowStr, nthStr] = sub.split('#');
+        const targetDow = parseInt(dowStr, 10) % 7;
+        const nth = parseInt(nthStr, 10);
+        if (day !== targetDow || isNaN(nth) || nth < 1 || nth > 5) return false;
+        const occurrence = Math.floor((date.getDate() - 1) / 7) + 1;
+        return occurrence === nth;
+      }
+      // Last weekday of month: e.g. 5L (last Friday)
+      if (/^\d+L$/.test(sub)) {
+        const targetDow = parseInt(sub.slice(0, -1), 10) % 7;
+        if (day !== targetDow) return false;
+        const daysInMonth = getDaysInMonth(date.getFullYear(), date.getMonth() + 1);
+        return date.getDate() + 7 > daysInMonth;
+      }
+      if (sub.includes('/')) {
+        const [rangePart, stepStr] = sub.split('/');
+        const step = parseInt(stepStr, 10);
+        if (isNaN(step) || step <= 0) return false;
+        let s = 0;
+        let e = 6;
+        if (rangePart.includes('-')) {
+          const [sStr, eStr] = rangePart.split('-');
+          s = parseInt(sStr, 10);
+          e = parseInt(eStr, 10);
+        } else if (rangePart !== '*') {
+          s = parseInt(rangePart, 10);
+        }
+        const normalizedDay = day === 0 && e === 7 ? 7 : day;
+        return normalizedDay >= s && normalizedDay <= e && (normalizedDay - s) % step === 0;
+      }
+      if (sub.includes('-')) {
+        const [sStr, eStr] = sub.split('-');
+        const s = parseInt(sStr, 10);
+        const e = parseInt(eStr, 10);
+        const matchDay = (d: number) => (day === 0 ? d === 0 || d === 7 : day === d);
+        for (let i = s; i <= e; i++) {
+          if (matchDay(i)) return true;
+        }
+        return false;
+      }
+      const target = parseInt(sub, 10);
+      if (target === 7 && day === 0) return true;
+      return day === target;
+    });
+  };
+
+  const monthExpr = replaceAliases(parsed.month, MONTH_ALIASES);
+  const maxYear = Math.min(now.getFullYear() + 30, 2099);
 
   while (results.length < count && iterations < maxIterations) {
     iterations++;
 
-    const sec = current.getSeconds();
-    const min = current.getMinutes();
-    const hr = current.getHours();
-    const dom = current.getDate();
-    const mon = current.getMonth() + 1;
-
-    const secMatch = parsed.hasSeconds && parsed.seconds ? matchField(sec, parsed.seconds, 0) : true;
-    const minMatch = matchField(min, parsed.minutes, 0);
-    const hrMatch = matchField(hr, parsed.hours, 0);
-    const domMatch = matchField(dom, parsed.dayOfMonth, 1);
-    const monMatch = matchField(mon, parsed.month, 1);
-    const dowMatch = matchDayOfWeek(current, parsed.dayOfWeek);
     const yr = current.getFullYear();
-    const yearMatch = parsed.hasYear && parsed.year ? matchField(yr, parsed.year, 1970) : true;
+    if (yr > maxYear) break;
 
-    if (secMatch && minMatch && hrMatch && domMatch && monMatch && dowMatch && yearMatch) {
-      const d = new Date(current);
-      results.push({
-        date: d,
-        formatted: formatFullDate(d),
-        relative: formatRelativeTime(d, new Date()),
-      });
+    if (parsed.hasYear && parsed.year && !matchSimpleField(yr, parsed.year, 1970)) {
+      current = new Date(yr + 1, 0, 1, 0, 0, 0, 0);
+      continue;
     }
 
-    current = new Date(current.getTime() + stepSeconds * 1000);
+    const mon = current.getMonth() + 1;
+    if (!matchSimpleField(mon, monthExpr, 1)) {
+      current = new Date(yr, current.getMonth() + 1, 1, 0, 0, 0, 0);
+      continue;
+    }
+
+    const hasDom = parsed.dayOfMonth !== '*' && parsed.dayOfMonth !== '?';
+    const hasDow = parsed.dayOfWeek !== '*' && parsed.dayOfWeek !== '?';
+    const domOk = matchDayOfMonth(current, parsed.dayOfMonth);
+    const dowOk = matchDayOfWeek(current, parsed.dayOfWeek);
+    // Standard Unix cron: if both DOM and DOW are restricted, match either (OR); if one is * or ?, both match
+    const dayMatches =
+      !parsed.hasSeconds && hasDom && hasDow ? domOk || dowOk : domOk && dowOk;
+
+    if (!dayMatches) {
+      current = new Date(yr, current.getMonth(), current.getDate() + 1, 0, 0, 0, 0);
+      continue;
+    }
+
+    const hr = current.getHours();
+    if (!matchSimpleField(hr, parsed.hours, 0)) {
+      current = new Date(yr, current.getMonth(), current.getDate(), hr + 1, 0, 0, 0);
+      continue;
+    }
+
+    const min = current.getMinutes();
+    if (!matchSimpleField(min, parsed.minutes, 0)) {
+      current = new Date(yr, current.getMonth(), current.getDate(), hr, min + 1, 0, 0);
+      continue;
+    }
+
+    const sec = current.getSeconds();
+    if (parsed.hasSeconds && parsed.seconds && !matchSimpleField(sec, parsed.seconds, 0)) {
+      current = new Date(current.getTime() + 1000);
+      continue;
+    }
+
+    const d = new Date(current);
+    results.push({
+      date: d,
+      formatted: formatFullDate(d),
+      relative: formatRelativeTime(d, now),
+    });
+
+    current = new Date(current.getTime() + (parsed.hasSeconds ? 1000 : 60000));
   }
 
   return results;

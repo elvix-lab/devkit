@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
   Copy,
   Layers,
@@ -19,16 +20,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 
-const toolMeta =
-  TOOLS_LIST.find((t) => t.id === 'css-gradient' || t.id === 'css-shadow') || {
-    id: 'css-gradient',
-    categoryId: 'graphics',
-    name: 'CSS 渐变与阴影生成器',
-    nameEn: 'CSS Gradient & Box Shadow Studio',
-    description: '专业多色标线性/径向/圆锥/弥散渐变、多层盒阴影叠层、新拟态与文字阴影实时生成',
-    keywords: ['css', 'gradient', 'shadow', 'box-shadow', 'conic', 'mesh', 'neumorphism', '渐变', '阴影'],
-    icon: Sparkles,
-  };
+const toolMeta = TOOLS_LIST.find((t) => t.id === 'css-gradient' || t.id === 'css-shadow')!;
 
 interface ColorStop {
   id: string;
@@ -309,9 +301,13 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
     setShadowLayers(shadowLayers.filter((l) => l.id !== id));
   };
 
-  const copyCode = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    showToast(`已复制代码 (${label})`, 'success');
+  const copyCode = async (text: string, label: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      showToast(`已复制代码 (${label})`, 'success');
+    } else {
+      showToast('复制失败，请检查剪贴板权限', 'error');
+    }
   };
 
   return (
@@ -322,9 +318,10 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 max-w-full">
             <button
               onClick={() => setActiveTab('gradient')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+              style={activeTab === 'gradient' ? { backgroundColor: 'var(--primary)' } : undefined}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                 activeTab === 'gradient'
-                  ? 'bg-emerald-500 text-white shadow-sm'
+                  ? 'text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
@@ -333,9 +330,10 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
             </button>
             <button
               onClick={() => setActiveTab('shadow')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+              style={activeTab === 'shadow' ? { backgroundColor: 'var(--primary)' } : undefined}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                 activeTab === 'shadow'
-                  ? 'bg-emerald-500 text-white shadow-sm'
+                  ? 'text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
@@ -344,9 +342,10 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
             </button>
             <button
               onClick={() => setActiveTab('neumorphism')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+              style={activeTab === 'neumorphism' ? { backgroundColor: 'var(--primary)' } : undefined}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                 activeTab === 'neumorphism'
-                  ? 'bg-emerald-500 text-white shadow-sm'
+                  ? 'text-white shadow-sm'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
@@ -394,9 +393,9 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                     <button
                       key={t.id}
                       onClick={() => setGradientType(t.id as any)}
-                      className={`py-2 px-1 rounded-lg text-xs font-medium border text-center transition-all ${
+                      className={`py-2 px-1 rounded-lg text-xs font-medium border text-center transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                         gradientType === t.id
-                          ? 'bg-emerald-500/10 border-emerald-500 text-emerald-600 dark:text-emerald-400 font-semibold'
+                          ? 'bg-[rgba(var(--primary-rgb),0.1)] border-[var(--primary)] text-[var(--primary)] font-semibold'
                           : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                       }`}
                     >
@@ -418,7 +417,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                       max="360"
                       value={gradientAngle}
                       onChange={(e) => setGradientAngle(Number(e.target.value))}
-                      className="w-full accent-emerald-500"
+                      className="w-full"
                     />
                     <div className="flex justify-between gap-1 pt-1">
                       {[0, 45, 90, 135, 180, 270].map((deg) => (
@@ -476,7 +475,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                       max="360"
                       value={conicAngle}
                       onChange={(e) => setConicAngle(Number(e.target.value))}
-                      className="w-full accent-emerald-500"
+                      className="w-full"
                     />
                   </div>
                 )}
@@ -544,7 +543,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                               )
                             )
                           }
-                          className="flex-1 accent-emerald-500"
+                          className="flex-1"
                         />
                         <span className="font-mono w-10 text-right">{stop.position}%</span>
                         <button
@@ -601,7 +600,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                         setGradientAngle(p.angle);
                         setStops(p.stops);
                       }}
-                      className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 flex flex-col gap-1.5 transition-all text-left"
+                      className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-[var(--primary)]/50 flex flex-col gap-1.5 transition-[transform,background-color,border-color,color,box-shadow,opacity] text-left"
                     >
                       <div
                         className="h-8 w-full rounded"
@@ -621,7 +620,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
             {/* Right Canvas Preview & Export */}
             <div className="lg:col-span-6 flex flex-col gap-4">
               <div
-                className={`w-full h-72 sm:h-80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md flex items-center justify-center p-6 relative overflow-hidden transition-all ${
+                className={`w-full h-72 sm:h-80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md flex items-center justify-center p-6 relative overflow-hidden transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                   previewBg === 'dark'
                     ? 'bg-slate-950'
                     : previewBg === 'grid'
@@ -630,7 +629,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                 }`}
               >
                 <div
-                  className="w-full h-full rounded-xl shadow-lg border border-black/5 transition-all"
+                  className="w-full h-full rounded-xl shadow-lg border border-black/5 transition-[transform,background-color,border-color,color,box-shadow,opacity]"
                   style={{ background: gradientCss }}
                 />
               </div>
@@ -707,7 +706,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                                   )
                                 )
                               }
-                              className="rounded accent-emerald-500"
+                              className="rounded"
                             />
                             <span>Inset 内嵌</span>
                           </label>
@@ -739,7 +738,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                                 )
                               )
                             }
-                            className="w-full accent-emerald-500"
+                            className="w-full"
                           />
                         </div>
 
@@ -760,7 +759,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                                 )
                               )
                             }
-                            className="w-full accent-emerald-500"
+                            className="w-full"
                           />
                         </div>
 
@@ -781,7 +780,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                                 )
                               )
                             }
-                            className="w-full accent-emerald-500"
+                            className="w-full"
                           />
                         </div>
 
@@ -802,7 +801,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                                 )
                               )
                             }
-                            className="w-full accent-emerald-500"
+                            className="w-full"
                           />
                         </div>
                       </div>
@@ -853,7 +852,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                                 )
                               )
                             }
-                            className="flex-1 accent-emerald-500"
+                            className="flex-1"
                           />
                           <span className="font-mono text-[10px] w-8">
                             {Math.round(layer.opacity * 100)}%
@@ -874,7 +873,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                 }`}
               >
                 <div
-                  className="w-48 h-36 sm:w-56 sm:h-44 bg-white dark:bg-slate-800 rounded-2xl flex flex-col items-center justify-center p-4 transition-all border border-black/5 dark:border-white/5"
+                  className="w-48 h-36 sm:w-56 sm:h-44 bg-white dark:bg-slate-800 rounded-2xl flex flex-col items-center justify-center p-4 transition-[transform,background-color,border-color,color,box-shadow,opacity] border border-black/5 dark:border-white/5"
                   style={{ boxShadow: shadowCss }}
                 >
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
@@ -914,7 +913,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
             {/* Neumorphism */}
             <div className="lg:col-span-6 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-4">
               <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-emerald-500" />
+                <Sliders className="w-4 h-4 text-[var(--primary)]" />
                 新拟态柔光生成器 (Neumorphism)
               </h3>
 
@@ -962,7 +961,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                     max="40"
                     value={neuDistance}
                     onChange={(e) => setNeuDistance(Number(e.target.value))}
-                    className="w-full accent-emerald-500"
+                    className="w-full"
                   />
                 </div>
 
@@ -976,14 +975,14 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                     max="60"
                     value={neuBlur}
                     onChange={(e) => setNeuBlur(Number(e.target.value))}
-                    className="w-full accent-emerald-500"
+                    className="w-full"
                   />
                 </div>
               </div>
 
               {/* Neumorphism Preview Box */}
               <div
-                className="w-full h-44 rounded-2xl flex items-center justify-center p-4 transition-all"
+                className="w-full h-44 rounded-2xl flex items-center justify-center p-4 transition-[transform,background-color,border-color,color,box-shadow,opacity]"
                 style={{ backgroundColor: neuColor }}
               >
                 <div
@@ -1038,7 +1037,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                     max="20"
                     value={textShadowX}
                     onChange={(e) => setTextShadowX(Number(e.target.value))}
-                    className="w-full accent-emerald-500"
+                    className="w-full"
                   />
                 </div>
 
@@ -1052,7 +1051,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                     max="20"
                     value={textShadowY}
                     onChange={(e) => setTextShadowY(Number(e.target.value))}
-                    className="w-full accent-emerald-500"
+                    className="w-full"
                   />
                 </div>
 
@@ -1066,7 +1065,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                     max="40"
                     value={textShadowBlur}
                     onChange={(e) => setTextShadowBlur(Number(e.target.value))}
-                    className="w-full accent-emerald-500"
+                    className="w-full"
                   />
                 </div>
               </div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
   RefreshCw,
   Copy,
@@ -129,14 +130,14 @@ export const PasswordTool: React.FC = () => {
 
   const currentStrength = passwords[0] ? evaluateStrength(passwords[0]) : null;
 
-  const handleCopy = (text: string, note = '已复制到剪贴板') => {
-    navigator.clipboard.writeText(text);
-    showToast(note);
+  const handleCopy = async (text: string, note = '已复制到剪贴板') => {
+    const ok = await copyTextToClipboard(text);
+    showToast(ok ? note : '复制失败，请检查剪贴板权限', ok ? 'success' : 'error');
   };
 
-  const handleCopyAll = (list: string[]) => {
-    navigator.clipboard.writeText(list.join('\n'));
-    showToast(`已批量复制 ${list.length} 条记录`);
+  const handleCopyAll = async (list: string[]) => {
+    const ok = await copyTextToClipboard(list.join('\n'));
+    showToast(ok ? `已批量复制 ${list.length} 条记录` : '复制失败，请检查剪贴板权限', ok ? 'success' : 'error');
   };
 
   return (
@@ -170,7 +171,7 @@ export const PasswordTool: React.FC = () => {
           <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs">
             <button
               onClick={() => setActiveTab('password')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                 activeTab === 'password'
                   ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                   : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -181,7 +182,7 @@ export const PasswordTool: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveTab('uuid')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                 activeTab === 'uuid'
                   ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                   : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -217,7 +218,7 @@ export const PasswordTool: React.FC = () => {
                   max={64}
                   value={length}
                   onChange={(e) => setLength(Number(e.target.value))}
-                  className="w-full accent-emerald-500"
+                  className="w-full"
                 />
               </div>
 
@@ -231,7 +232,7 @@ export const PasswordTool: React.FC = () => {
                   max={20}
                   value={batchCount}
                   onChange={(e) => setBatchCount(Number(e.target.value))}
-                  className="w-full accent-emerald-500"
+                  className="w-full"
                 />
               </div>
 
@@ -244,7 +245,7 @@ export const PasswordTool: React.FC = () => {
                     type="checkbox"
                     checked={useUpper}
                     onChange={(e) => setUseUpper(e.target.checked)}
-                    className="rounded border-slate-300 text-emerald-500"
+                    className="rounded border-slate-300"
                   />
                   <span>大写字母 (A-Z)</span>
                 </label>
@@ -253,7 +254,7 @@ export const PasswordTool: React.FC = () => {
                     type="checkbox"
                     checked={useLower}
                     onChange={(e) => setUseLower(e.target.checked)}
-                    className="rounded border-slate-300 text-emerald-500"
+                    className="rounded border-slate-300"
                   />
                   <span>小写字母 (a-z)</span>
                 </label>
@@ -262,7 +263,7 @@ export const PasswordTool: React.FC = () => {
                     type="checkbox"
                     checked={useNumbers}
                     onChange={(e) => setUseNumbers(e.target.checked)}
-                    className="rounded border-slate-300 text-emerald-500"
+                    className="rounded border-slate-300"
                   />
                   <span>阿拉伯数字 (0-9)</span>
                 </label>
@@ -271,7 +272,7 @@ export const PasswordTool: React.FC = () => {
                     type="checkbox"
                     checked={useSymbols}
                     onChange={(e) => setUseSymbols(e.target.checked)}
-                    className="rounded border-slate-300 text-emerald-500"
+                    className="rounded border-slate-300"
                   />
                   <span>特殊符号 (!@#$%^&*...)</span>
                 </label>
@@ -280,7 +281,7 @@ export const PasswordTool: React.FC = () => {
                     type="checkbox"
                     checked={excludeAmbiguous}
                     onChange={(e) => setExcludeAmbiguous(e.target.checked)}
-                    className="rounded border-slate-300 text-emerald-500"
+                    className="rounded border-slate-300"
                   />
                   <span>排除易混淆字符 (1, l, I, 0, O)</span>
                 </label>
@@ -330,14 +331,14 @@ export const PasswordTool: React.FC = () => {
                 {passwords.map((pwd, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between p-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 hover:border-emerald-500 transition-colors"
+                    className="flex items-center justify-between p-3 rounded-lg bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 hover:border-[var(--primary)] transition-colors"
                   >
                     <span className="font-mono text-sm tracking-wider text-slate-800 dark:text-slate-100 select-all break-all">
                       {pwd}
                     </span>
                     <button
                       onClick={() => handleCopy(pwd, '该密码已复制')}
-                      className="p-1.5 rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors shrink-0 ml-2"
+                      className="p-1.5 rounded-md text-slate-400 hover:text-[var(--primary)] hover:bg-[rgba(var(--primary-rgb),0.08)] transition-colors shrink-0 ml-2 cursor-pointer"
                       title="复制此密码"
                     >
                       <Copy className="w-4 h-4" />
@@ -361,9 +362,9 @@ export const PasswordTool: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => setIdType('uuid')}
-                    className={`p-2 rounded-lg border text-center font-medium transition-colors ${
+                    className={`p-2 rounded-lg border text-center font-medium transition-colors cursor-pointer ${
                       idType === 'uuid'
-                        ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300'
+                        ? 'border-[var(--primary)] bg-[rgba(var(--primary-rgb),0.1)] text-[var(--primary)]'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                     }`}
                   >
@@ -371,9 +372,9 @@ export const PasswordTool: React.FC = () => {
                   </button>
                   <button
                     onClick={() => setIdType('nanoid')}
-                    className={`p-2 rounded-lg border text-center font-medium transition-colors ${
+                    className={`p-2 rounded-lg border text-center font-medium transition-colors cursor-pointer ${
                       idType === 'nanoid'
-                        ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300'
+                        ? 'border-[var(--primary)] bg-[rgba(var(--primary-rgb),0.1)] text-[var(--primary)]'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                     }`}
                   >
@@ -392,7 +393,7 @@ export const PasswordTool: React.FC = () => {
                   max={50}
                   value={uuidCount}
                   onChange={(e) => setUuidCount(Number(e.target.value))}
-                  className="w-full accent-emerald-500"
+                  className="w-full"
                 />
               </div>
 
@@ -403,7 +404,7 @@ export const PasswordTool: React.FC = () => {
                       type="checkbox"
                       checked={uuidHyphens}
                       onChange={(e) => setUuidHyphens(e.target.checked)}
-                      className="rounded border-slate-300 text-emerald-500"
+                      className="rounded border-slate-300"
                     />
                     <span>包含连字符 &quot;-&quot;</span>
                   </label>
@@ -412,7 +413,7 @@ export const PasswordTool: React.FC = () => {
                       type="checkbox"
                       checked={uuidUppercase}
                       onChange={(e) => setUuidUppercase(e.target.checked)}
-                      className="rounded border-slate-300 text-emerald-500"
+                      className="rounded border-slate-300"
                     />
                     <span>转换为全大写 (UPPERCASE)</span>
                   </label>
@@ -428,7 +429,7 @@ export const PasswordTool: React.FC = () => {
                     max={40}
                     value={nanoidLength}
                     onChange={(e) => setNanoidLength(Number(e.target.value))}
-                    className="w-full accent-emerald-500"
+                    className="w-full"
                   />
                 </div>
               )}
@@ -453,12 +454,12 @@ export const PasswordTool: React.FC = () => {
                 {uuids.map((id, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 hover:border-emerald-500 transition-colors font-mono text-xs text-slate-800 dark:text-slate-100"
+                    className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 hover:border-[var(--primary)] transition-colors font-mono text-xs text-slate-800 dark:text-slate-100"
                   >
                     <span className="select-all truncate">{id}</span>
                     <button
                       onClick={() => handleCopy(id)}
-                      className="p-1 text-slate-400 hover:text-emerald-500 shrink-0"
+                      className="p-1 text-slate-400 hover:text-[var(--primary)] shrink-0 cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" />
                     </button>

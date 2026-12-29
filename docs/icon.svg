@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Light Clean Background Gradient -->
+    <linearGradient id="devkit_light_bg" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F0FDF4"/>
+      <stop offset="100%" stop-color="#ECFDF5"/>
+    </linearGradient>
+
+    <!-- Left Chevron Emerald Gradient -->
+    <linearGradient id="glyph_left" x1="130" y1="170" x2="200" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+
+    <!-- Center Slash Vibrant Gradient -->
+    <linearGradient id="glyph_slash" x1="280" y1="150" x2="230" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+
+    <!-- Right Chevron Tech Cyan Gradient -->
+    <linearGradient id="glyph_right" x1="310" y1="170" x2="380" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+
+    <!-- Subtle Inner Soft Glow -->
+    <radialGradient id="center_glow" cx="256" cy="256" r="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Clean Light Borderless Squircle Canvas -->
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#devkit_light_bg)"/>
+
+  <!-- Soft Radiant Ambient Center -->
+  <circle cx="256" cy="256" r="160" fill="url(#center_glow)"/>
+
+  <!-- Developer Tool Glyph: Minimalist < / > -->
+  <!-- Left Bracket < -->
+  <path
+    d="M202 172L134 246C128.5 252 128.5 260 134 266L202 340"
+    stroke="url(#glyph_left)"
+    stroke-width="44"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Center Dynamic Code Slash / -->
+  <path
+    d="M280 156L232 356"
+    stroke="url(#glyph_slash)"
+    stroke-width="44"
+    stroke-linecap="round"
+  />
+
+  <!-- Right Bracket > -->
+  <path
+    d="M310 172L378 246C383.5 252 383.5 260 378 266L310 340"
+    stroke="url(#glyph_right)"
+    stroke-width="44"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

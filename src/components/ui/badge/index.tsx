@@ -14,7 +14,7 @@ const variantClasses: Record<BadgeVariant, string> = {
   info:
     'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60',
   primary:
-    'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+    'bg-[rgba(var(--primary-rgb),0.1)] text-[var(--primary)] border-[rgba(var(--primary-rgb),0.22)]',
 };
 
 const sizeClasses: Record<BadgeSize, string> = {

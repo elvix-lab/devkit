@@ -42,3 +42,21 @@ export interface ToastMessage {
   title?: string;
   message: string;
 }
+
+export interface ChangelogItem {
+  version: string;
+  date: string;
+  title: string;
+  items: string[];
+  rawMarkdown: string;
+}
+
+export interface VersionData {
+  version: string;
+  buildTime: number;
+  releaseDate: string;
+  title: string;
+  changelog: string[];
+  history: ChangelogItem[];
+}
+

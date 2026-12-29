@@ -2,36 +2,28 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
-  TrendingUp,
   LineChart,
   Activity,
   Calculator,
   Copy,
   Check,
-  RotateCcw,
   Download,
-  Share2,
   Sparkles,
   Award,
-  Layers,
-  FileSpreadsheet,
   Sigma,
   Table,
   Snowflake,
   ChevronRight,
-  Info,
-  Maximize2,
-  ArrowRight,
-  Sliders,
-  CheckCircle2,
   AlertCircle,
   FlaskConical,
+  ArrowRight,
+  CheckCircle2,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
 import {
-  DataPoint,
   FitModelType,
   FitResult,
   AVAILABLE_MODELS,
@@ -43,17 +35,7 @@ import {
   formatNum,
 } from '../../utils/curveFitting';
 
-const toolMeta = {
-  id: 'curve-fitting',
-  categoryId: 'graphics' as const,
-  name: '曲线拟合与方程求解器',
-  nameEn: 'Curve Fitting & Equation Solver',
-  description: '多维数据曲线拟合与方程求解，支持线性、多项式(2~4阶)、指数、对数、幂函数、高斯峰值与逻辑斯蒂(4PL)模型，内置 R² 统计检验、残差图与值预测',
-  keywords: ['curve fit', 'regression', 'fitting', 'polynomial', 'linear', 'exponential', 'gaussian', 'logistic', '拟合', '回归', '曲线拟合', '方程拟合', '最小二乘法'],
-  icon: TrendingUp,
-  badge: '推荐',
-  sampleInput: 'X: 1 2 3 4 5 6 7 8\nY: 2.1 4.3 6.2 8.0 10.1 12.2 13.9 16.1',
-};
+const toolMeta = TOOLS_LIST.find((t) => t.id === 'curve-fitting')!;
 
 export const CurveFittingTool: React.FC = () => {
   const { showToast, crystalGlass } = useApp();
@@ -131,10 +113,11 @@ export const CurveFittingTool: React.FC = () => {
   }, [showToast]);
 
   // Copy helper
-  const handleCopy = (text: string, key: string) => {
-    navigator.clipboard.writeText(text);
+  const handleCopy = async (text: string, key: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (!ok) return;
     setCopiedKey(key);
-    showToast('内容已成功复制', 'success', '已复制到剪贴板');
+    showToast('已复制到剪贴板', 'success');
     setTimeout(() => {
       setCopiedKey(prev => (prev === key ? null : prev));
     }, 2000);
@@ -355,22 +338,22 @@ export const CurveFittingTool: React.FC = () => {
         </div>
       }
     >
-      <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-5">
+      <div className="w-full space-y-4">
         {/* Sample Datasets Bar */}
         <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-cyan-500" />
-              一键快速测试数据集 (Fast Presets)
+              快速测试数据集
             </span>
-            <span className="text-[11px] text-slate-400">已载入 {points.length} 个坐标数据点</span>
+            <span className="text-[11px] text-slate-400">已载入 {points.length} 个数据点</span>
           </div>
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
             {SAMPLE_DATASETS.map(ds => (
               <button
                 key={ds.id}
                 onClick={() => handleLoadSample(ds.id)}
-                className="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all text-slate-600 dark:text-slate-300 bg-slate-50/80 dark:bg-slate-800/60 border-slate-200/90 dark:border-slate-700/80 hover:border-cyan-400 dark:hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-400 active:scale-95"
+                className="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-[transform,background-color,border-color,color,box-shadow,opacity] text-slate-600 dark:text-slate-300 bg-slate-50/80 dark:bg-slate-800/60 border-slate-200/90 dark:border-slate-700/80 hover:border-cyan-400 dark:hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-400 active:scale-95"
               >
                 {ds.name}
               </button>
@@ -395,7 +378,7 @@ export const CurveFittingTool: React.FC = () => {
                 <div className="flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs">
                   <button
                     onClick={() => setInputMode('separated')}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                       inputMode === 'separated'
                         ? 'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-2xs'
                         : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
@@ -405,7 +388,7 @@ export const CurveFittingTool: React.FC = () => {
                   </button>
                   <button
                     onClick={() => setInputMode('combined')}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                       inputMode === 'combined'
                         ? 'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-2xs'
                         : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
@@ -510,7 +493,7 @@ export const CurveFittingTool: React.FC = () => {
               {/* Auto Fit Champion Button */}
               <button
                 onClick={() => setSelectedModel('auto')}
-                className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center justify-between group ${
+                className={`w-full p-2.5 rounded-xl border text-left transition-[transform,background-color,border-color,color,box-shadow,opacity] flex items-center justify-between group ${
                   selectedModel === 'auto'
                     ? 'bg-gradient-to-r from-cyan-500/15 to-blue-500/15 border-cyan-500 shadow-2xs text-cyan-900 dark:text-cyan-100 ring-2 ring-cyan-500/20'
                     : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:border-cyan-400'
@@ -522,10 +505,10 @@ export const CurveFittingTool: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-xs font-bold flex items-center gap-1.5">
-                      <span>🤖 智能自动最佳拟合 (Auto Best Fit)</span>
+                      <span>智能自动最佳拟合</span>
                     </div>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                      全自动对比所有模型，按决定系数 R² 与 AIC 择优推荐
+                      自动对比所有模型，按 R² 与 AIC 择优推荐
                     </p>
                   </div>
                 </div>
@@ -541,7 +524,7 @@ export const CurveFittingTool: React.FC = () => {
                     <button
                       key={m.type}
                       onClick={() => setSelectedModel(m.type)}
-                      className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center justify-between ${
+                      className={`w-full p-2.5 rounded-xl border text-left transition-[transform,background-color,border-color,color,box-shadow,opacity] flex items-center justify-between ${
                         isSelected
                           ? 'bg-cyan-50/70 dark:bg-cyan-950/40 border-cyan-500 text-cyan-900 dark:text-cyan-100 ring-1 ring-cyan-500/30'
                           : 'bg-white dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800/80 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
@@ -582,7 +565,7 @@ export const CurveFittingTool: React.FC = () => {
               <>
                 {/* Equation & Goodness-of-Fit Hero Card */}
                 <div
-                  className={`p-5 rounded-2xl border shadow-sm transition-all duration-300 relative overflow-hidden ${
+                  className={`p-5 rounded-2xl border shadow-sm transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-300 relative overflow-hidden ${
                     crystalGlass
                       ? 'bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border-cyan-200/60 dark:border-cyan-900/40'
                       : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800/90'
@@ -700,7 +683,7 @@ export const CurveFittingTool: React.FC = () => {
                     <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs self-start">
                       <button
                         onClick={() => setActiveTab('chart')}
-                        className={`px-3 py-1 rounded-md font-medium transition-all ${
+                        className={`px-3 py-1 rounded-md font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                           activeTab === 'chart'
                             ? 'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-2xs'
                             : 'text-slate-600 dark:text-slate-400'
@@ -710,7 +693,7 @@ export const CurveFittingTool: React.FC = () => {
                       </button>
                       <button
                         onClick={() => setActiveTab('residuals')}
-                        className={`px-3 py-1 rounded-md font-medium transition-all ${
+                        className={`px-3 py-1 rounded-md font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                           activeTab === 'residuals'
                             ? 'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-2xs'
                             : 'text-slate-600 dark:text-slate-400'
@@ -720,7 +703,7 @@ export const CurveFittingTool: React.FC = () => {
                       </button>
                       <button
                         onClick={() => setActiveTab('compare')}
-                        className={`px-3 py-1 rounded-md font-medium transition-all ${
+                        className={`px-3 py-1 rounded-md font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                           activeTab === 'compare'
                             ? 'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-2xs'
                             : 'text-slate-600 dark:text-slate-400'
@@ -730,7 +713,7 @@ export const CurveFittingTool: React.FC = () => {
                       </button>
                       <button
                         onClick={() => setActiveTab('table')}
-                        className={`px-3 py-1 rounded-md font-medium transition-all ${
+                        className={`px-3 py-1 rounded-md font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                           activeTab === 'table'
                             ? 'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-2xs'
                             : 'text-slate-600 dark:text-slate-400'
@@ -1000,7 +983,7 @@ export const CurveFittingTool: React.FC = () => {
                                   fill="#06b6d4"
                                   stroke="#ffffff"
                                   strokeWidth="2"
-                                  className="transition-all duration-150 drop-shadow-xs"
+                                  className="transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-150 drop-shadow-xs"
                                 />
                               </g>
                             );
@@ -1077,7 +1060,7 @@ export const CurveFittingTool: React.FC = () => {
                   <div className="flex items-center gap-2 mb-2.5">
                     <Calculator className="w-4 h-4 text-cyan-500" />
                     <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                      方程预测计算器 (Value Predictor)
+                      方程值预测
                     </span>
                   </div>
                   <div className="flex flex-col sm:flex-row items-center gap-3">
@@ -1116,7 +1099,7 @@ export const CurveFittingTool: React.FC = () => {
                         <button
                           key={lang}
                           onClick={() => setCodeLang(lang)}
-                          className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono uppercase transition-all ${
+                          className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono uppercase transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                             codeLang === lang
                               ? 'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-2xs font-bold'
                               : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
@@ -1170,7 +1153,7 @@ export const CurveFittingTool: React.FC = () => {
                             : fitResult.excelFormula;
                         handleCopy(content, codeLang);
                       }}
-                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-800/90 text-slate-300 hover:text-white hover:bg-slate-700 transition-all opacity-80 group-hover:opacity-100"
+                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-800/90 text-slate-300 hover:text-white hover:bg-slate-700 transition-[transform,background-color,border-color,color,box-shadow,opacity] opacity-80 group-hover:opacity-100"
                       title="复制代码"
                     >
                       {copiedKey === codeLang ? (

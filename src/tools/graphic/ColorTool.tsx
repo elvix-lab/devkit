@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
   Copy,
   Check,
@@ -53,16 +54,7 @@ import {
   renderCanvasPalettePng,
 } from './color/colorAlgorithms';
 
-const toolMeta = TOOLS_LIST.find((t) => t.id === 'color-converter') || {
-  id: 'color-converter',
-  categoryId: 'graphics',
-  name: '颜色转换与色板工作室',
-  nameEn: 'Color Converter & Palette Studio',
-  description: '全格式色彩推演、OKLCH 色阶算法、WCAG/APCA 无障碍评级、Figma/Tailwind/Canvas 多格式导出',
-  keywords: ['color', 'hex', 'rgb', 'hsl', 'oklch', 'cielab', 'palette', 'tailwind', 'wcag', 'apca', 'eyedropper'],
-  icon: Palette,
-  sampleInput: '#10b981',
-};
+const toolMeta = TOOLS_LIST.find((t) => t.id === 'color-converter')!;
 
 // 8 Curated Design System Palettes
 const CURATED_PALETTES = [
@@ -319,8 +311,12 @@ export const ColorTool: React.FC = () => {
   const baseApcaBlack = useMemo(() => getApcaContrast(rgb, [0, 0, 0]), [rgb]);
 
   // Copy helper
-  const copyToClipboard = (text: string, key: string, label = '已复制到剪贴板') => {
-    navigator.clipboard.writeText(text);
+  const copyToClipboard = async (text: string, key: string, label = '已复制到剪贴板') => {
+    const ok = await copyTextToClipboard(text);
+    if (!ok) {
+      showToast('复制失败，请检查剪贴板权限', 'error');
+      return;
+    }
     setCopiedKey(key);
     showToast(label);
     setTimeout(() => setCopiedKey(null), 1800);
@@ -441,7 +437,7 @@ export const ColorTool: React.FC = () => {
                   type="text"
                   value={hexColor}
                   onChange={(e) => updateColor(e.target.value)}
-                  className="h-9 w-28 sm:w-32 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 font-mono font-bold text-sm text-slate-900 dark:text-white uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  className="h-9 w-28 sm:w-32 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 font-mono font-bold text-sm text-slate-900 dark:text-white uppercase focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
                   maxLength={7}
                 />
                 <button
@@ -449,7 +445,7 @@ export const ColorTool: React.FC = () => {
                   className="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors shrink-0 cursor-pointer"
                   title="EyeDropper 屏幕吸色"
                 >
-                  <Pipette className="w-4 h-4 text-emerald-500" />
+                  <Pipette className="w-4 h-4 text-[var(--primary)]" />
                 </button>
                 <button
                   onClick={() => {
@@ -512,7 +508,7 @@ export const ColorTool: React.FC = () => {
               size="sm"
               onClick={handleExportCanvasImage}
               disabled={isExportingCanvas}
-              leftIcon={<Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+              leftIcon={<Download className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />}
               className="h-9 px-3 text-xs font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
             >
               {isExportingCanvas ? '渲染长图中...' : '导出长图'}
@@ -536,9 +532,10 @@ export const ColorTool: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                style={isActive ? { backgroundColor: 'var(--primary)' } : undefined}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                   isActive
-                    ? 'bg-slate-900 text-white dark:bg-emerald-500 dark:text-slate-950 shadow-xs'
+                    ? 'text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
@@ -568,7 +565,7 @@ export const ColorTool: React.FC = () => {
                     <button
                       key={algo.id}
                       onClick={() => setAlgorithm(algo.id as ColorAlgorithm)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all ${
+                      className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                         algorithm === algo.id
                           ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -591,7 +588,7 @@ export const ColorTool: React.FC = () => {
                   max={12}
                   value={stepCount}
                   onChange={(e) => setStepCount(Number(e.target.value))}
-                  className="w-28 sm:w-36 accent-emerald-500 cursor-pointer"
+                  className="w-28 sm:w-36 cursor-pointer"
                 />
                 <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 w-6 text-center">
                   {stepCount}
@@ -603,8 +600,8 @@ export const ColorTool: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>生成的色阶矩阵 (点击单色复制 HEX / 双击设为主色)</span>
+                  <Layers className="w-4 h-4 text-[var(--primary)] shrink-0" />
+                  <span>生成的色阶矩阵 (点击复制 HEX / 双击设为主色)</span>
                 </h3>
                 <span className="text-xs text-slate-400">
                   当前算法: {algorithm.toUpperCase()}
@@ -625,8 +622,8 @@ export const ColorTool: React.FC = () => {
                         updateColor(step.hex);
                         showToast(`已将色阶 ${step.step} (${step.hex}) 设为主色`);
                       }}
-                      className={`relative group rounded-xl p-3 flex flex-col justify-between gap-3 cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-md border border-black/5 ${
-                        step.isBase ? 'ring-2 ring-emerald-500 ring-offset-2 dark:ring-offset-slate-950' : ''
+                      className={`relative group rounded-xl p-3 flex flex-col justify-between gap-3 cursor-pointer transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-200 hover:-translate-y-1 hover:shadow-md border border-black/5 ${
+                        step.isBase ? 'ring-2 ring-[var(--primary)] ring-offset-2 dark:ring-offset-slate-950' : ''
                       }`}
                       style={{ backgroundColor: step.hex }}
                     >
@@ -691,7 +688,7 @@ export const ColorTool: React.FC = () => {
                     value={tokenPrefix}
                     onChange={(e) => setTokenPrefix(e.target.value)}
                     placeholder="--sys-color-primary"
-                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 font-mono text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 font-mono text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
                   />
                 </div>
 
@@ -757,7 +754,7 @@ export const ColorTool: React.FC = () => {
             {/* Sandbox Theme Switcher Bar */}
             <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-500 shrink-0" />
+                <Sparkles className="w-4 h-4 text-[var(--primary)] shrink-0" />
                 <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                   微型组件实时沙盒 (随调色板实时联动改变)
                 </span>
@@ -767,7 +764,7 @@ export const ColorTool: React.FC = () => {
               <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
                 <button
                   onClick={() => setSandboxDark(false)}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                     !sandboxDark
                       ? 'bg-white text-slate-900 shadow-2xs'
                       : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
@@ -778,7 +775,7 @@ export const ColorTool: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setSandboxDark(true)}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                     sandboxDark
                       ? 'bg-slate-900 text-white shadow-2xs'
                       : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
@@ -806,7 +803,7 @@ export const ColorTool: React.FC = () => {
                 <div className="flex items-center gap-3 flex-wrap">
                   {/* Primary Solid Button */}
                   <button
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm transition-all hover:opacity-95 active:scale-95"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:opacity-95 active:scale-95"
                     style={{ backgroundColor: colorSteps[Math.floor(colorSteps.length / 2)]?.hex || hexColor }}
                   >
                     主实心按钮 (Primary)
@@ -814,7 +811,7 @@ export const ColorTool: React.FC = () => {
 
                   {/* Outline Button */}
                   <button
-                    className="px-4 py-2 rounded-xl text-xs font-semibold border-2 transition-all hover:bg-black/5 active:scale-95"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold border-2 transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:bg-black/5 active:scale-95"
                     style={{
                       borderColor: colorSteps[Math.floor(colorSteps.length / 2)]?.hex || hexColor,
                       color: colorSteps[Math.floor(colorSteps.length / 2)]?.hex || hexColor,
@@ -825,7 +822,7 @@ export const ColorTool: React.FC = () => {
 
                   {/* Subtle Soft Button */}
                   <button
-                    className="px-4 py-2 rounded-xl text-xs font-semibold transition-all hover:opacity-90 active:scale-95"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:opacity-90 active:scale-95"
                     style={{
                       backgroundColor: `${hexColor}18`,
                       color: colorSteps[Math.floor(colorSteps.length / 2)]?.hex || hexColor,
@@ -868,7 +865,7 @@ export const ColorTool: React.FC = () => {
                     <input
                       type="text"
                       defaultValue="engineer@devkit.studio"
-                      className={`px-3.5 py-2.5 rounded-xl text-xs font-mono border transition-all ${
+                      className={`px-3.5 py-2.5 rounded-xl text-xs font-mono border transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                         sandboxDark
                           ? 'bg-slate-900 border-slate-700 text-slate-100'
                           : 'bg-white border-slate-300 text-slate-900'
@@ -957,7 +954,7 @@ export const ColorTool: React.FC = () => {
                       }`}
                     >
                       <div
-                        className="h-full rounded-full transition-all duration-500"
+                        className="h-full rounded-full transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-500"
                         style={{ width: '86.4%', backgroundColor: hexColor }}
                       />
                     </div>
@@ -1189,7 +1186,7 @@ export const ColorTool: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                    <Code2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <Code2 className="w-4 h-4 text-[var(--primary)] shrink-0" />
                     <span>纯浏览器端代码与设计文件导出</span>
                   </h3>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -1203,7 +1200,7 @@ export const ColorTool: React.FC = () => {
                     size="sm"
                     onClick={handleExportCanvasImage}
                     disabled={isExportingCanvas}
-                    leftIcon={<Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+                    leftIcon={<Download className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />}
                     className="text-xs font-medium whitespace-nowrap shrink-0"
                   >
                     导出高清 PNG 长图
@@ -1237,9 +1234,10 @@ export const ColorTool: React.FC = () => {
                   <button
                     key={fmt.id}
                     onClick={() => setExportFormat(fmt.id as any)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                    style={exportFormat === fmt.id ? { backgroundColor: 'var(--primary)' } : undefined}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                       exportFormat === fmt.id
-                        ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-xs'
+                        ? 'text-white shadow-xs'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -1308,7 +1306,7 @@ export const ColorTool: React.FC = () => {
                   }
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-emerald-500 rounded-2xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer bg-slate-50/50 dark:bg-slate-800/30 transition-all hover:shadow-xs"
+                className="border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-[var(--primary)] rounded-2xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer bg-slate-50/50 dark:bg-slate-800/30 transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:shadow-xs"
               >
                 <input
                   ref={fileInputRef}
@@ -1335,7 +1333,7 @@ export const ColorTool: React.FC = () => {
               {/* Extracted Colors Grid */}
               {isExtracting ? (
                 <div className="py-8 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-                  <RefreshCw className="w-4 h-4 animate-spin text-emerald-500" />
+                  <RefreshCw className="w-4 h-4 animate-spin text-[var(--primary)]" />
                   <span>正在使用 Canvas 量化采样主色调...</span>
                 </div>
               ) : extractedColors.length > 0 ? (
@@ -1357,7 +1355,7 @@ export const ColorTool: React.FC = () => {
                           updateColor(col);
                           showToast(`已应用提取色彩: ${col}`);
                         }}
-                        className="group flex flex-col gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 cursor-pointer hover:border-emerald-500 hover:shadow-sm transition-all"
+                        className="group flex flex-col gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 cursor-pointer hover:border-[var(--primary)] hover:shadow-sm transition-[transform,background-color,border-color,color,box-shadow,opacity]"
                       >
                         <div
                           className="w-full h-12 rounded-lg shadow-2xs border border-black/5 group-hover:scale-105 transition-transform"
@@ -1423,7 +1421,7 @@ export const ColorTool: React.FC = () => {
                       onChange={handleImportThemesJson}
                       className="hidden"
                     />
-                    <Upload className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <Upload className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
                     <span>导入 JSON</span>
                   </label>
                 </div>
@@ -1436,12 +1434,12 @@ export const ColorTool: React.FC = () => {
                   value={newThemeName}
                   onChange={(e) => setNewThemeName(e.target.value)}
                   placeholder="输入主题名称 (如: 极简极客蓝)"
-                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
                 />
                 <Button
                   onClick={handleSaveTheme}
                   size="sm"
-                  className="gap-1.5 text-xs whitespace-nowrap shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white"
+                  className="gap-1.5 text-xs whitespace-nowrap shrink-0"
                 >
                   <Bookmark className="w-3.5 h-3.5" />
                   <span>保存当前调色方案</span>
@@ -1461,7 +1459,7 @@ export const ColorTool: React.FC = () => {
                         if (theme.tokenPrefix) setTokenPrefix(theme.tokenPrefix);
                         showToast(`已加载本地主题: ${theme.name}`);
                       }}
-                      className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 bg-slate-50 dark:bg-slate-800/40 cursor-pointer transition-all hover:shadow-xs flex flex-col gap-2.5"
+                      className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-[var(--primary)]/60 bg-slate-50 dark:bg-slate-800/40 cursor-pointer transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:shadow-xs flex flex-col gap-2.5"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-xs text-slate-800 dark:text-slate-200 truncate">
@@ -1515,7 +1513,7 @@ export const ColorTool: React.FC = () => {
                       updateColor(p.hex);
                       showToast(`已应用「${p.name}」配色方案`);
                     }}
-                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 cursor-pointer flex flex-col gap-2.5 transition-all hover:shadow-xs"
+                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 hover:border-[var(--primary)]/50 cursor-pointer flex flex-col gap-2.5 transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:shadow-xs"
                   >
                     <div className="font-semibold text-slate-800 dark:text-slate-200 text-xs truncate">
                       {p.name}

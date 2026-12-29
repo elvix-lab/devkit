@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
+import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
-  Waves,
   Download,
   Copy,
-  Sparkles,
   ArrowUpDown,
   RefreshCw,
   Code2,
@@ -17,48 +17,39 @@ import {
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 
-const toolMeta = {
-  id: 'wave-generator',
-  categoryId: 'graphics' as const,
-  name: 'SVG 页面分割波浪生成器',
-  nameEn: 'SVG Wave & Divider Studio',
-  description: '生成现代网站多层渐变起伏波浪、平滑正弦贝塞尔曲线分割条，导出 SVG 与 CSS 代码',
-  keywords: ['wave', 'svg', 'divider', 'curve', 'waves', '波浪', '分割线'],
-  icon: Waves,
-  sampleInput: '波浪高度: 120px, 波峰数: 3, 层数: 3',
-};
+const toolMeta = TOOLS_LIST.find((t) => t.id === 'wave-generator')!;
 
 const WAVE_PRESETS = [
   {
-    name: '冰雪之境 (Frozen Frost)',
+    name: '冰雪之境',
     layers: 4,
     frequency: 3,
     amplitude: 70,
     color: '#06b6d4',
   },
   {
-    name: '海浪涌动 (Gentle Ocean)',
+    name: '海浪涌动',
     layers: 3,
     frequency: 3,
     amplitude: 65,
     color: '#10b981',
   },
   {
-    name: '多重层叠 (Multi-layer)',
+    name: '多重层叠',
     layers: 4,
     frequency: 4,
     amplitude: 75,
     color: '#3b82f6',
   },
   {
-    name: '动感深澜 (Deep Horizon)',
+    name: '动感深澜',
     layers: 3,
     frequency: 2,
     amplitude: 95,
     color: '#8b5cf6',
   },
   {
-    name: '极简微澜 (Minimal Soft)',
+    name: '极简微澜',
     layers: 2,
     frequency: 2,
     amplitude: 45,
@@ -169,9 +160,9 @@ ${paths}
 }`;
   }, [svgCode, isTop]);
 
-  const copyText = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    showToast(`已复制 ${label}`, 'success');
+  const copyText = async (text: string, label: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) showToast(`已复制 ${label}`, 'success');
   };
 
   const handleDownload = () => {
@@ -191,7 +182,17 @@ ${paths}
   };
 
   return (
-    <ToolLayout tool={toolMeta as any}>
+    <ToolLayout
+      tool={toolMeta}
+      onLoadSample={() => {
+        setLayersCount(4);
+        setFrequency(3);
+        setAmplitude(70);
+        setBaseColor('#06b6d4');
+        setIsTop(false);
+        setSeed(42);
+      }}
+    >
       <div className="w-full space-y-3">
         {/* Preset & Quick Actions Toolbar */}
         <div className="flex items-center justify-between bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex-wrap gap-2">
@@ -250,8 +251,8 @@ ${paths}
             {/* Left Zone: 3 Numeric Geometry Sliders (7 cols on lg) */}
             <div className="lg:col-span-7 flex flex-col justify-between space-y-2.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <Activity className="w-3.5 h-3.5 text-cyan-500" />
-                <span>波动几何参数 (Wave Geometry)</span>
+                <Activity className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
+                <span>波动几何参数</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -269,7 +270,7 @@ ${paths}
                     max="5"
                     value={layersCount}
                     onChange={(e) => setLayersCount(Number(e.target.value))}
-                    className="w-full accent-cyan-500 cursor-pointer"
+                    className="w-full cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
                     <span>1</span>
@@ -291,7 +292,7 @@ ${paths}
                     max="6"
                     value={frequency}
                     onChange={(e) => setFrequency(Number(e.target.value))}
-                    className="w-full accent-cyan-500 cursor-pointer"
+                    className="w-full cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
                     <span>1</span>
@@ -313,7 +314,7 @@ ${paths}
                     max="120"
                     value={amplitude}
                     onChange={(e) => setAmplitude(Number(e.target.value))}
-                    className="w-full accent-cyan-500 cursor-pointer"
+                    className="w-full cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
                     <span>20</span>
@@ -327,8 +328,8 @@ ${paths}
             <div className="lg:col-span-5 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800/80 lg:pl-5 flex flex-col justify-between space-y-2.5">
               <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
                 <div className="flex items-center gap-1.5">
-                  <Palette className="w-3.5 h-3.5 text-cyan-500" />
-                  <span>波浪色彩与色板 (Wave Palette)</span>
+                  <Palette className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
+                  <span>波浪色彩与色板</span>
                 </div>
                 <span className="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   {baseColor}
@@ -399,7 +400,7 @@ ${paths}
                         type="button"
                         onClick={() => setBaseColor(swatch.color)}
                         title={swatch.name}
-                        className={`relative w-6 h-6 rounded-full transition-all hover:scale-110 shrink-0 cursor-pointer flex items-center justify-center ${
+                        className={`relative w-6 h-6 rounded-full transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:scale-110 shrink-0 cursor-pointer flex items-center justify-center ${
                           isSelected
                             ? 'ring-2 ring-cyan-400 dark:ring-cyan-300 ring-offset-2 dark:ring-offset-slate-900 scale-105 shadow-xs'
                             : 'border border-black/10 dark:border-white/10 hover:shadow-2xs'

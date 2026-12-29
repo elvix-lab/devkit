@@ -43,9 +43,9 @@ export function executeThemeTransition(
     ring.style.transform = 'translate(-50%, -50%)';
     ring.style.pointerEvents = 'none';
     ring.style.zIndex = '999999';
-    ring.style.boxShadow = '0 0 0 2px var(--primary), 0 0 20px 4px var(--primary)';
-    ring.style.opacity = '0.75';
-    ring.style.transition = 'width 650ms cubic-bezier(0.4, 0, 0.2, 1), height 650ms cubic-bezier(0.4, 0, 0.2, 1), opacity 650ms ease-out';
+    ring.style.boxShadow = '0 0 0 1.5px var(--primary)';
+    ring.style.opacity = '0.45';
+    ring.style.transition = 'width 420ms cubic-bezier(0.23, 1, 0.32, 1), height 420ms cubic-bezier(0.23, 1, 0.32, 1), opacity 420ms ease-out';
 
     document.body.appendChild(ring);
 
@@ -58,7 +58,7 @@ export function executeThemeTransition(
 
     setTimeout(() => {
       ring.remove();
-    }, 750);
+    }, 480);
   };
 
   // If browser doesn't support View Transitions API or user prefers reduced motion
@@ -67,7 +67,6 @@ export function executeThemeTransition(
     !('startViewTransition' in document) ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
-    triggerRippleRing();
     updateThemeFn();
     return;
   }
@@ -82,9 +81,6 @@ export function executeThemeTransition(
     });
 
     transition.ready.then(() => {
-      // Animate the incoming theme expanding outward from click point
-      // Using 650ms with standard smooth cubic-bezier(0.4, 0, 0.2, 1)
-      // so the small circle starting point is clearly visible and smoothly expands
       document.documentElement.animate(
         {
           clipPath: [
@@ -93,8 +89,8 @@ export function executeThemeTransition(
           ],
         },
         {
-          duration: 650,
-          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          duration: 420,
+          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
           pseudoElement: '::view-transition-new(root)',
         }
       );

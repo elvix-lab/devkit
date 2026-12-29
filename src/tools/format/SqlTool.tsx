@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import { format as formatSql } from 'sql-formatter';
 import { Copy, Download, Minimize2, Check, Sparkles } from 'lucide-react';
 
@@ -46,10 +47,10 @@ export const SqlTool: React.FC = () => {
     showToast('已压缩为单行紧凑 SQL');
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!output) return;
-    navigator.clipboard.writeText(output);
-    showToast('已复制 SQL 语句');
+    const ok = await copyTextToClipboard(output);
+    showToast(ok ? '已复制 SQL 语句' : '复制失败，请检查剪贴板权限', ok ? 'success' : 'error');
   };
 
   const handleDownload = () => {
@@ -90,7 +91,7 @@ export const SqlTool: React.FC = () => {
             <select
               value={dialect}
               onChange={(e) => setDialect(e.target.value)}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs"
+              className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[var(--primary)] text-xs"
             >
               <option value="sql">Standard SQL (标准)</option>
               <option value="mysql">MySQL</option>

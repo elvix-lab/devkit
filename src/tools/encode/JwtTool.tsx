@@ -3,15 +3,14 @@ import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
 import CryptoJS from 'crypto-js';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
   Copy,
-  ShieldCheck,
-  ShieldAlert,
   Clock,
-  Key,
   CheckCircle2,
   XCircle,
   AlertCircle,
+  Info,
 } from 'lucide-react';
 
 const toolMeta = TOOLS_LIST.find((t) => t.id === 'jwt-debugger')!;
@@ -19,7 +18,7 @@ const toolMeta = TOOLS_LIST.find((t) => t.id === 'jwt-debugger')!;
 export const JwtTool: React.FC = () => {
   const { showToast } = useApp();
   const [token, setToken] = useState(toolMeta.sampleInput || '');
-  const [secretKey, setSecretKey] = useState('secret');
+  const [secretKey, setSecretKey] = useState('your-256-bit-secret');
   const [isBase64Secret, setIsBase64Secret] = useState(false);
 
   const [headerObj, setHeaderObj] = useState<any>(null);
@@ -27,6 +26,7 @@ export const JwtTool: React.FC = () => {
   const [signatureRaw, setSignatureRaw] = useState('');
   const [parseError, setParseError] = useState<string | null>(null);
   const [signatureValid, setSignatureValid] = useState<boolean | null>(null);
+  const [verifyNote, setVerifyNote] = useState<string | null>(null);
 
   const base64UrlDecode = (str: string) => {
     let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
@@ -48,12 +48,15 @@ export const JwtTool: React.FC = () => {
       setSignatureRaw('');
       setParseError(null);
       setSignatureValid(null);
+      setVerifyNote(null);
       return;
     }
 
     const parts = token.trim().split('.');
     if (parts.length !== 3) {
       setParseError('JWT 格式必须由两个点分割的三个部分构成 (Header.Payload.Signature)');
+      setSignatureValid(null);
+      setVerifyNote(null);
       return;
     }
 
@@ -65,21 +68,39 @@ export const JwtTool: React.FC = () => {
       setSignatureRaw(parts[2]);
       setParseError(null);
 
-      // Verify HS256 signature if algorithm is HS256
-      if (header.alg === 'HS256' && secretKey) {
-        const message = `${parts[0]}.${parts[1]}`;
-        const key = isBase64Secret ? CryptoJS.enc.Base64.parse(secretKey) : secretKey;
-        const hash = CryptoJS.HmacSHA256(message, key);
-        const hashBase64 = CryptoJS.enc.Base64.stringify(hash)
-          .replace(/\+/g, '-')
-          .replace(/\//g, '_')
-          .replace(/=+$/, '');
-        setSignatureValid(hashBase64 === parts[2]);
+      // Verify HMAC signature for HS256 / HS384 / HS512
+      const alg = String(header.alg || '').toUpperCase();
+      if (alg === 'HS256' || alg === 'HS384' || alg === 'HS512') {
+        if (!secretKey) {
+          setSignatureValid(null);
+          setVerifyNote('请输入 Secret 密钥以校验签名');
+        } else {
+          const message = `${parts[0]}.${parts[1]}`;
+          const key = isBase64Secret ? CryptoJS.enc.Base64.parse(secretKey) : secretKey;
+          const hash =
+            alg === 'HS384'
+              ? CryptoJS.HmacSHA384(message, key)
+              : alg === 'HS512'
+              ? CryptoJS.HmacSHA512(message, key)
+              : CryptoJS.HmacSHA256(message, key);
+          const hashBase64 = CryptoJS.enc.Base64.stringify(hash)
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=+$/, '');
+          setSignatureValid(hashBase64 === parts[2]);
+          setVerifyNote(null);
+        }
+      } else if (alg === 'NONE') {
+        setSignatureValid(null);
+        setVerifyNote('当前 Token 使用无签名算法 (alg: none)');
       } else {
         setSignatureValid(null);
+        setVerifyNote(`当前对称密钥验签仅支持 HS256/HS384/HS512，非对称算法 (${header.alg || '未知'}) 暂仅支持结构解码`);
       }
     } catch (err: any) {
       setParseError(`解码失败: ${err.message}`);
+      setSignatureValid(null);
+      setVerifyNote(null);
     }
   }, [token, secretKey, isBase64Secret]);
 
@@ -104,12 +125,12 @@ export const JwtTool: React.FC = () => {
   const expInfo = payloadObj?.exp ? formatTimestamp(payloadObj.exp) : null;
   const iatInfo = payloadObj?.iat ? formatTimestamp(payloadObj.iat) : null;
 
-  const handleCopy = (data: any) => {
-    navigator.clipboard.writeText(typeof data === 'string' ? data : JSON.stringify(data, null, 2));
-    showToast('已复制到剪贴板');
+  const handleCopy = async (data: any) => {
+    const ok = await copyTextToClipboard(
+      typeof data === 'string' ? data : JSON.stringify(data, null, 2)
+    );
+    if (ok) showToast('已复制到剪贴板');
   };
-
-  const parts = token.trim().split('.');
 
   return (
     <ToolLayout
@@ -160,7 +181,7 @@ export const JwtTool: React.FC = () => {
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder="在此粘贴形如 eyJhbGciOi... 的 JWT Token 字符串..."
-              className="w-full h-24 p-3 font-mono text-xs leading-relaxed bg-slate-50/60 dark:bg-slate-800/40 rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-800 dark:text-slate-200"
+              className="w-full h-24 p-3 font-mono text-xs leading-relaxed bg-slate-50/60 dark:bg-slate-800/40 rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-cyan-500 text-slate-800 dark:text-slate-200"
               spellCheck={false}
             />
           </div>
@@ -222,7 +243,7 @@ export const JwtTool: React.FC = () => {
             {/* Claims Expiry Status Card */}
             <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <Clock className="w-4 h-4 text-emerald-500" />
+                <Clock className="w-4 h-4" style={{ color: 'var(--primary)' }} />
                 <span>标准时间戳 Claims 校验分析</span>
               </div>
 
@@ -265,7 +286,7 @@ export const JwtTool: React.FC = () => {
             <div className="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-cyan-200 dark:border-cyan-900/50 shadow-sm overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-cyan-200 dark:border-cyan-900/50 bg-cyan-50/50 dark:bg-cyan-950/30 text-xs">
                 <span className="font-semibold text-cyan-700 dark:text-cyan-400">
-                  VERIFY SIGNATURE (HMAC-SHA256 验签)
+                  VERIFY SIGNATURE ({headerObj?.alg || 'HMAC'} 验签)
                 </span>
                 {signatureValid !== null && (
                   <span
@@ -287,6 +308,13 @@ export const JwtTool: React.FC = () => {
               </div>
 
               <div className="p-4 space-y-3 text-xs">
+                {verifyNote && (
+                  <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-[11px] flex items-start gap-2">
+                    <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>{verifyNote}</span>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-slate-500 dark:text-slate-400 mb-1">
                     用于验签的密钥 (Secret Key):
@@ -297,14 +325,14 @@ export const JwtTool: React.FC = () => {
                       value={secretKey}
                       onChange={(e) => setSecretKey(e.target.value)}
                       placeholder="在此输入生成签名时使用的 secret 密钥..."
-                      className="flex-1 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      className="flex-1 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                     />
                     <label className="flex items-center gap-1 text-slate-500 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={isBase64Secret}
                         onChange={(e) => setIsBase64Secret(e.target.checked)}
-                        className="rounded border-slate-300 text-emerald-500"
+                        className="rounded border-slate-300"
                       />
                       <span>Base64</span>
                     </label>
@@ -312,7 +340,11 @@ export const JwtTool: React.FC = () => {
                 </div>
 
                 <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg text-slate-600 dark:text-slate-300 font-mono text-[11px] break-all leading-relaxed">
-                  HMACSHA256(
+                  {String(headerObj?.alg || 'HS256').toUpperCase() === 'HS512'
+                    ? 'HMACSHA512('
+                    : String(headerObj?.alg || 'HS256').toUpperCase() === 'HS384'
+                    ? 'HMACSHA384('
+                    : 'HMACSHA256('}
                   <br />
                   &nbsp;&nbsp;base64UrlEncode(header) + &quot;.&quot; +
                   <br />

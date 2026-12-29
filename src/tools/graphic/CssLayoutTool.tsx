@@ -1,30 +1,18 @@
 import React, { useState } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
+import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
   LayoutGrid,
   Columns,
-  Layers,
-  Copy,
-  Plus,
   Trash2,
-  Maximize,
   Sliders,
   Code2,
-  Check,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 
-const toolMeta = {
-  id: 'css-layout',
-  categoryId: 'graphics' as const,
-  name: 'CSS 现代布局设计器 (Grid & Flexbox)',
-  nameEn: 'CSS Grid & Flexbox Studio',
-  description: '可视化配置 CSS Grid 网格与 Flex 弹性布局、Bento 风格矩阵、子项对齐并生成标准 CSS 与 Tailwind 代码',
-  keywords: ['css', 'layout', 'grid', 'flex', 'flexbox', 'bento', '布局'],
-  icon: LayoutGrid,
-  sampleInput: 'display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;',
-};
+const toolMeta = TOOLS_LIST.find((t) => t.id === 'css-layout')!;
 
 interface GridCell {
   id: number;
@@ -94,9 +82,9 @@ gap: ${flexGap}px;`;
     ''
   )} gap-[${flexGap}px]`;
 
-  const copyText = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    showToast(`已复制 ${label}`, 'success');
+  const copyText = async (text: string, label: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) showToast(`已复制 ${label}`, 'success');
   };
 
   const updateSelectedCell = (updates: Partial<GridCell>) => {
@@ -138,29 +126,31 @@ gap: ${flexGap}px;`;
   const activeCell = gridCells.find((c) => c.id === selectedCellId);
 
   return (
-    <ToolLayout tool={toolMeta as any}>
+    <ToolLayout tool={toolMeta}>
       <div className="w-full space-y-3">
         {/* Layout Switcher Header */}
         <div className="flex items-center justify-between bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex-wrap gap-2">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button
               onClick={() => setLayoutMode('grid')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                 layoutMode === 'grid'
-                  ? 'bg-emerald-500 text-white shadow-2xs'
+                  ? 'text-white shadow-2xs'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
               }`}
+              style={layoutMode === 'grid' ? { backgroundColor: 'var(--primary)' } : undefined}
             >
               <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
               <span className="whitespace-nowrap shrink-0">CSS Grid 网格</span>
             </button>
             <button
               onClick={() => setLayoutMode('flex')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] ${
                 layoutMode === 'flex'
-                  ? 'bg-emerald-500 text-white shadow-2xs'
+                  ? 'text-white shadow-2xs'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
               }`}
+              style={layoutMode === 'flex' ? { backgroundColor: 'var(--primary)' } : undefined}
             >
               <Columns className="w-3.5 h-3.5 shrink-0" />
               <span className="whitespace-nowrap shrink-0">CSS Flexbox 弹性</span>
@@ -188,7 +178,7 @@ gap: ${flexGap}px;`;
                 {/* Grid Container Controls */}
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex flex-col gap-3">
                   <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                    <Sliders className="w-4 h-4 text-emerald-500" />
+                    <Sliders className="w-4 h-4" style={{ color: 'var(--primary)' }} />
                     Grid 容器属性参数
                   </h3>
 
@@ -204,7 +194,7 @@ gap: ${flexGap}px;`;
                         max="8"
                         value={gridCols}
                         onChange={(e) => setGridCols(Number(e.target.value))}
-                        className="w-full accent-emerald-500"
+                        className="w-full"
                       />
                     </div>
 
@@ -220,7 +210,7 @@ gap: ${flexGap}px;`;
                         step="4"
                         value={gridGap}
                         onChange={(e) => setGridGap(Number(e.target.value))}
-                        className="w-full accent-emerald-500"
+                        className="w-full"
                       />
                     </div>
 
@@ -261,7 +251,7 @@ gap: ${flexGap}px;`;
                       <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200">
                         选中子项 #{activeCell.id} 跨度配置
                       </h4>
-                      <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold">
+                      <span className="text-[11px] text-[var(--primary)] font-mono font-semibold">
                         grid-column: span {activeCell.colSpan}
                       </span>
                     </div>
@@ -280,7 +270,7 @@ gap: ${flexGap}px;`;
                           onChange={(e) =>
                             updateSelectedCell({ colSpan: Number(e.target.value) })
                           }
-                          className="w-full accent-emerald-500"
+                          className="w-full"
                         />
                       </div>
 
@@ -297,7 +287,7 @@ gap: ${flexGap}px;`;
                           onChange={(e) =>
                             updateSelectedCell({ rowSpan: Number(e.target.value) })
                           }
-                          className="w-full accent-emerald-500"
+                          className="w-full"
                         />
                       </div>
                     </div>
@@ -329,7 +319,7 @@ gap: ${flexGap}px;`;
               /* Flexbox Controls */
               <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-4">
                 <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-emerald-500" />
+                  <Sliders className="w-4 h-4" style={{ color: 'var(--primary)' }} />
                   Flexbox 弹性盒属性参数
                 </h3>
 
@@ -341,9 +331,9 @@ gap: ${flexGap}px;`;
                         <button
                           key={dir}
                           onClick={() => setFlexDirection(dir)}
-                          className={`py-1.5 px-2 rounded-lg text-xs border transition-all ${
+                          className={`py-1.5 px-2 rounded-lg text-xs border transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                             flexDirection === dir
-                              ? 'bg-emerald-500/10 border-emerald-500 text-emerald-600 font-semibold'
+                              ? 'bg-[rgba(var(--primary-rgb),0.1)] border-[var(--primary)] text-[var(--primary)] font-semibold'
                               : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                           }`}
                         >
@@ -398,7 +388,7 @@ gap: ${flexGap}px;`;
                         step="4"
                         value={flexGap}
                         onChange={(e) => setFlexGap(Number(e.target.value))}
-                        className="w-full accent-emerald-500"
+                        className="w-full"
                       />
                     </div>
 
@@ -413,7 +403,7 @@ gap: ${flexGap}px;`;
                         max="10"
                         value={flexItemsCount}
                         onChange={(e) => setFlexItemsCount(Number(e.target.value))}
-                        className="w-full accent-emerald-500"
+                        className="w-full"
                       />
                     </div>
                   </div>
@@ -428,7 +418,7 @@ gap: ${flexGap}px;`;
             <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200/90 dark:border-slate-800/90 min-h-[300px] flex items-center justify-center relative overflow-hidden">
               {layoutMode === 'grid' ? (
                 <div
-                  className="w-full transition-all"
+                  className="w-full transition-[transform,background-color,border-color,color,box-shadow,opacity]"
                   style={{
                     display: 'grid',
                     gridTemplateColumns: `repeat(${gridCols}, 1fr)`,
@@ -443,12 +433,13 @@ gap: ${flexGap}px;`;
                       <div
                         key={cell.id}
                         onClick={() => setSelectedCellId(cell.id)}
-                        className={`p-4 rounded-xl cursor-pointer transition-all flex flex-col justify-between min-h-[70px] ${
+                        className={`p-4 rounded-xl cursor-pointer transition-[transform,background-color,border-color,color,box-shadow,opacity] flex flex-col justify-between min-h-[70px] ${
                           isSelected
-                            ? 'bg-emerald-500 text-white shadow-md ring-2 ring-emerald-500 ring-offset-2 dark:ring-offset-slate-900'
-                            : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-emerald-500/50'
+                            ? 'text-white shadow-md ring-2 ring-cyan-400/60 ring-offset-2 dark:ring-offset-slate-900'
+                            : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-cyan-500/50'
                         }`}
                         style={{
+                          ...(isSelected ? { backgroundColor: 'var(--primary)' } : {}),
                           gridColumn: `span ${Math.min(gridCols, cell.colSpan)}`,
                           gridRow: `span ${cell.rowSpan}`,
                         }}
@@ -467,7 +458,7 @@ gap: ${flexGap}px;`;
               ) : (
                 /* Flexbox Preview */
                 <div
-                  className="w-full min-h-[240px] p-4 bg-white/60 dark:bg-slate-900/60 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 transition-all"
+                  className="w-full min-h-[240px] p-4 bg-white/60 dark:bg-slate-900/60 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 transition-[transform,background-color,border-color,color,box-shadow,opacity]"
                   style={{
                     display: 'flex',
                     flexDirection,
@@ -482,7 +473,7 @@ gap: ${flexGap}px;`;
                       key={idx}
                       className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 shadow-sm flex flex-col items-center justify-center min-w-[70px] min-h-[60px]"
                     >
-                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="text-xs font-bold" style={{ color: 'var(--primary)' }}>
                         Item {idx + 1}
                       </span>
                       <span className="text-[10px] text-slate-400 font-mono">auto</span>
@@ -496,7 +487,7 @@ gap: ${flexGap}px;`;
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                  <Code2 className="w-4 h-4 text-emerald-500" />
+                  <Code2 className="w-4 h-4" style={{ color: 'var(--primary)' }} />
                   生成代码 (CSS & Tailwind)
                 </h4>
                 <div className="flex items-center gap-2">
