@@ -16,6 +16,7 @@ export default defineConfig(() => {
   }
 
   return {
+    base: './',
     define: {
       __APP_VERSION__: JSON.stringify(appVersion),
     },
