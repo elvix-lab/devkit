@@ -15,8 +15,10 @@ import { Button } from '../../components/ui/button';
 const toolMeta = TOOLS_LIST.find((t) => t.id === 'animation-curve')!;
 
 interface PresetCurve {
-  name: string;
-  category: '标准' | '平滑' | '回弹';
+  nameEn: string;
+  nameZh: string;
+  nameJa: string;
+  category: 'standard' | 'smooth' | 'bounce';
   x1: number;
   y1: number;
   x2: number;
@@ -24,23 +26,23 @@ interface PresetCurve {
 }
 
 const PRESET_CURVES: PresetCurve[] = [
-  { name: 'Linear (匀速)', category: '标准', x1: 0, y1: 0, x2: 1, y2: 1 },
-  { name: 'Ease (默认平滑)', category: '标准', x1: 0.25, y1: 0.1, x2: 0.25, y2: 1 },
-  { name: 'Ease-In (加速起步)', category: '标准', x1: 0.42, y1: 0, x2: 1, y2: 1 },
-  { name: 'Ease-Out (减速平稳)', category: '标准', x1: 0, y1: 0, x2: 0.58, y2: 1 },
-  { name: 'Ease-In-Out (慢进慢出)', category: '标准', x1: 0.42, y1: 0, x2: 0.58, y2: 1 },
+  { nameEn: 'Linear', nameZh: 'Linear (匀速)', nameJa: 'Linear (等速)', category: 'standard', x1: 0, y1: 0, x2: 1, y2: 1 },
+  { nameEn: 'Ease', nameZh: 'Ease (默认平滑)', nameJa: 'Ease (標準)', category: 'standard', x1: 0.25, y1: 0.1, x2: 0.25, y2: 1 },
+  { nameEn: 'Ease-In', nameZh: 'Ease-In (加速起步)', nameJa: 'Ease-In (加速)', category: 'standard', x1: 0.42, y1: 0, x2: 1, y2: 1 },
+  { nameEn: 'Ease-Out', nameZh: 'Ease-Out (减速平稳)', nameJa: 'Ease-Out (減速)', category: 'standard', x1: 0, y1: 0, x2: 0.58, y2: 1 },
+  { nameEn: 'Ease-In-Out', nameZh: 'Ease-In-Out (慢进慢出)', nameJa: 'Ease-In-Out (加減速)', category: 'standard', x1: 0.42, y1: 0, x2: 0.58, y2: 1 },
 
-  { name: 'Quad In-Out (自然平滑)', category: '平滑', x1: 0.45, y1: 0, x2: 0.55, y2: 1 },
-  { name: 'Cubic In-Out (高对比)', category: '平滑', x1: 0.65, y1: 0, x2: 0.35, y2: 1 },
-  { name: 'Expo Out (急速制动)', category: '平滑', x1: 0.16, y1: 1, x2: 0.3, y2: 1 },
+  { nameEn: 'Quad In-Out', nameZh: 'Quad In-Out (自然平滑)', nameJa: 'Quad In-Out (自然)', category: 'smooth', x1: 0.45, y1: 0, x2: 0.55, y2: 1 },
+  { nameEn: 'Cubic In-Out', nameZh: 'Cubic In-Out (高对比)', nameJa: 'Cubic In-Out (強め)', category: 'smooth', x1: 0.65, y1: 0, x2: 0.35, y2: 1 },
+  { nameEn: 'Expo Out', nameZh: 'Expo Out (急速制动)', nameJa: 'Expo Out (急減速)', category: 'smooth', x1: 0.16, y1: 1, x2: 0.3, y2: 1 },
 
-  { name: 'Ease-Out-Back (灵动微冲回弹)', category: '回弹', x1: 0.34, y1: 1.56, x2: 0.64, y2: 1 },
-  { name: 'Ease-In-Back (蓄力下沉拉弓)', category: '回弹', x1: 0.36, y1: 0, x2: 0.66, y2: -0.56 },
-  { name: 'Elastic Out (剧烈弹性过冲)', category: '回弹', x1: 0.175, y1: 0.885, x2: 0.32, y2: 1.275 },
+  { nameEn: 'Ease-Out-Back', nameZh: 'Ease-Out-Back (灵动微冲回弹)', nameJa: 'Ease-Out-Back (反発)', category: 'bounce', x1: 0.34, y1: 1.56, x2: 0.64, y2: 1 },
+  { nameEn: 'Ease-In-Back', nameZh: 'Ease-In-Back (蓄力下沉拉弓)', nameJa: 'Ease-In-Back (溜め)', category: 'bounce', x1: 0.36, y1: 0, x2: 0.66, y2: -0.56 },
+  { nameEn: 'Elastic Out', nameZh: 'Elastic Out (剧烈弹性过冲)', nameJa: 'Elastic Out (弾性)', category: 'bounce', x1: 0.175, y1: 0.885, x2: 0.32, y2: 1.275 },
 ];
 
 export const AnimationCurveTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr } = useApp();
 
   // Control points: P1 (x1, y1) and P2 (x2, y2)
   const [x1, setX1] = useState(0.34);
@@ -111,7 +113,7 @@ export const AnimationCurveTool: React.FC = () => {
 
   const copyText = async (text: string, label: string) => {
     const ok = await copyTextToClipboard(text);
-    if (ok) showToast(`已复制 ${label}: ${text}`);
+    if (ok) showToast(tr(`Copied ${label}: ${text}`, `已复制 ${label}: ${text}`, `${label} をコピーしました: ${text}`));
   };
 
   return (
@@ -134,7 +136,7 @@ export const AnimationCurveTool: React.FC = () => {
               <Activity className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[11px] text-slate-400">当前计算生成的 CSS 缓动函数:</div>
+              <div className="text-[11px] text-slate-400">{tr('Generated CSS easing function:', '当前计算生成的 CSS 缓动函数:', '生成された CSS イージング関数:')}</div>
               <div className="font-mono font-bold text-xs sm:text-sm text-slate-900 dark:text-white">
                 {bezierString}
               </div>
@@ -145,10 +147,10 @@ export const AnimationCurveTool: React.FC = () => {
             <Button
               variant="primary"
               size="xs"
-              onClick={() => copyText(bezierString, 'Cubic Bezier 规则')}
+              onClick={() => copyText(bezierString, 'Cubic Bezier')}
               leftIcon={<Copy className="w-3 h-3" />}
             >
-              复制规则
+              {tr('Copy Bezier', '复制规则', 'ルールをコピー')}
             </Button>
             <Button
               variant="secondary"
@@ -156,12 +158,12 @@ export const AnimationCurveTool: React.FC = () => {
               onClick={() =>
                 copyText(
                   `transition: all ${durationMs}ms ${bezierString};`,
-                  '完整 Transition 语句'
+                  'Transition'
                 )
               }
               leftIcon={<Code2 className="w-3 h-3" />}
             >
-              复制 transition
+              {tr('Copy transition', '复制 transition', 'transition をコピー')}
             </Button>
           </div>
         </div>
@@ -174,7 +176,7 @@ export const AnimationCurveTool: React.FC = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <Sliders className="w-4 h-4" style={{ color: 'var(--primary)' }} />
-                  二维交互控制平面 (拖拽 P1 与 P2)
+                  {tr('2D Interactive Plane (Drag P1 & P2)', '二维交互控制平面 (拖拽 P1 与 P2)', '2D 操作平面 (P1・P2 をドラッグ)')}
                 </h3>
                 <span className="text-[11px] text-slate-400 font-mono">0.00 ~ 1.00</span>
               </div>
@@ -380,10 +382,10 @@ export const AnimationCurveTool: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  经典动效贝塞尔曲线库 (点击即可套用)
+                  {tr('Preset Bezier Curves (click to apply)', '经典动效贝塞尔曲线库 (点击即可套用)', '定番イージングプリセット')}
                 </span>
                 <span className="text-[10px] text-slate-400 font-mono">
-                  {PRESET_CURVES.length} 个预设
+                  {tr(`${PRESET_CURVES.length} presets`, `${PRESET_CURVES.length} 个预设`, `${PRESET_CURVES.length} 件`)}
                 </span>
               </div>
 
@@ -402,18 +404,22 @@ export const AnimationCurveTool: React.FC = () => {
                   >
                     <div className="flex items-center justify-between gap-1.5 min-w-0">
                       <span className="font-medium text-slate-800 dark:text-slate-200 truncate min-w-0 flex-1 text-xs">
-                        {p.name}
+                        {tr(p.nameEn, p.nameZh, p.nameJa)}
                       </span>
                       <span
                         className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0 leading-none ${
-                          p.category === '标准'
+                          p.category === 'standard'
                             ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/50 dark:border-blue-800/50'
-                            : p.category === '平滑'
+                            : p.category === 'smooth'
                             ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/50'
                             : 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/50 dark:border-amber-800/50'
                         }`}
                       >
-                        {p.category}
+                        {p.category === 'standard'
+                          ? tr('Std', '标准', '標準')
+                          : p.category === 'smooth'
+                          ? tr('Smooth', '平滑', '滑らか')
+                          : tr('Bounce', '回弹', '弾性')}
                       </span>
                     </div>
                     <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500 truncate">
@@ -431,7 +437,7 @@ export const AnimationCurveTool: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex flex-col gap-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  动效加速实况对比 (Live Dynamic Preview)
+                  {tr('Live Dynamic Preview', '动效加速实况对比 (Live Dynamic Preview)', 'リアルタイム比較プレビュー')}
                 </h3>
 
                 {/* Animation Controls */}
@@ -439,7 +445,7 @@ export const AnimationCurveTool: React.FC = () => {
                   <button
                     onClick={restartAnimation}
                     className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
-                    title="重启动画"
+                    title={tr('Restart animation', '重启动画', 'アニメーションを再再生')}
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
@@ -450,19 +456,19 @@ export const AnimationCurveTool: React.FC = () => {
                       onChange={(e) => setLoop(e.target.checked)}
                       className="rounded"
                     />
-                    <span>循环动效</span>
+                    <span>{tr('Loop', '循环动效', 'ループ')}</span>
                   </label>
                 </div>
               </div>
 
               {/* Mode Switcher */}
-              <div className="flex items-center gap-2 text-xs">
-                <span className="text-slate-400">动效类型:</span>
+              <div className="flex items-center gap-2 text-xs flex-wrap">
+                <span className="text-slate-400">{tr('Motion:', '动效类型:', '種類:')}</span>
                 {[
-                  { id: 'translate', label: '平移动态' },
-                  { id: 'scale', label: '缩放回弹' },
-                  { id: 'rotate', label: '旋转加速度' },
-                  { id: 'opacity', label: '透明度淡入' },
+                  { id: 'translate', label: tr('Translate', '平移动态', '移動') },
+                  { id: 'scale', label: tr('Scale', '缩放回弹', '拡大縮小') },
+                  { id: 'rotate', label: tr('Rotate', '旋转加速度', '回転') },
+                  { id: 'opacity', label: tr('Opacity', '透明度淡入', '不透明度') },
                 ].map((mode) => (
                   <button
                     key={mode.id}
@@ -484,7 +490,7 @@ export const AnimationCurveTool: React.FC = () => {
 
               {/* Duration Slider */}
               <div className="flex items-center gap-3 text-xs">
-                <span className="text-slate-400 w-20">持续时间:</span>
+                <span className="text-slate-400 w-20">{tr('Duration:', '持续时间:', '時間:')}</span>
                 <input
                   type="range"
                   min="200"
@@ -505,7 +511,7 @@ export const AnimationCurveTool: React.FC = () => {
                 <div className="flex flex-col gap-1.5">
                   <div className="flex justify-between text-xs font-semibold">
                     <span style={{ color: 'var(--primary)' }}>
-                      ★ 自定义曲线
+                      {tr('★ Custom Curve', '★ 自定义曲线', '★ カスタム曲線')}
                     </span>
                     <span className="font-mono text-[10px] text-slate-400">
                       {bezierString}
@@ -532,7 +538,7 @@ export const AnimationCurveTool: React.FC = () => {
                 {/* Track 2: Linear Baseline Reference */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex justify-between text-xs font-medium text-slate-500">
-                    <span>匀速基准 (Linear Reference)</span>
+                    <span>{tr('Linear Reference', '匀速基准 (Linear Reference)', 'リニア基準 (Linear)')}</span>
                     <span className="font-mono text-[10px]">linear</span>
                   </div>
 
@@ -609,7 +615,7 @@ export const AnimationCurveTool: React.FC = () => {
             {/* Code Generation Snippets */}
             <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                Tailwind CSS 配置代码片段 (tailwind.config.js)
+                {tr('Tailwind CSS config snippet (tailwind.config.js)', 'Tailwind CSS 配置代码片段 (tailwind.config.js)', 'Tailwind CSS 設定スニペット (tailwind.config.js)')}
               </span>
 
               <pre className="p-3 rounded-lg bg-slate-950 text-slate-200 font-mono text-xs overflow-x-auto select-all">

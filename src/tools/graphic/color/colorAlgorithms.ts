@@ -396,10 +396,10 @@ export function simulateColorBlindness(
 export async function extractPaletteFromImage(file: File | Blob): Promise<string[]> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('无法读取图片文件'));
+    reader.onerror = () => reject(new Error('Failed to read image file'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('无法解析图片数据'));
+      img.onerror = () => reject(new Error('Failed to decode image data'));
       img.onload = () => {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');

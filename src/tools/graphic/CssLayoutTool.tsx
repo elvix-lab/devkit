@@ -22,7 +22,7 @@ interface GridCell {
 }
 
 export const CssLayoutTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr } = useApp();
   const [layoutMode, setLayoutMode] = useState<'grid' | 'flex'>('grid');
 
   // GRID STATE
@@ -33,11 +33,11 @@ export const CssLayoutTool: React.FC = () => {
   const [gridAlignItems, setGridAlignItems] = useState('stretch');
 
   const [gridCells, setGridCells] = useState<GridCell[]>([
-    { id: 1, colSpan: 2, rowSpan: 1, label: '顶部横幅 (Span 2)' },
-    { id: 2, colSpan: 1, rowSpan: 2, label: '侧边高卡 (Span Row 2)' },
-    { id: 3, colSpan: 1, rowSpan: 1, label: '核心指标 A' },
-    { id: 4, colSpan: 1, rowSpan: 1, label: '核心指标 B' },
-    { id: 5, colSpan: 3, rowSpan: 1, label: '底部通栏 (Span 3)' },
+    { id: 1, colSpan: 2, rowSpan: 1, label: 'Hero Banner (Span 2)' },
+    { id: 2, colSpan: 1, rowSpan: 2, label: 'Tall Sidebar (Row Span 2)' },
+    { id: 3, colSpan: 1, rowSpan: 1, label: 'Metric Card A' },
+    { id: 4, colSpan: 1, rowSpan: 1, label: 'Metric Card B' },
+    { id: 5, colSpan: 3, rowSpan: 1, label: 'Footer Bar (Span 3)' },
   ]);
   const [selectedCellId, setSelectedCellId] = useState<number>(1);
 
@@ -84,7 +84,7 @@ gap: ${flexGap}px;`;
 
   const copyText = async (text: string, label: string) => {
     const ok = await copyTextToClipboard(text);
-    if (ok) showToast(`已复制 ${label}`, 'success');
+    if (ok) showToast(tr(`Copied ${label}`, `已复制 ${label}`, `${label} をコピーしました`), 'success');
   };
 
   const updateSelectedCell = (updates: Partial<GridCell>) => {
@@ -97,14 +97,14 @@ gap: ${flexGap}px;`;
     setGridRows(3);
     setGridGap(16);
     setGridCells([
-      { id: 1, colSpan: 2, rowSpan: 2, label: ' Bento 大展板 (2x2)' },
-      { id: 2, colSpan: 2, rowSpan: 1, label: '横向功能条 (2x1)' },
-      { id: 3, colSpan: 1, rowSpan: 1, label: '微状态 A' },
-      { id: 4, colSpan: 1, rowSpan: 1, label: '微状态 B' },
-      { id: 5, colSpan: 4, rowSpan: 1, label: '宽屏数据折线图 (4x1)' },
+      { id: 1, colSpan: 2, rowSpan: 2, label: tr('Bento Showcase (2x2)', 'Bento 大展板 (2x2)', 'Bento ショーケース (2x2)') },
+      { id: 2, colSpan: 2, rowSpan: 1, label: tr('Feature Strip (2x1)', '横向功能条 (2x1)', '機能バー (2x1)') },
+      { id: 3, colSpan: 1, rowSpan: 1, label: tr('Stat A', '微状态 A', '統計 A') },
+      { id: 4, colSpan: 1, rowSpan: 1, label: tr('Stat B', '微状态 B', '統計 B') },
+      { id: 5, colSpan: 4, rowSpan: 1, label: tr('Wide Chart (4x1)', '宽屏数据折线图 (4x1)', 'ワイドチャート (4x1)') },
     ]);
     setSelectedCellId(1);
-    showToast('已载入 Bento 网格模版');
+    showToast(tr('Loaded Bento grid preset', '已载入 Bento 网格模版', 'Bento グリッドを読み込みました'));
   };
 
   // Holy Grail preset
@@ -113,14 +113,14 @@ gap: ${flexGap}px;`;
     setGridRows(3);
     setGridGap(12);
     setGridCells([
-      { id: 1, colSpan: 3, rowSpan: 1, label: 'Header 页面头部 (Span 3)' },
-      { id: 2, colSpan: 1, rowSpan: 1, label: 'Nav 导航' },
-      { id: 3, colSpan: 1, rowSpan: 1, label: 'Main 主内容区' },
-      { id: 4, colSpan: 1, rowSpan: 1, label: 'Aside 侧边栏' },
-      { id: 5, colSpan: 3, rowSpan: 1, label: 'Footer 页脚 (Span 3)' },
+      { id: 1, colSpan: 3, rowSpan: 1, label: tr('Header (Span 3)', 'Header 页面头部 (Span 3)', 'Header (Span 3)') },
+      { id: 2, colSpan: 1, rowSpan: 1, label: tr('Nav', 'Nav 导航', 'Nav') },
+      { id: 3, colSpan: 1, rowSpan: 1, label: tr('Main Content', 'Main 主内容区', 'Main コンテンツ') },
+      { id: 4, colSpan: 1, rowSpan: 1, label: tr('Aside Sidebar', 'Aside 侧边栏', 'Aside サイドバー') },
+      { id: 5, colSpan: 3, rowSpan: 1, label: tr('Footer (Span 3)', 'Footer 页脚 (Span 3)', 'Footer (Span 3)') },
     ]);
     setSelectedCellId(1);
-    showToast('已载入圣杯布局 (Holy Grail)');
+    showToast(tr('Loaded Holy Grail preset', '已载入圣杯布局 (Holy Grail)', 'ホーリーグレイルを読み込みました'));
   };
 
   const activeCell = gridCells.find((c) => c.id === selectedCellId);
@@ -141,7 +141,7 @@ gap: ${flexGap}px;`;
               style={layoutMode === 'grid' ? { backgroundColor: 'var(--primary)' } : undefined}
             >
               <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-              <span className="whitespace-nowrap shrink-0">CSS Grid 网格</span>
+              <span className="whitespace-nowrap shrink-0">{tr('CSS Grid', 'CSS Grid 网格', 'CSS Grid')}</span>
             </button>
             <button
               onClick={() => setLayoutMode('flex')}
@@ -153,17 +153,17 @@ gap: ${flexGap}px;`;
               style={layoutMode === 'flex' ? { backgroundColor: 'var(--primary)' } : undefined}
             >
               <Columns className="w-3.5 h-3.5 shrink-0" />
-              <span className="whitespace-nowrap shrink-0">CSS Flexbox 弹性</span>
+              <span className="whitespace-nowrap shrink-0">{tr('CSS Flexbox', 'CSS Flexbox 弹性', 'CSS Flexbox')}</span>
             </button>
           </div>
 
           {layoutMode === 'grid' && (
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <Button variant="secondary" size="xs" onClick={applyBentoPreset} className="whitespace-nowrap shrink-0">
-                Bento 便当盒
+                {tr('Bento Box', 'Bento 便当盒', 'Bento ボックス')}
               </Button>
               <Button variant="secondary" size="xs" onClick={applyHolyGrailPreset} className="whitespace-nowrap shrink-0">
-                圣杯布局
+                {tr('Holy Grail', '圣杯布局', 'ホーリーグレイル')}
               </Button>
             </div>
           )}
@@ -179,13 +179,13 @@ gap: ${flexGap}px;`;
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex flex-col gap-3">
                   <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <Sliders className="w-4 h-4" style={{ color: 'var(--primary)' }} />
-                    Grid 容器属性参数
+                    {tr('Grid Container Properties', 'Grid 容器属性参数', 'Grid コンテナ設定')}
                   </h3>
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div>
                       <div className="flex justify-between text-slate-500 mb-1">
-                        <span>列数 (Columns):</span>
+                        <span>{tr('Columns:', '列数 (Columns):', '列数:')}</span>
                         <span className="font-mono font-bold">{gridCols}</span>
                       </div>
                       <input
@@ -200,7 +200,7 @@ gap: ${flexGap}px;`;
 
                     <div>
                       <div className="flex justify-between text-slate-500 mb-1">
-                        <span>间隙 (Gap):</span>
+                        <span>{tr('Gap:', '间隙 (Gap):', '余白 (Gap):')}</span>
                         <span className="font-mono font-bold">{gridGap}px</span>
                       </div>
                       <input
@@ -215,30 +215,30 @@ gap: ${flexGap}px;`;
                     </div>
 
                     <div>
-                      <label className="block text-slate-500 mb-1">水平对齐 (Justify)</label>
+                      <label className="block text-slate-500 mb-1">{tr('Justify Items', '水平对齐 (Justify)', '水平揃え (Justify)')}</label>
                       <select
                         value={gridJustifyItems}
                         onChange={(e) => setGridJustifyItems(e.target.value)}
                         className="w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
                       >
-                        <option value="stretch">stretch (拉伸填充)</option>
-                        <option value="start">start (居左对齐)</option>
-                        <option value="center">center (居中)</option>
-                        <option value="end">end (居右)</option>
+                        <option value="stretch">{tr('stretch (Fill)', 'stretch (拉伸填充)', 'stretch (引き伸ばし)')}</option>
+                        <option value="start">{tr('start (Left)', 'start (居左对齐)', 'start (左寄せ)')}</option>
+                        <option value="center">{tr('center (Center)', 'center (居中)', 'center (中央)')}</option>
+                        <option value="end">{tr('end (Right)', 'end (居右)', 'end (右寄せ)')}</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-slate-500 mb-1">垂直对齐 (Align)</label>
+                      <label className="block text-slate-500 mb-1">{tr('Align Items', '垂直对齐 (Align)', '垂直揃え (Align)')}</label>
                       <select
                         value={gridAlignItems}
                         onChange={(e) => setGridAlignItems(e.target.value)}
                         className="w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
                       >
-                        <option value="stretch">stretch (拉伸)</option>
-                        <option value="start">start (顶部)</option>
-                        <option value="center">center (居中)</option>
-                        <option value="end">end (底部)</option>
+                        <option value="stretch">{tr('stretch (Fill)', 'stretch (拉伸)', 'stretch (引き伸ばし)')}</option>
+                        <option value="start">{tr('start (Top)', 'start (顶部)', 'start (上寄せ)')}</option>
+                        <option value="center">{tr('center (Center)', 'center (居中)', 'center (中央)')}</option>
+                        <option value="end">{tr('end (Bottom)', 'end (底部)', 'end (下寄せ)')}</option>
                       </select>
                     </div>
                   </div>
@@ -249,7 +249,7 @@ gap: ${flexGap}px;`;
                   <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex flex-col gap-2.5">
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                        选中子项 #{activeCell.id} 跨度配置
+                        {tr(`Item #${activeCell.id} Span Config`, `选中子项 #${activeCell.id} 跨度配置`, `選択アイテム #${activeCell.id} スパン設定`)}
                       </h4>
                       <span className="text-[11px] text-[var(--primary)] font-mono font-semibold">
                         grid-column: span {activeCell.colSpan}
@@ -259,7 +259,7 @@ gap: ${flexGap}px;`;
                     <div className="grid grid-cols-2 gap-3 text-xs">
                       <div>
                         <div className="flex justify-between text-slate-500 mb-1">
-                          <span>跨列数 (Col Span):</span>
+                          <span>{tr('Col Span:', '跨列数 (Col Span):', '列スパン:')}</span>
                           <span className="font-mono font-bold">{activeCell.colSpan}</span>
                         </div>
                         <input
@@ -276,7 +276,7 @@ gap: ${flexGap}px;`;
 
                       <div>
                         <div className="flex justify-between text-slate-500 mb-1">
-                          <span>跨行数 (Row Span):</span>
+                          <span>{tr('Row Span:', '跨行数 (Row Span):', '行スパン:')}</span>
                           <span className="font-mono font-bold">{activeCell.rowSpan}</span>
                         </div>
                         <input
@@ -297,7 +297,7 @@ gap: ${flexGap}px;`;
                         type="text"
                         value={activeCell.label}
                         onChange={(e) => updateSelectedCell({ label: e.target.value })}
-                        placeholder="卡片标题"
+                        placeholder={tr('Card label', '卡片标题', 'カードラベル')}
                         className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
                       />
                       <Button
@@ -320,12 +320,12 @@ gap: ${flexGap}px;`;
               <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-4">
                 <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                   <Sliders className="w-4 h-4" style={{ color: 'var(--primary)' }} />
-                  Flexbox 弹性盒属性参数
+                  {tr('Flexbox Container Properties', 'Flexbox 弹性盒属性参数', 'Flexbox コンテナ設定')}
                 </h3>
 
                 <div className="flex flex-col gap-3 text-xs">
                   <div>
-                    <label className="block text-slate-500 mb-1">主轴方向 (flex-direction)</label>
+                    <label className="block text-slate-500 mb-1">{tr('Main Axis (flex-direction)', '主轴方向 (flex-direction)', '主軸方向 (flex-direction)')}</label>
                     <div className="grid grid-cols-2 gap-2">
                       {(['row', 'row-reverse', 'column', 'column-reverse'] as const).map((dir) => (
                         <button
@@ -345,40 +345,40 @@ gap: ${flexGap}px;`;
 
                   <div>
                     <label className="block text-slate-500 mb-1">
-                      主轴对齐 (justify-content)
+                      {tr('Justify Content (justify-content)', '主轴对齐 (justify-content)', '主軸揃え (justify-content)')}
                     </label>
                     <select
                       value={justifyContent}
                       onChange={(e) => setJustifyContent(e.target.value)}
                       className="w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
                     >
-                      <option value="flex-start">flex-start (起点对齐)</option>
-                      <option value="center">center (居中)</option>
-                      <option value="flex-end">flex-end (终点对齐)</option>
-                      <option value="space-between">space-between (两端分散)</option>
-                      <option value="space-around">space-around (环绕等距)</option>
-                      <option value="space-evenly">space-evenly (完全均分)</option>
+                      <option value="flex-start">{tr('flex-start (Start)', 'flex-start (起点对齐)', 'flex-start (開始位置)')}</option>
+                      <option value="center">{tr('center (Center)', 'center (居中)', 'center (中央)')}</option>
+                      <option value="flex-end">{tr('flex-end (End)', 'flex-end (终点对齐)', 'flex-end (終了位置)')}</option>
+                      <option value="space-between">{tr('space-between', 'space-between (两端分散)', 'space-between (両端揃え)')}</option>
+                      <option value="space-around">{tr('space-around', 'space-around (环绕等距)', 'space-around (均等余白)')}</option>
+                      <option value="space-evenly">{tr('space-evenly', 'space-evenly (完全均分)', 'space-evenly (完全均等)')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-slate-500 mb-1">交叉轴对齐 (align-items)</label>
+                    <label className="block text-slate-500 mb-1">{tr('Align Items (align-items)', '交叉轴对齐 (align-items)', '交差軸揃え (align-items)')}</label>
                     <select
                       value={alignItems}
                       onChange={(e) => setAlignItems(e.target.value)}
                       className="w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
                     >
-                      <option value="stretch">stretch (拉伸适应)</option>
-                      <option value="flex-start">flex-start (顶部对齐)</option>
-                      <option value="center">center (垂直居中)</option>
-                      <option value="flex-end">flex-end (底部对齐)</option>
+                      <option value="stretch">{tr('stretch (Fill)', 'stretch (拉伸适应)', 'stretch (引き伸ばし)')}</option>
+                      <option value="flex-start">{tr('flex-start (Top)', 'flex-start (顶部对齐)', 'flex-start (上寄せ)')}</option>
+                      <option value="center">{tr('center (Middle)', 'center (垂直居中)', 'center (中央)')}</option>
+                      <option value="flex-end">{tr('flex-end (Bottom)', 'flex-end (底部对齐)', 'flex-end (下寄せ)')}</option>
                     </select>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 pt-1">
                     <div>
                       <div className="flex justify-between text-slate-500 mb-1">
-                        <span>间距 (Gap):</span>
+                        <span>{tr('Gap:', '间距 (Gap):', '余白 (Gap):')}</span>
                         <span className="font-mono font-bold">{flexGap}px</span>
                       </div>
                       <input
@@ -394,7 +394,7 @@ gap: ${flexGap}px;`;
 
                     <div>
                       <div className="flex justify-between text-slate-500 mb-1">
-                        <span>子项数量:</span>
+                        <span>{tr('Items:', '子项数量:', 'アイテム数:')}</span>
                         <span className="font-mono font-bold">{flexItemsCount}</span>
                       </div>
                       <input
@@ -488,7 +488,7 @@ gap: ${flexGap}px;`;
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                   <Code2 className="w-4 h-4" style={{ color: 'var(--primary)' }} />
-                  生成代码 (CSS & Tailwind)
+                  {tr('Generated Code (CSS & Tailwind)', '生成代码 (CSS & Tailwind)', '生成コード (CSS & Tailwind)')}
                 </h4>
                 <div className="flex items-center gap-2">
                   <Button
@@ -497,20 +497,20 @@ gap: ${flexGap}px;`;
                     onClick={() =>
                       copyText(
                         layoutMode === 'grid' ? gridTailwind : flexTailwind,
-                        'Tailwind 类名'
+                        'Tailwind'
                       )
                     }
                   >
-                    复制 Tailwind 类
+                    {tr('Copy Tailwind', '复制 Tailwind 类', 'Tailwind をコピー')}
                   </Button>
                   <Button
                     variant="primary"
                     size="xs"
                     onClick={() =>
-                      copyText(layoutMode === 'grid' ? gridCss : flexCss, 'CSS 代码')
+                      copyText(layoutMode === 'grid' ? gridCss : flexCss, 'CSS')
                     }
                   >
-                    复制 CSS
+                    {tr('Copy CSS', '复制 CSS', 'CSS をコピー')}
                   </Button>
                 </div>
               </div>

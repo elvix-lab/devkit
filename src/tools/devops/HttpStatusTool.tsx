@@ -2,38 +2,41 @@ import React, { useState, useMemo } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import { Search, Copy, Check, Filter, Layers, CheckCircle2, AlertTriangle, XCircle, ArrowRightCircle, Info } from 'lucide-react';
-import { STATUS_CODES, HttpStatusCodeItem } from './http/statusCodes';
+import { getStatusCodes, HttpStatusCodeItem } from './http/statusCodes';
 
 const toolMeta = TOOLS_LIST.find((t) => t.id === 'http-status')!;
 
 const CATEGORY_META = [
-  { id: 'all', label: '全部状态码', desc: '全量标准', icon: Layers, color: 'slate' },
-  { id: '1xx', label: '1xx 信息响应', desc: '协议切换与处理中', icon: Info, color: 'blue' },
-  { id: '2xx', label: '2xx 请求成功', desc: '正常完成与接收', icon: CheckCircle2, color: 'emerald' },
-  { id: '3xx', label: '3xx 重定向', desc: '资源转移或缓存', icon: ArrowRightCircle, color: 'amber' },
-  { id: '4xx', label: '4xx 客户端异常', desc: '参数、认证或不存在', icon: AlertTriangle, color: 'orange' },
-  { id: '5xx', label: '5xx 服务端异常', desc: '服务器故障或网关错误', icon: XCircle, color: 'rose' },
+  { id: 'all', label: { en: 'All', zh: '全部状态码', ja: 'すべて' }, desc: { en: 'Full standard set', zh: '全量标准', ja: '標準一覧' }, icon: Layers, color: 'slate' },
+  { id: '1xx', label: { en: '1xx Info', zh: '1xx 信息响应', ja: '1xx 情報' }, desc: { en: 'Provisional / upgrade', zh: '协议切换与处理中', ja: '処理中・切替' }, icon: Info, color: 'blue' },
+  { id: '2xx', label: { en: '2xx Success', zh: '2xx 请求成功', ja: '2xx 成功' }, desc: { en: 'Completed normally', zh: '正常完成与接收', ja: '正常完了' }, icon: CheckCircle2, color: 'emerald' },
+  { id: '3xx', label: { en: '3xx Redirect', zh: '3xx 重定向', ja: '3xx リダイレクト' }, desc: { en: 'Moved or cached', zh: '资源转移或缓存', ja: '転送・キャッシュ' }, icon: ArrowRightCircle, color: 'amber' },
+  { id: '4xx', label: { en: '4xx Client Error', zh: '4xx 客户端异常', ja: '4xx クライアント' }, desc: { en: 'Bad request / auth', zh: '参数、认证或不存在', ja: '要求・認証エラー' }, icon: AlertTriangle, color: 'orange' },
+  { id: '5xx', label: { en: '5xx Server Error', zh: '5xx 服务端异常', ja: '5xx サーバー' }, desc: { en: 'Server / gateway issue', zh: '服务器故障或网关错误', ja: '障害・ゲートウェイ' }, icon: XCircle, color: 'rose' },
 ] as const;
 
 const QUICK_CODES = [200, 201, 204, 301, 302, 304, 400, 401, 403, 404, 429, 500, 502, 503, 504];
 
 export const HttpStatusTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr, locale } = useApp();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | '1xx' | '2xx' | '3xx' | '4xx' | '5xx'>('all');
   const [copiedCode, setCopiedCode] = useState<number | null>(null);
 
+  const statusCodes = useMemo(() => getStatusCodes(locale), [locale]);
+
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: STATUS_CODES.length };
-    for (const item of STATUS_CODES) {
+    const counts: Record<string, number> = { all: statusCodes.length };
+    for (const item of statusCodes) {
       counts[item.category] = (counts[item.category] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [statusCodes]);
 
   const filteredCodes = useMemo(() => {
-    return STATUS_CODES.filter((item: HttpStatusCodeItem) => {
+    return statusCodes.filter((item: HttpStatusCodeItem) => {
       const matchesCat = categoryFilter === 'all' || item.category === categoryFilter;
       const searchLower = search.toLowerCase().trim();
       if (!searchLower) return matchesCat;
@@ -44,7 +47,7 @@ export const HttpStatusTool: React.FC = () => {
         item.solution.toLowerCase().includes(searchLower);
       return matchesCat && matchesSearch;
     });
-  }, [categoryFilter, search]);
+  }, [categoryFilter, search, statusCodes]);
 
   const getBadgeStyle = (category: string) => {
     switch (category) {
@@ -63,12 +66,18 @@ export const HttpStatusTool: React.FC = () => {
     }
   };
 
-  const handleCopy = (code: number, phrase: string) => {
-    navigator.clipboard.writeText(`${code} ${phrase}`);
-    setCopiedCode(code);
-    showToast(`已复制 ${code} ${phrase}`);
-    setTimeout(() => setCopiedCode(null), 1800);
+  const handleCopy = async (code: number, phrase: string) => {
+    const ok = await copyTextToClipboard(`${code} ${phrase}`);
+    if (ok) {
+      setCopiedCode(code);
+      showToast(tr(`Copied ${code} ${phrase}`, `已复制 ${code} ${phrase}`, `${code} ${phrase} をコピーしました`));
+      setTimeout(() => setCopiedCode(null), 1800);
+    } else {
+      showToast(tr('Copy failed, please copy manually', '复制失败，请手动复制', 'コピーに失敗しました。手動でコピーしてください'), 'error');
+    }
   };
+
+  const activeCategory = CATEGORY_META.find((c) => c.id === categoryFilter);
 
   return (
     <ToolLayout
@@ -79,9 +88,9 @@ export const HttpStatusTool: React.FC = () => {
       }}
       statusBar={
         <div className="flex items-center gap-4 flex-wrap text-xs">
-          <span>标准状态码库: {STATUS_CODES.length} 个</span>
-          <span>当前筛选结果: {filteredCodes.length} 个</span>
-          <span>分类模式: {CATEGORY_META.find((c) => c.id === categoryFilter)?.label}</span>
+          <span>{tr('Total codes:', '标准状态码库:', '総ステータス数:')} {statusCodes.length}</span>
+          <span>{tr('Filtered:', '当前筛选结果:', '表示件数:')} {filteredCodes.length}</span>
+          <span>{tr('Category:', '分类模式:', 'カテゴリ:')} {activeCategory ? tr(activeCategory.label.en, activeCategory.label.zh, activeCategory.label.ja) : ''}</span>
         </div>
       }
     >
@@ -96,8 +105,8 @@ export const HttpStatusTool: React.FC = () => {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="搜索状态码 (如 404, 502) 或关键词 (Gateway, 重定向, 鉴权, 超时)..."
-                className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-500 text-slate-900 dark:text-white placeholder-slate-400 tracking-wide transition-[transform,background-color,border-color,color,box-shadow,opacity]"
+                placeholder={tr('Search code (e.g. 404, 502) or keyword (gateway, redirect, auth)...', '搜索状态码 (如 404, 502) 或关键词 (Gateway, 重定向, 鉴权, 超时)...', 'コード (404, 502) またはキーワードで検索...')}
+                className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-[var(--primary)] text-slate-900 dark:text-white placeholder-slate-400 tracking-wide transition-[transform,background-color,border-color,color,box-shadow,opacity]"
               />
               {search && (
                 <button
@@ -112,8 +121,8 @@ export const HttpStatusTool: React.FC = () => {
             {/* Quick frequent shortcuts */}
             <div className="flex items-center gap-1 overflow-x-auto py-0.5 max-w-full text-xs shrink-0">
               <span className="text-[11px] font-semibold text-slate-400 shrink-0 mr-1 flex items-center gap-1">
-                <Filter className="w-3 h-3 text-emerald-500" />
-                高频直达:
+                <Filter className="w-3 h-3 text-[var(--primary)]" />
+                {tr('Common:', '高频直达:', 'よく使う:')}
               </span>
               {QUICK_CODES.map((c) => (
                 <button
@@ -124,8 +133,8 @@ export const HttpStatusTool: React.FC = () => {
                   }}
                   className={`px-2 py-1 rounded-md font-mono text-[11px] font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] shrink-0 cursor-pointer ${
                     search === String(c)
-                      ? 'bg-emerald-500 text-white font-bold shadow-xs'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600'
+                      ? 'bg-[var(--primary)] text-white font-bold shadow-xs'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-[rgba(var(--primary-rgb),0.1)] hover:text-[var(--primary)]'
                   }`}
                 >
                   {c}
@@ -147,22 +156,22 @@ export const HttpStatusTool: React.FC = () => {
                   onClick={() => setCategoryFilter(cat.id as any)}
                   className={`p-2 rounded-xl text-left border transition-[transform,background-color,border-color,color,box-shadow,opacity] flex items-center gap-2.5 cursor-pointer ${
                     active
-                      ? 'bg-emerald-500/10 border-emerald-500 dark:border-emerald-400 text-emerald-900 dark:text-emerald-200 shadow-2xs'
+                      ? 'bg-[rgba(var(--primary-rgb),0.1)] border-[var(--primary)] text-slate-900 dark:text-slate-100 shadow-2xs'
                       : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
-                  <div className={`p-1.5 rounded-lg shrink-0 ${active ? 'bg-emerald-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300'}`}>
+                  <div className={`p-1.5 rounded-lg shrink-0 ${active ? 'bg-[var(--primary)] text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300'}`}>
                     <Icon className="w-3.5 h-3.5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-bold truncate">{cat.label}</span>
+                      <span className="text-xs font-bold truncate">{tr(cat.label.en, cat.label.zh, cat.label.ja)}</span>
                       <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
                         {count}
                       </span>
                     </div>
                     <div className="text-[10px] text-slate-400 dark:text-slate-400 truncate mt-0.5">
-                      {cat.desc}
+                      {tr(cat.desc.en, cat.desc.zh, cat.desc.ja)}
                     </div>
                   </div>
                 </button>
@@ -175,15 +184,17 @@ export const HttpStatusTool: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 flex-1 min-h-0 overflow-y-auto pr-1">
           {filteredCodes.length === 0 ? (
             <div className="col-span-full p-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-              <div className="text-slate-400 text-sm">未匹配到符合 "{search}" 的 HTTP 状态码</div>
+              <div className="text-slate-400 text-sm">
+                {tr(`No HTTP status codes matched "${search}"`, `未匹配到符合 "${search}" 的 HTTP 状态码`, `"${search}" に一致するステータスコードはありません`)}
+              </div>
               <button
                 onClick={() => {
                   setSearch('');
                   setCategoryFilter('all');
                 }}
-                className="mt-3 px-3.5 py-1.5 rounded-lg text-xs bg-emerald-500 text-white font-medium hover:bg-emerald-600"
+                className="mt-3 px-3.5 py-1.5 rounded-lg text-xs bg-[var(--primary)] text-white font-medium hover:opacity-90"
               >
-                重置搜索与分类
+                {tr('Reset filters', '重置搜索与分类', 'フィルタをリセット')}
               </button>
             </div>
           ) : (
@@ -192,7 +203,7 @@ export const HttpStatusTool: React.FC = () => {
               return (
                 <div
                   key={item.code}
-                  className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs hover:border-emerald-500/60 hover:shadow-xs transition-[transform,background-color,border-color,color,box-shadow,opacity] flex flex-col justify-between gap-3 text-xs group"
+                  className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs hover:border-[rgba(var(--primary-rgb),0.5)] hover:shadow-xs transition-[transform,background-color,border-color,color,box-shadow,opacity] flex flex-col justify-between gap-3 text-xs group"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
@@ -212,12 +223,12 @@ export const HttpStatusTool: React.FC = () => {
                         onClick={() => handleCopy(item.code, item.phrase)}
                         className={`p-1.5 rounded-lg transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer ${
                           isCopied
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600'
-                            : 'text-slate-400 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            ? 'bg-[rgba(var(--primary-rgb),0.12)] text-[var(--primary)]'
+                            : 'text-slate-400 hover:text-[var(--primary)] hover:bg-slate-100 dark:hover:bg-slate-800'
                         }`}
-                        title="复制状态码与短语"
+                        title={tr('Copy code and phrase', '复制状态码与短语', 'コードと語句をコピー')}
                       >
-                        {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                        {isCopied ? <Check className="w-3.5 h-3.5 text-[var(--primary)]" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>
                     </div>
 
@@ -228,7 +239,7 @@ export const HttpStatusTool: React.FC = () => {
 
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                     <span className="font-bold text-slate-700 dark:text-slate-300 block mb-0.5">
-                      💡 核心排查与调试建议:
+                      {tr('Troubleshooting:', '核心排查与调试建议:', 'トラブルシューティング:')}
                     </span>
                     {item.solution}
                   </div>

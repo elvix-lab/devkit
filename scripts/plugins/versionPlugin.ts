@@ -105,8 +105,8 @@ function buildVersionData(): VersionData {
 }
 
 /**
- * Vite plugin serving /version.json virtually in dev and emitting it into dist/ during build
- * without mutating tracked workspace files on disk.
+ * Vite plugin serving /version.json virtually in dev and emitting version.json + .nojekyll
+ * into the build output directory (docs/) without mutating tracked source files on disk.
  */
 export function createVersionFilePlugin(): Plugin {
   return {
@@ -130,6 +130,11 @@ export function createVersionFilePlugin(): Plugin {
         type: 'asset',
         fileName: 'version.json',
         source: JSON.stringify(buildVersionData(), null, 2),
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: '.nojekyll',
+        source: '',
       });
     },
   };

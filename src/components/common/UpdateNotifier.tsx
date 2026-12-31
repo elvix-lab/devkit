@@ -3,11 +3,13 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { RefreshCw, X, ChevronRight, History, Loader2, ArrowUpCircle } from 'lucide-react';
 import { ChangelogModal } from './ChangelogModal';
+import { useApp } from '../../context/AppContext';
 import type { ChangelogItem } from '../../types';
 
-const CURRENT_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.1.0';
+const CURRENT_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.2.0';
 
 export const UpdateNotifier: React.FC = () => {
+  const { t } = useApp();
   const [needRefresh, setNeedRefresh] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [isUpgrading, setIsUpgrading] = useState(false);
@@ -32,7 +34,7 @@ export const UpdateNotifier: React.FC = () => {
 
   const checkVersionJson = useCallback(async () => {
     try {
-      const res = await fetch(`/version.json?t=${Date.now()}`, {
+      const res = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, {
         cache: 'no-store',
       });
       if (!res.ok) return;
@@ -120,10 +122,10 @@ export const UpdateNotifier: React.FC = () => {
                 <div className="absolute inset-0 bg-white/90 dark:bg-slate-950/90 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-6 text-center">
                   <Loader2 className="w-6 h-6 animate-spin mb-2.5" style={{ color: 'var(--primary)' }} />
                   <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-                    正在同步新版本资源...
+                    {t('update.syncing')}
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    页面即将自动刷新
+                    {t('update.autoReload')}
                   </p>
                 </div>
               )}
@@ -140,7 +142,7 @@ export const UpdateNotifier: React.FC = () => {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <h4 className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight">
-                        发现新版本
+                        {t('update.title')}
                       </h4>
                       {remoteVersion && (
                         <span className="px-1.5 py-0.5 rounded-md text-[11px] font-mono tabular-nums font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
@@ -149,7 +151,7 @@ export const UpdateNotifier: React.FC = () => {
                       )}
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                      {remoteTitle || '新功能与性能优化已就绪'}
+                      {remoteTitle || t('update.defaultSubtitle')}
                     </p>
                   </div>
                 </div>
@@ -159,7 +161,7 @@ export const UpdateNotifier: React.FC = () => {
                   disabled={isUpgrading}
                   onClick={() => setDismissed(true)}
                   className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors duration-150 cursor-pointer rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
-                  title="稍后提醒"
+                  title={t('update.remindLater')}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -180,7 +182,7 @@ export const UpdateNotifier: React.FC = () => {
                     ))}
                     {changelogItems.length > 4 && (
                       <li className="text-[11px] text-slate-400">
-                        + 另有 {changelogItems.length - 4} 项改进
+                        {t('update.moreItems', { count: changelogItems.length - 4 })}
                       </li>
                     )}
                   </ul>
@@ -195,7 +197,7 @@ export const UpdateNotifier: React.FC = () => {
                   className="text-xs font-medium flex items-center gap-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors duration-150 cursor-pointer disabled:opacity-50"
                 >
                   <History className="w-3.5 h-3.5" />
-                  <span>更新记录</span>
+                  <span>{t('update.changelog')}</span>
                   <ChevronRight className="w-3 h-3" />
                 </button>
 
@@ -205,7 +207,7 @@ export const UpdateNotifier: React.FC = () => {
                     onClick={() => setDismissed(true)}
                     className="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer disabled:opacity-50"
                   >
-                    稍后
+                    {t('update.later')}
                   </button>
                   <button
                     id="update-upgrade-btn"
@@ -213,17 +215,17 @@ export const UpdateNotifier: React.FC = () => {
                     onClick={handleReload}
                     style={{ backgroundColor: 'var(--primary)' }}
                     className="flex items-center gap-1.5 px-3.5 py-1.5 hover:brightness-105 text-white text-xs font-medium rounded-lg transition-[transform,filter] duration-150 ease-[var(--ease-out)] active:scale-[0.97] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
-                    title="立即更新"
+                    title={t('update.now')}
                   >
                     {isUpgrading ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>更新中...</span>
+                        <span>{t('update.updating')}</span>
                       </>
                     ) : (
                       <>
                         <RefreshCw className="w-3.5 h-3.5" />
-                        <span>立即更新</span>
+                        <span>{t('update.now')}</span>
                       </>
                     )}
                   </button>

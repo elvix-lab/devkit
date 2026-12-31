@@ -1,5 +1,5 @@
-import React from 'react';
-import { Routes, Route, Navigate, useParams } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { Routes, Route, useParams } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
@@ -8,49 +8,59 @@ import { ToastContainer } from './components/common/ToastContainer';
 import { AppLoader } from './components/layout/AppLoader';
 import { UpdateNotifier } from './components/common/UpdateNotifier';
 import { CrystalAuroraBackground } from './components/common/CrystalAuroraBackground';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
-// Tool Components
+// Lazy-loaded Tool Components (reduces initial JS payload)
 // 1. Format
-import { JsonTool } from './tools/format/JsonTool';
-import { SqlTool } from './tools/format/SqlTool';
-import { XmlHtmlTool } from './tools/format/XmlHtmlTool';
-import { DiffTool } from './tools/format/DiffTool';
+const JsonTool = lazy(() => import('./tools/format/JsonTool').then((m) => ({ default: m.JsonTool })));
+const SqlTool = lazy(() => import('./tools/format/SqlTool').then((m) => ({ default: m.SqlTool })));
+const XmlHtmlTool = lazy(() => import('./tools/format/XmlHtmlTool').then((m) => ({ default: m.XmlHtmlTool })));
+const DiffTool = lazy(() => import('./tools/format/DiffTool').then((m) => ({ default: m.DiffTool })));
 
 // 2. Encode
-import { Base64Tool } from './tools/encode/Base64Tool';
-import { UrlTool } from './tools/encode/UrlTool';
-import { JwtTool } from './tools/encode/JwtTool';
-import { HtmlEntityTool } from './tools/encode/HtmlEntityTool';
-import { UnicodeTool } from './tools/encode/UnicodeTool';
+const Base64Tool = lazy(() => import('./tools/encode/Base64Tool').then((m) => ({ default: m.Base64Tool })));
+const UrlTool = lazy(() => import('./tools/encode/UrlTool').then((m) => ({ default: m.UrlTool })));
+const JwtTool = lazy(() => import('./tools/encode/JwtTool').then((m) => ({ default: m.JwtTool })));
+const HtmlEntityTool = lazy(() => import('./tools/encode/HtmlEntityTool').then((m) => ({ default: m.HtmlEntityTool })));
+const UnicodeTool = lazy(() => import('./tools/encode/UnicodeTool').then((m) => ({ default: m.UnicodeTool })));
 
 // 3. Crypto
-import { HashTool } from './tools/crypto/HashTool';
-import { SymmetricTool } from './tools/crypto/SymmetricTool';
-import { RsaTool } from './tools/crypto/RsaTool';
-import { PasswordTool } from './tools/crypto/PasswordTool';
+const HashTool = lazy(() => import('./tools/crypto/HashTool').then((m) => ({ default: m.HashTool })));
+const SymmetricTool = lazy(() => import('./tools/crypto/SymmetricTool').then((m) => ({ default: m.SymmetricTool })));
+const RsaTool = lazy(() => import('./tools/crypto/RsaTool').then((m) => ({ default: m.RsaTool })));
+const PasswordTool = lazy(() => import('./tools/crypto/PasswordTool').then((m) => ({ default: m.PasswordTool })));
 
 // 4. DevOps & Network
-import { CronTool } from './tools/devops/CronTool';
-import { TimestampTool } from './tools/devops/TimestampTool';
-import { RegexTool } from './tools/devops/RegexTool';
-import { SubnetTool } from './tools/devops/SubnetTool';
-import { CurlTool } from './tools/devops/CurlTool';
-import { HttpStatusTool } from './tools/devops/HttpStatusTool';
+const CronTool = lazy(() => import('./tools/devops/CronTool').then((m) => ({ default: m.CronTool })));
+const TimestampTool = lazy(() => import('./tools/devops/TimestampTool').then((m) => ({ default: m.TimestampTool })));
+const RegexTool = lazy(() => import('./tools/devops/RegexTool').then((m) => ({ default: m.RegexTool })));
+const SubnetTool = lazy(() => import('./tools/devops/SubnetTool').then((m) => ({ default: m.SubnetTool })));
+const CurlTool = lazy(() => import('./tools/devops/CurlTool').then((m) => ({ default: m.CurlTool })));
+const HttpStatusTool = lazy(() => import('./tools/devops/HttpStatusTool').then((m) => ({ default: m.HttpStatusTool })));
 
 // 5. Graphic & CSS
-import { QrTool } from './tools/graphic/QrTool';
-import { ColorTool } from './tools/graphic/ColorTool';
-import { ImageStudioTool } from './tools/graphic/ImageStudioTool';
-import { CssGradientTool } from './tools/graphic/CssGradientTool';
-import { TextInspectorTool } from './tools/graphic/TextInspectorTool';
-import { AnimationCurveTool } from './tools/graphic/AnimationCurveTool';
-import { CssLayoutTool } from './tools/graphic/CssLayoutTool';
-import { SvgEditorTool } from './tools/graphic/SvgEditorTool';
-import { WaveGeneratorTool } from './tools/graphic/WaveGeneratorTool';
-import { CurveFittingTool } from './tools/graphic/CurveFittingTool';
+const QrTool = lazy(() => import('./tools/graphic/QrTool').then((m) => ({ default: m.QrTool })));
+const ColorTool = lazy(() => import('./tools/graphic/ColorTool').then((m) => ({ default: m.ColorTool })));
+const ImageStudioTool = lazy(() => import('./tools/graphic/ImageStudioTool').then((m) => ({ default: m.ImageStudioTool })));
+const CssGradientTool = lazy(() => import('./tools/graphic/CssGradientTool').then((m) => ({ default: m.CssGradientTool })));
+const TextInspectorTool = lazy(() => import('./tools/graphic/TextInspectorTool').then((m) => ({ default: m.TextInspectorTool })));
+const AnimationCurveTool = lazy(() => import('./tools/graphic/AnimationCurveTool').then((m) => ({ default: m.AnimationCurveTool })));
+const CssLayoutTool = lazy(() => import('./tools/graphic/CssLayoutTool').then((m) => ({ default: m.CssLayoutTool })));
+const SvgEditorTool = lazy(() => import('./tools/graphic/SvgEditorTool').then((m) => ({ default: m.SvgEditorTool })));
+const WaveGeneratorTool = lazy(() => import('./tools/graphic/WaveGeneratorTool').then((m) => ({ default: m.WaveGeneratorTool })));
+const CurveFittingTool = lazy(() => import('./tools/graphic/CurveFittingTool').then((m) => ({ default: m.CurveFittingTool })));
+
+const ToolLoadingFallback: React.FC = () => {
+  const { t } = useApp();
+  return (
+    <div className="flex-1 flex items-center justify-center p-6 text-xs text-slate-400 dark:text-slate-500">
+      {t('app.loading')}
+    </div>
+  );
+};
 
 const MainContent: React.FC = () => {
-  const { activeToolId, crystalGlass } = useApp();
+  const { activeToolId, crystalGlass, t } = useApp();
   const { toolId: routeToolId } = useParams<{ toolId?: string }>();
   const effectiveId = routeToolId || activeToolId || 'json-formatter';
 
@@ -146,7 +156,16 @@ const MainContent: React.FC = () => {
         crystalGlass ? 'bg-transparent' : 'bg-slate-50 dark:bg-slate-950'
       }`}
     >
-      {renderTool()}
+      <ErrorBoundary
+        key={effectiveId}
+        fallbackTitle={t('app.errorTitle')}
+        unknownErrorLabel={t('app.errorUnknown')}
+        retryLabel={t('app.retry')}
+      >
+        <Suspense fallback={<ToolLoadingFallback />}>
+          {renderTool()}
+        </Suspense>
+      </ErrorBoundary>
     </main>
   );
 };
@@ -157,7 +176,7 @@ function AppLayout() {
 
   return (
     <div
-      className={`relative flex flex-col h-screen w-screen overflow-hidden text-slate-900 dark:text-slate-100 font-sans selection:bg-[rgba(var(--primary-rgb),0.2)] transition-colors duration-200 ${
+      className={`relative flex flex-col h-dvh w-full overflow-hidden text-slate-900 dark:text-slate-100 font-sans selection:bg-[rgba(var(--primary-rgb),0.2)] transition-colors duration-200 ${
         crystalGlass ? 'bg-slate-100/60 dark:bg-[#070b14]/75' : 'bg-slate-50 dark:bg-slate-950'
       }`}
     >

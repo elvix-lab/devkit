@@ -114,7 +114,7 @@ function tryParseJson(str: string): { isJson: boolean; value: unknown } {
 }
 
 export const CurlTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr } = useApp();
   const [curlInput, setCurlInput] = useState(
     toolMeta.sampleInput ||
       `curl -X POST 'https://api.example.com/v2/orders' \\\n  -H 'Content-Type: application/json' \\\n  -H 'Authorization: Bearer my_secret_token_123' \\\n  -d '{"order_id": "ORD-2026-99", "amount": 199.99, "currency": "USD"}'`
@@ -164,7 +164,9 @@ export const CurlTool: React.FC = () => {
         if (i + 1 < tokens.length) {
           const creds = tokens[++i];
           try {
-            headers['Authorization'] = `Basic ${btoa(creds)}`;
+            const bytes = new TextEncoder().encode(creds);
+            const binary = Array.from(bytes, (b) => String.fromCharCode(b)).join('');
+            headers['Authorization'] = `Basic ${btoa(binary)}`;
           } catch {
             headers['Authorization'] = `Basic <base64(${creds})>`;
           }
@@ -194,7 +196,11 @@ export const CurlTool: React.FC = () => {
 
   const generatedCode = useMemo(() => {
     if (!parsedCurl || !parsedCurl.url) {
-      return '// 请输入合法的 curl 命令（需包含目标 URL）...';
+      return tr(
+        '// Enter a valid curl command with a target URL...',
+        '// 请输入合法的 curl 命令（需包含目标 URL）...',
+        '// 対象 URL を含む有効な curl コマンドを入力してください...'
+      );
     }
 
     const { url, method, headers, data } = parsedCurl;
@@ -418,13 +424,13 @@ echo $response;`;
     }
 
     return '';
-  }, [parsedCurl, targetLang]);
+  }, [parsedCurl, targetLang, tr]);
 
   const handleCopy = async () => {
     const ok = await copyTextToClipboard(generatedCode);
     if (ok) {
       setCopied(true);
-      showToast(`已复制 ${targetLang.toUpperCase()} 代码`);
+      showToast(tr(`Copied ${targetLang.toUpperCase()} code`, `已复制 ${targetLang.toUpperCase()} 代码`, `${targetLang.toUpperCase()} コードをコピーしました`));
       setTimeout(() => setCopied(false), 2000);
     }
   };
@@ -447,10 +453,10 @@ echo $response;`;
       onLoadSample={() => setCurlInput(toolMeta.sampleInput || '')}
       statusBar={
         <div className="flex items-center gap-4 flex-wrap">
-          <span>请求方法: {parsedCurl?.method || 'GET'}</span>
-          <span>请求头: {parsedCurl ? Object.keys(parsedCurl.headers).length : 0} 个</span>
-          <span>目标语言: {targetLang.toUpperCase()}</span>
-          <span className="truncate max-w-md">URL: {parsedCurl?.url || '未解析到'}</span>
+          <span>{tr('Method:', '请求方法:', 'メソッド:')} {parsedCurl?.method || 'GET'}</span>
+          <span>{tr('Headers:', '请求头:', 'ヘッダー:')} {parsedCurl ? Object.keys(parsedCurl.headers).length : 0}</span>
+          <span>{tr('Target:', '目标语言:', '出力言語:')} {targetLang.toUpperCase()}</span>
+          <span className="truncate max-w-md">URL: {parsedCurl?.url || tr('Not detected', '未解析到', '未検出')}</span>
         </div>
       }
     >
@@ -479,7 +485,7 @@ echo $response;`;
             style={{ backgroundColor: 'var(--primary)' }}
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? '已复制代码' : '复制代码'}</span>
+            <span>{copied ? tr('Copied', '已复制代码', 'コピー済み') : tr('Copy code', '复制代码', 'コードをコピー')}</span>
           </button>
         </div>
 
@@ -490,13 +496,13 @@ echo $response;`;
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs shrink-0">
               <span className="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                 <Terminal className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-                <span>输入 cURL 命令</span>
+                <span>{tr('cURL Input', '输入 cURL 命令', 'cURL コマンド入力')}</span>
               </span>
             </div>
             <textarea
               value={curlInput}
               onChange={(e) => setCurlInput(e.target.value)}
-              placeholder="在此粘贴从浏览器 DevTools 复制的 curl 命令..."
+              placeholder={tr('Paste a curl command copied from browser DevTools...', '在此粘贴从浏览器 DevTools 复制的 curl 命令...', 'ブラウザの DevTools からコピーした curl コマンドを貼り付け...')}
               className="flex-1 w-full p-4 font-mono text-xs leading-relaxed bg-transparent resize-none focus:outline-none text-slate-800 dark:text-slate-200 min-h-[220px]"
               spellCheck={false}
             />
@@ -507,7 +513,7 @@ echo $response;`;
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs shrink-0">
               <span className="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                 <Code2 className="w-3.5 h-3.5 text-sky-500" />
-                <span>生成的代码 ({targetLang.toUpperCase()})</span>
+                <span>{tr(`Generated Code (${targetLang.toUpperCase()})`, `生成的代码 (${targetLang.toUpperCase()})`, `生成コード (${targetLang.toUpperCase()})`)}</span>
               </span>
             </div>
             <pre className="flex-1 w-full p-4 font-mono text-xs leading-relaxed bg-slate-50/40 dark:bg-slate-900/60 overflow-x-auto text-slate-800 dark:text-slate-200 select-all min-h-[220px]">

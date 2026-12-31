@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { ToolItem } from '../../types';
+import { getBadgeText, getToolText } from '../../i18n/tools';
 import { Button } from '../ui/button';
 import { Star, RefreshCw, Trash2, Columns2, Rows2 } from 'lucide-react';
 
@@ -23,9 +24,11 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   statusBar,
   showLayoutToggle = false,
 }) => {
-  const { isFavorite, toggleFavorite, layoutMode, toggleLayoutMode, crystalGlass } = useApp();
+  const { isFavorite, toggleFavorite, layoutMode, toggleLayoutMode, crystalGlass, locale, t } = useApp();
   const Icon = tool.icon;
   const favorite = isFavorite(tool.id);
+  const toolText = getToolText(tool, locale);
+  const badgeLabel = getBadgeText(tool.badge, locale);
 
   return (
     <div
@@ -52,19 +55,21 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-[15px] sm:text-base font-semibold tracking-[-0.02em] text-slate-900 dark:text-white truncate">
-                  {tool.name}
+                  {toolText.name}
                 </h1>
-                <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 hidden md:inline truncate">
-                  {tool.nameEn}
-                </span>
-                {tool.badge && (
+                {locale !== 'en' && (
+                  <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 hidden md:inline truncate">
+                    {tool.nameEn}
+                  </span>
+                )}
+                {badgeLabel && (
                   <span className="px-1.5 py-0.5 text-[10px] font-mono rounded border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap leading-none">
-                    {tool.badge}
+                    {badgeLabel}
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl truncate leading-tight mt-0.5">
-                {tool.description}
+                {toolText.description}
               </p>
             </div>
           </div>
@@ -76,10 +81,10 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 variant="secondary"
                 size="xs"
                 onClick={onLoadSample}
-                title="载入示例数据"
+                title={t('tool.sampleTitle')}
                 leftIcon={<RefreshCw className="w-3 h-3 text-slate-500" />}
               >
-                示例
+                {t('tool.sample')}
               </Button>
             )}
 
@@ -88,11 +93,11 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 variant="secondary"
                 size="xs"
                 onClick={onClear}
-                title="清空内容"
+                title={t('tool.clearTitle')}
                 className="hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400"
                 leftIcon={<Trash2 className="w-3 h-3" />}
               >
-                清空
+                {t('tool.clear')}
               </Button>
             )}
 
@@ -101,7 +106,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 variant="secondary"
                 size="xs"
                 onClick={toggleLayoutMode}
-                title={layoutMode === 'split' ? '切换为上下布局' : '切换为左右分栏'}
+                title={layoutMode === 'split' ? t('tool.switchVertical') : t('tool.switchSplit')}
                 leftIcon={
                   layoutMode === 'split' ? (
                     <Rows2 className="w-3 h-3" />
@@ -111,7 +116,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 }
               >
                 <span className="hidden md:inline">
-                  {layoutMode === 'split' ? '上下布局' : '左右分栏'}
+                  {layoutMode === 'split' ? t('tool.layoutVertical') : t('tool.layoutSplit')}
                 </span>
               </Button>
             )}
@@ -120,7 +125,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               variant="secondary"
               size="xs"
               onClick={() => toggleFavorite(tool.id)}
-              title={favorite ? '取消收藏' : '加入收藏'}
+              title={favorite ? t('tool.removeFavorite') : t('tool.addFavorite')}
               className={
                 favorite
                   ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-300/70 dark:border-amber-700/70'
@@ -132,7 +137,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 />
               }
             >
-              <span className="hidden md:inline">{favorite ? '已收藏' : '收藏'}</span>
+              <span className="hidden md:inline">{favorite ? t('tool.favorited') : t('tool.favorite')}</span>
             </Button>
 
             {extraActions}

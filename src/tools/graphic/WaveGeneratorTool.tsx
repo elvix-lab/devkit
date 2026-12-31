@@ -21,35 +21,45 @@ const toolMeta = TOOLS_LIST.find((t) => t.id === 'wave-generator')!;
 
 const WAVE_PRESETS = [
   {
-    name: '冰雪之境',
+    nameEn: 'Glacier',
+    nameZh: '冰雪之境',
+    nameJa: '氷河',
     layers: 4,
     frequency: 3,
     amplitude: 70,
     color: '#06b6d4',
   },
   {
-    name: '海浪涌动',
+    nameEn: 'Ocean Swell',
+    nameZh: '海浪涌动',
+    nameJa: 'オーシャン',
     layers: 3,
     frequency: 3,
     amplitude: 65,
     color: '#10b981',
   },
   {
-    name: '多重层叠',
+    nameEn: 'Stacked',
+    nameZh: '多重层叠',
+    nameJa: 'マルチレイヤー',
     layers: 4,
     frequency: 4,
     amplitude: 75,
     color: '#3b82f6',
   },
   {
-    name: '动感深澜',
+    nameEn: 'Deep Tide',
+    nameZh: '动感深澜',
+    nameJa: 'ディープタイド',
     layers: 3,
     frequency: 2,
     amplitude: 95,
     color: '#8b5cf6',
   },
   {
-    name: '极简微澜',
+    nameEn: 'Minimal',
+    nameZh: '极简微澜',
+    nameJa: 'ミニマル',
     layers: 2,
     frequency: 2,
     amplitude: 45,
@@ -58,7 +68,7 @@ const WAVE_PRESETS = [
 ];
 
 export const WaveGeneratorTool: React.FC = () => {
-  const { showToast, crystalGlass } = useApp();
+  const { showToast, crystalGlass, tr } = useApp();
 
   // Wave parameters
   const [layersCount, setLayersCount] = useState(3);
@@ -129,20 +139,28 @@ export const WaveGeneratorTool: React.FC = () => {
     return { width, height, layers };
   }, [layersCount, frequency, amplitude, isTop, seed]);
 
+  // Validate hex color before injecting into SVG markup or color input
+  const safeBaseColor = useMemo(() => {
+    const trimmed = baseColor.trim();
+    return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(trimmed)
+      ? trimmed
+      : '#06b6d4';
+  }, [baseColor]);
+
   // Construct raw SVG code
   const svgCode = useMemo(() => {
     const { width, height, layers } = waveSvgData;
     const paths = layers
       .map(
         (l) =>
-          `  <path fill="${baseColor}" fill-opacity="${l.opacity}" d="${l.pathD}"/>`
+          `  <path fill="${safeBaseColor}" fill-opacity="${l.opacity}" d="${l.pathD}"/>`
       )
       .join('\n');
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
 ${paths}
 </svg>`;
-  }, [waveSvgData, baseColor]);
+  }, [waveSvgData, safeBaseColor]);
 
   // CSS snippet
   const cssCode = useMemo(() => {
@@ -162,7 +180,7 @@ ${paths}
 
   const copyText = async (text: string, label: string) => {
     const ok = await copyTextToClipboard(text);
-    if (ok) showToast(`已复制 ${label}`, 'success');
+    if (ok) showToast(tr(`Copied ${label}`, `已复制 ${label}`, `${label} をコピーしました`), 'success');
   };
 
   const handleDownload = () => {
@@ -173,12 +191,12 @@ ${paths}
     a.download = `wave-divider-${isTop ? 'top' : 'bottom'}.svg`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('已下载波浪 SVG 文件', 'success');
+    showToast(tr('Wave SVG downloaded', '已下载波浪 SVG 文件', '波形 SVG を保存しました'), 'success');
   };
 
   const handleRandomize = () => {
     setSeed(Math.floor(Math.random() * 1000) + 1);
-    showToast('已生成全新随机波形');
+    showToast(tr('Generated new random wave', '已生成全新随机波形', 'ランダムな波形を生成しました'));
   };
 
   return (
@@ -198,7 +216,7 @@ ${paths}
         <div className="flex items-center justify-between bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex-wrap gap-2">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-[11px] font-semibold text-slate-500 shrink-0">
-              波浪预设:
+              {tr('Presets:', '波浪预设:', 'プリセット:')}
             </span>
             {WAVE_PRESETS.map((preset, idx) => (
               <button
@@ -208,11 +226,11 @@ ${paths}
                   setFrequency(preset.frequency);
                   setAmplitude(preset.amplitude);
                   setBaseColor(preset.color);
-                  showToast(`已应用「${preset.name}」`);
+                  showToast(tr(`Applied "${preset.nameEn}"`, `已应用「${preset.nameZh}」`, `「${preset.nameJa}」を適用しました`));
                 }}
                 className="px-2.5 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors font-medium"
               >
-                {preset.name}
+                {tr(preset.nameEn, preset.nameZh, preset.nameJa)}
               </button>
             ))}
           </div>
@@ -224,7 +242,7 @@ ${paths}
               onClick={handleRandomize}
               leftIcon={<RefreshCw className="w-3 h-3 text-slate-500" />}
             >
-              随机波形
+              {tr('Randomize', '随机波形', 'ランダム')}
             </Button>
             <Button
               variant="secondary"
@@ -232,7 +250,7 @@ ${paths}
               onClick={() => setIsTop(!isTop)}
               leftIcon={<ArrowUpDown className="w-3 h-3 text-sky-500" />}
             >
-              {isTop ? '翻转到底部分割' : '翻转到顶部分割'}
+              {isTop ? tr('Flip to Bottom', '翻转到底部分割', '下部へ反転') : tr('Flip to Top', '翻转到顶部分割', '上部へ反転')}
             </Button>
             <Button
               variant="primary"
@@ -240,7 +258,7 @@ ${paths}
               onClick={handleDownload}
               leftIcon={<Download className="w-3 h-3" />}
             >
-              下载 .SVG
+              {tr('Download .SVG', '下载 .SVG', '.SVG を保存')}
             </Button>
           </div>
         </div>
@@ -252,16 +270,16 @@ ${paths}
             <div className="lg:col-span-7 flex flex-col justify-between space-y-2.5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
                 <Activity className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-                <span>波动几何参数</span>
+                <span>{tr('Wave Geometry', '波动几何参数', '波形パラメータ')}</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 {/* Layers */}
                 <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/60">
                   <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 mb-1.5 font-medium">
-                    <span className="text-[11px]">波浪层数:</span>
+                    <span className="text-[11px]">{tr('Layers:', '波浪层数:', 'レイヤー数:')}</span>
                     <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-cyan-100 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-300 border border-cyan-300/60 dark:border-cyan-700/60">
-                      {layersCount} 层
+                      {tr(`${layersCount}`, `${layersCount} 层`, `${layersCount} 層`)}
                     </span>
                   </div>
                   <input
@@ -281,9 +299,9 @@ ${paths}
                 {/* Frequency */}
                 <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/60">
                   <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 mb-1.5 font-medium">
-                    <span className="text-[11px]">波峰频率:</span>
+                    <span className="text-[11px]">{tr('Frequency:', '波峰频率:', '周波数:')}</span>
                     <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-cyan-100 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-300 border border-cyan-300/60 dark:border-cyan-700/60">
-                      {frequency} 峰
+                      {tr(`${frequency} peaks`, `${frequency} 峰`, `${frequency} 山`)}
                     </span>
                   </div>
                   <input
@@ -303,7 +321,7 @@ ${paths}
                 {/* Amplitude */}
                 <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/60">
                   <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 mb-1.5 font-medium">
-                    <span className="text-[11px]">波浪振幅:</span>
+                    <span className="text-[11px]">{tr('Amplitude:', '波浪振幅:', '振幅:')}</span>
                     <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-cyan-100 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-300 border border-cyan-300/60 dark:border-cyan-700/60">
                       {amplitude}px
                     </span>
@@ -329,7 +347,7 @@ ${paths}
               <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
                 <div className="flex items-center gap-1.5">
                   <Palette className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-                  <span>波浪色彩与色板</span>
+                  <span>{tr('Wave Color & Swatches', '波浪色彩与色板', 'カラーとスウォッチ')}</span>
                 </div>
                 <span className="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   {baseColor}
@@ -342,12 +360,12 @@ ${paths}
                 <div className="relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 transition-colors w-36 shrink-0 shadow-2xs">
                   <div
                     className="w-5 h-5 rounded-full ring-1 ring-black/10 dark:ring-white/20 shadow-2xs shrink-0 cursor-pointer overflow-hidden relative"
-                    style={{ backgroundColor: baseColor }}
-                    title="点击打开系统调色盘"
+                    style={{ backgroundColor: safeBaseColor }}
+                    title={tr('Open color picker', '点击打开系统调色盘', 'カラーピッカーを開く')}
                   >
                     <input
                       type="color"
-                      value={baseColor}
+                      value={safeBaseColor.length === 7 ? safeBaseColor : '#06b6d4'}
                       onChange={(e) => setBaseColor(e.target.value)}
                       className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
                     />
@@ -369,12 +387,12 @@ ${paths}
                           const result = await dropper.open();
                           if (result?.sRGBHex) {
                             setBaseColor(result.sRGBHex);
-                            showToast(`已吸取颜色: ${result.sRGBHex}`);
+                            showToast(tr(`Picked color: ${result.sRGBHex}`, `已吸取颜色: ${result.sRGBHex}`, `色を取得しました: ${result.sRGBHex}`));
                           }
                         } catch {}
                       }}
                       className="p-1 rounded text-slate-400 hover:text-cyan-500 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors shrink-0 cursor-pointer"
-                      title="屏幕吸色"
+                      title={tr('Pick color from screen', '屏幕吸色', 'スポイト')}
                     >
                       <Pipette className="w-3.5 h-3.5" />
                     </button>
@@ -384,14 +402,14 @@ ${paths}
                 {/* Curated quick color swatches - fully responsive, no scrollbars, elegant checkmarks */}
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {[
-                    { name: '海青/冰晶', color: '#06b6d4' },
-                    { name: '翠绿', color: '#10b981' },
-                    { name: '科技蓝', color: '#3b82f6' },
-                    { name: '魅紫', color: '#8b5cf6' },
-                    { name: '赤霞', color: '#f43f5e' },
-                    { name: '暖橙', color: '#f97316' },
-                    { name: '金珀', color: '#f59e0b' },
-                    { name: '曜黑', color: '#0f172a' },
+                    { name: tr('Cyan', '海青/冰晶', 'シアン'), color: '#06b6d4' },
+                    { name: tr('Emerald', '翠绿', 'エメラルド'), color: '#10b981' },
+                    { name: tr('Blue', '科技蓝', 'ブルー'), color: '#3b82f6' },
+                    { name: tr('Violet', '魅紫', 'バイオレット'), color: '#8b5cf6' },
+                    { name: tr('Rose', '赤霞', 'ローズ'), color: '#f43f5e' },
+                    { name: tr('Orange', '暖橙', 'オレンジ'), color: '#f97316' },
+                    { name: tr('Amber', '金珀', 'アンバー'), color: '#f59e0b' },
+                    { name: tr('Obsidian', '曜黑', 'オブシディアン'), color: '#0f172a' },
                   ].map((swatch) => {
                     const isSelected = baseColor.toLowerCase() === swatch.color.toLowerCase();
                     return (
@@ -423,31 +441,47 @@ ${paths}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden flex flex-col">
           {/* If Top Wave, place at top */}
           {isTop && (
-            <div
-              className="w-full h-28 sm:h-36 overflow-hidden [&>svg]:w-full [&>svg]:h-full [&>svg]:block"
-              dangerouslySetInnerHTML={{ __html: svgCode }}
-            />
+            <div className="w-full h-28 sm:h-36 overflow-hidden">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox={`0 0 ${waveSvgData.width} ${waveSvgData.height}`}
+                preserveAspectRatio="none"
+                className="w-full h-full block"
+              >
+                {waveSvgData.layers.map((l, idx) => (
+                  <path key={idx} fill={safeBaseColor} fillOpacity={l.opacity} d={l.pathD} />
+                ))}
+              </svg>
+            </div>
           )}
 
           {/* Simulated Web Page Hero Section */}
           <div className="py-8 px-4 sm:py-10 sm:px-6 bg-slate-50/80 dark:bg-slate-950/80 flex flex-col items-center justify-center text-center gap-2">
             <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-400/20 uppercase tracking-wider">
-              {isTop ? '网页顶部波浪分割' : '网页底部流体波浪'}
+              {isTop ? tr('Top Wave Divider', '网页顶部波浪分割', '上部ウェーブ区切り') : tr('Bottom Fluid Wave', '网页底部流体波浪', '下部ウェーブ区切り')}
             </span>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
-              打造极具视觉冲击力的流体设计
+              {tr('Fluid section transitions for modern web layouts', '打造极具视觉冲击力的流体设计', 'モダンなWebレイアウトの流体デザイン')}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-lg leading-relaxed">
-              将生成的平滑多层 SVG 波浪置入页头或内容段落之间，告别呆板的平直线条，增强界面生动感与空间进深。
+              {tr('Drop smooth multi-layer SVG waves between sections to replace flat straight edges with natural depth.', '将生成的平滑多层 SVG 波浪置入页头或内容段落之间，告别呆板的平直线条，增强界面生动感与空间进深。', '滑らかな多層 SVG 波形をセクション間に配置して、奥行きと動きのある界面を作ります。')}
             </p>
           </div>
 
           {/* If Bottom Wave, place at bottom */}
           {!isTop && (
-            <div
-              className="w-full h-28 sm:h-36 overflow-hidden [&>svg]:w-full [&>svg]:h-full [&>svg]:block"
-              dangerouslySetInnerHTML={{ __html: svgCode }}
-            />
+            <div className="w-full h-28 sm:h-36 overflow-hidden">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox={`0 0 ${waveSvgData.width} ${waveSvgData.height}`}
+                preserveAspectRatio="none"
+                className="w-full h-full block"
+              >
+                {waveSvgData.layers.map((l, idx) => (
+                  <path key={idx} fill={safeBaseColor} fillOpacity={l.opacity} d={l.pathD} />
+                ))}
+              </svg>
+            </div>
           )}
         </div>
 
@@ -464,7 +498,7 @@ ${paths}
                 }`}
               >
                 <Code2 className="w-3.5 h-3.5 shrink-0" />
-                <span className="whitespace-nowrap shrink-0">SVG 矢量代码</span>
+                <span className="whitespace-nowrap shrink-0">{tr('SVG Code', 'SVG 矢量代码', 'SVG コード')}</span>
               </button>
 
               <button
@@ -476,7 +510,7 @@ ${paths}
                 }`}
               >
                 <Layers className="w-3.5 h-3.5 shrink-0" />
-                <span className="whitespace-nowrap shrink-0">CSS 背景类</span>
+                <span className="whitespace-nowrap shrink-0">{tr('CSS Background', 'CSS 背景类', 'CSS 背景')}</span>
               </button>
             </div>
 
@@ -487,12 +521,12 @@ ${paths}
                 onClick={() =>
                   copyText(
                     activeTab === 'svg' ? svgCode : cssCode,
-                    activeTab === 'svg' ? 'SVG 代码' : 'CSS 代码'
+                    activeTab === 'svg' ? 'SVG' : 'CSS'
                   )
                 }
                 leftIcon={<Copy className="w-3 h-3" />}
               >
-                {activeTab === 'svg' ? '复制 SVG 代码' : '复制 CSS 代码'}
+                {activeTab === 'svg' ? tr('Copy SVG', '复制 SVG 代码', 'SVG をコピー') : tr('Copy CSS', '复制 CSS 代码', 'CSS をコピー')}
               </Button>
             </div>
           </div>

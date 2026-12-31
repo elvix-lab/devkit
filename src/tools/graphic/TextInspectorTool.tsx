@@ -21,7 +21,7 @@ import {
 const toolMeta = TOOLS_LIST.find((t) => t.id === 'text-inspector')!;
 
 export const TextInspectorTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr } = useApp();
   const [text, setText] = useState(toolMeta.sampleInput || '');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -126,23 +126,23 @@ export const TextInspectorTool: React.FC = () => {
       sample.charAt(0).toUpperCase() + sample.slice(1).toLowerCase();
 
     return [
-      { label: 'camelCase (小驼峰)', value: camelCase, desc: 'JS/TS 变量与函数名' },
-      { label: 'PascalCase (大驼峰)', value: pascalCase, desc: '类名与 React 组件名' },
-      { label: 'snake_case (下划线)', value: snakeCase, desc: 'Python/SQL 字段命名' },
-      { label: 'CONSTANT_CASE (常量全大写)', value: constantCase, desc: '全局常量与环境变量' },
-      { label: 'kebab-case (短横线)', value: kebabCase, desc: 'CSS 类名与 URL 路径' },
-      { label: 'Title Case (标题风格)', value: titleCase, desc: '文章或导航标题' },
-      { label: 'dot.case (点分隔)', value: dotCase, desc: '配置键名或包名路径' },
-      { label: 'path/case (路径风格)', value: pathCase, desc: '文件目录与路由' },
-      { label: 'Sentence case (句首大写)', value: sentenceCase, desc: '常规句子大写' },
+      { label: tr('camelCase', 'camelCase (小驼峰)', 'camelCase (キャメル)'), value: camelCase, desc: tr('JS/TS variables & functions', 'JS/TS 变量与函数名', 'JS/TS の変数・関数名') },
+      { label: tr('PascalCase', 'PascalCase (大驼峰)', 'PascalCase (パスカル)'), value: pascalCase, desc: tr('Classes & React components', '类名与 React 组件名', 'クラス・React コンポーネント名') },
+      { label: tr('snake_case', 'snake_case (下划线)', 'snake_case (スネーク)'), value: snakeCase, desc: tr('Python/SQL field names', 'Python/SQL 字段命名', 'Python/SQL フィールド名') },
+      { label: tr('CONSTANT_CASE', 'CONSTANT_CASE (常量全大写)', 'CONSTANT_CASE (定数)'), value: constantCase, desc: tr('Constants & env vars', '全局常量与环境变量', 'グローバル定数・環境変数') },
+      { label: tr('kebab-case', 'kebab-case (短横线)', 'kebab-case (ケバブ)'), value: kebabCase, desc: tr('CSS classes & URL paths', 'CSS 类名与 URL 路径', 'CSS クラス・URL パス') },
+      { label: tr('Title Case', 'Title Case (标题风格)', 'Title Case (タイトル)'), value: titleCase, desc: tr('Headings & navigation', '文章或导航标题', '見出し・ナビゲーション') },
+      { label: tr('dot.case', 'dot.case (点分隔)', 'dot.case (ドット区切り)'), value: dotCase, desc: tr('Config keys & package names', '配置键名或包名路径', '設定キー・パッケージ名') },
+      { label: tr('path/case', 'path/case (路径风格)', 'path/case (パス区切り)'), value: pathCase, desc: tr('File paths & routes', '文件目录与路由', 'ファイルパス・ルート') },
+      { label: tr('Sentence case', 'Sentence case (句首大写)', 'Sentence case (文頭大文字)'), value: sentenceCase, desc: tr('Standard sentence capitalization', '常规句子大写', '通常の文頭大文字') },
     ];
-  }, [text]);
+  }, [text, tr]);
 
   const handleCopy = async (val: string, key: string) => {
     const ok = await copyTextToClipboard(val);
     if (!ok) return;
     setCopiedKey(key);
-    showToast(`已复制: ${val.slice(0, 30)}${val.length > 30 ? '...' : ''}`, 'success');
+    showToast(tr(`Copied: ${val.slice(0, 30)}${val.length > 30 ? '...' : ''}`, `已复制: ${val.slice(0, 30)}${val.length > 30 ? '...' : ''}`, `コピーしました: ${val.slice(0, 30)}${val.length > 30 ? '...' : ''}`), 'success');
     setTimeout(() => setCopiedKey(null), 1500);
   };
 
@@ -156,7 +156,7 @@ export const TextInspectorTool: React.FC = () => {
             .map((line) => line.trim())
             .join('\n')
         );
-        showToast('已去除每行首尾空格');
+        showToast(tr('Trimmed leading & trailing spaces', '已去除每行首尾空格', '各行の前後の空白を削除しました'));
         break;
       case 'removeEmptyLines':
         setText((prev) =>
@@ -165,32 +165,32 @@ export const TextInspectorTool: React.FC = () => {
             .filter((line) => line.trim().length > 0)
             .join('\n')
         );
-        showToast('已移除所有多余空行');
+        showToast(tr('Removed empty lines', '已移除所有多余空行', '空行を削除しました'));
         break;
       case 'deduplicate': {
         const seen = new Set<string>();
         const result: string[] = [];
-        prev: for (const line of text.split('\n')) {
+        for (const line of text.split('\n')) {
           if (!seen.has(line)) {
             seen.add(line);
             result.push(line);
           }
         }
         setText(result.join('\n'));
-        showToast('已对文本行去重');
+        showToast(tr('Deduplicated lines', '已对文本行去重', '重複行を削除しました'));
         break;
       }
       case 'sortAsc':
         setText((prev) => prev.split('\n').sort((a, b) => a.localeCompare(b)).join('\n'));
-        showToast('已按 A-Z 升序排列');
+        showToast(tr('Sorted A–Z', '已按 A-Z 升序排列', 'A–Z の昇順に並べ替えました'));
         break;
       case 'sortDesc':
         setText((prev) => prev.split('\n').sort((a, b) => b.localeCompare(a)).join('\n'));
-        showToast('已按 Z-A 降序排列');
+        showToast(tr('Sorted Z–A', '已按 Z-A 降序排列', 'Z–A の降順に並べ替えました'));
         break;
       case 'reverse':
         setText((prev) => prev.split('').reverse().join(''));
-        showToast('已反转字符');
+        showToast(tr('Reversed characters', '已反转字符', '文字を反転しました'));
         break;
       default:
         break;
@@ -204,12 +204,12 @@ export const TextInspectorTool: React.FC = () => {
       onLoadSample={() => setText(toolMeta.sampleInput || '')}
       statusBar={
         <div className="flex items-center gap-4 flex-wrap text-xs">
-          <span>总字符数: <strong>{stats.totalChars}</strong></span>
-          <span>汉字: <strong>{stats.chineseChars}</strong></span>
-          <span>单词: <strong>{stats.words}</strong></span>
-          <span>行数: <strong>{stats.totalLines}</strong></span>
+          <span>{tr('Chars', '总字符数', '総文字数')}: <strong>{stats.totalChars}</strong></span>
+          <span>{tr('CJK', '汉字', '漢字')}: <strong>{stats.chineseChars}</strong></span>
+          <span>{tr('Words', '单词', '単語')}: <strong>{stats.words}</strong></span>
+          <span>{tr('Lines', '行数', '行数')}: <strong>{stats.totalLines}</strong></span>
           <span>UTF-8: <strong>{stats.utf8Bytes} B</strong></span>
-          <span>预估朗读: <strong>{stats.readingTimeSec} 秒</strong></span>
+          <span>{tr('Read time', '预估朗读', '読了目安')}: <strong>{stats.readingTimeSec}{tr('s', ' 秒', '秒')}</strong></span>
         </div>
       }
     >
@@ -221,18 +221,18 @@ export const TextInspectorTool: React.FC = () => {
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-emerald-500" />
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  输入待统计与转换的文本
+                  {tr('Input text to inspect & transform', '输入待统计与转换的文本', '解析・変換するテキストを入力')}
                 </span>
               </div>
               <span className="text-[11px] font-mono text-slate-400">
-                {stats.totalChars} 字符 / {stats.totalLines} 行
+                {stats.totalChars} {tr('chars', '字符', '文字')} / {stats.totalLines} {tr('lines', '行', '行')}
               </span>
             </div>
 
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="在此粘贴或输入任意中英文文本、代码标识符或多行日志..."
+              placeholder={tr('Paste or type text, identifiers, or multi-line logs...', '在此粘贴或输入任意中英文文本、代码标识符或多行日志...', 'テキスト、識別子、複数行ログを貼り付けまたは入力...')}
               className="flex-1 w-full p-3.5 text-xs font-mono bg-transparent border-0 focus:outline-none resize-none text-slate-800 dark:text-slate-100 placeholder-slate-400 leading-relaxed"
               rows={12}
             />
@@ -241,43 +241,43 @@ export const TextInspectorTool: React.FC = () => {
             <div className="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 flex items-center gap-2 flex-wrap text-xs">
               <span className="text-[11px] text-slate-400 mr-1 flex items-center gap-1">
                 <ListFilter className="w-3 h-3" />
-                快捷清洗:
+                {tr('Quick clean:', '快捷清洗:', 'クイック整形:')}
               </span>
               <button
                 onClick={() => applyTextAction('trim')}
                 className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-600 dark:text-slate-300 transition-colors text-[11px]"
               >
-                去除行首尾空格
+                {tr('Trim lines', '去除行首尾空格', '前後空白を削除')}
               </button>
               <button
                 onClick={() => applyTextAction('removeEmptyLines')}
                 className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-600 dark:text-slate-300 transition-colors text-[11px]"
               >
-                移除多余空行
+                {tr('Remove empty lines', '移除多余空行', '空行を削除')}
               </button>
               <button
                 onClick={() => applyTextAction('deduplicate')}
                 className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-600 dark:text-slate-300 transition-colors text-[11px]"
               >
-                行去重
+                {tr('Deduplicate', '行去重', '重複行削除')}
               </button>
               <button
                 onClick={() => applyTextAction('sortAsc')}
                 className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-600 dark:text-slate-300 transition-colors text-[11px]"
               >
-                升序 A-Z
+                {tr('Sort A–Z', '升序 A-Z', '昇順 A–Z')}
               </button>
               <button
                 onClick={() => applyTextAction('sortDesc')}
                 className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-600 dark:text-slate-300 transition-colors text-[11px]"
               >
-                降序 Z-A
+                {tr('Sort Z–A', '降序 Z-A', '降順 Z–A')}
               </button>
               <button
                 onClick={() => applyTextAction('reverse')}
                 className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-600 dark:text-slate-300 transition-colors text-[11px]"
               >
-                反转字符
+                {tr('Reverse', '反转字符', '文字を反転')}
               </button>
             </div>
           </div>
@@ -288,10 +288,10 @@ export const TextInspectorTool: React.FC = () => {
               <div className="flex items-center gap-2">
                 <ArrowRightLeft className="w-4 h-4 text-sky-500" />
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  代码变量命名风格转换 (基于首行或选区)
+                  {tr('Case & naming converter (first line)', '代码变量命名风格转换 (基于首行或选区)', '命名規則変換 (先頭行ベース)')}
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400">点击任意项一键复制</span>
+              <span className="text-[11px] text-slate-400">{tr('Click to copy', '点击任意项一键复制', 'クリックでコピー')}</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -331,12 +331,23 @@ export const TextInspectorTool: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-emerald-500" />
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  多维度实时统计指标
+                  {tr('Live text statistics', '多维度实时统计指标', 'リアルタイム統計')}
                 </span>
               </div>
               <button
                 onClick={() => {
-                  const report = `【DevTools 文本统计报告】
+                  const report = tr(
+                    `[Text Inspection Report]
+Total characters: ${stats.totalChars} (no spaces: ${stats.charsNoSpaces})
+CJK characters: ${stats.chineseChars}
+Words: ${stats.words}
+Digits: ${stats.numbersCount}
+Punctuation: ${stats.punctuationCount}
+Lines: ${stats.totalLines} (non-empty: ${stats.nonEmptyLines})
+Paragraphs: ${stats.paragraphs}
+UTF-8 size: ${stats.utf8Bytes} bytes
+Estimated read time: ${stats.readingTimeSec} s`,
+                    `【DevTools 文本统计报告】
 总字符数: ${stats.totalChars} (不含空格: ${stats.charsNoSpaces})
 中文字符: ${stats.chineseChars}
 英文单词: ${stats.words}
@@ -345,13 +356,24 @@ export const TextInspectorTool: React.FC = () => {
 总行数: ${stats.totalLines} (有效行: ${stats.nonEmptyLines})
 段落数: ${stats.paragraphs}
 UTF-8 大小: ${stats.utf8Bytes} 字节
-预估朗读时间: ${stats.readingTimeSec} 秒`;
+预估朗读时间: ${stats.readingTimeSec} 秒`,
+                    `【テキスト統計レポート】
+総文字数: ${stats.totalChars} (空白除く: ${stats.charsNoSpaces})
+漢字: ${stats.chineseChars}
+単語数: ${stats.words}
+数字: ${stats.numbersCount}
+記号: ${stats.punctuationCount}
+総行数: ${stats.totalLines} (有効行: ${stats.nonEmptyLines})
+段落数: ${stats.paragraphs}
+UTF-8 サイズ: ${stats.utf8Bytes} バイト
+読了目安: ${stats.readingTimeSec} 秒`
+                  );
                   handleCopy(report, 'report');
                 }}
                 className="flex items-center gap-1 px-2.5 py-1 text-[11px] rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors font-medium"
               >
                 <Copy className="w-3 h-3" />
-                <span>复制统计报告</span>
+                <span>{tr('Copy report', '复制统计报告', 'レポートをコピー')}</span>
               </button>
             </div>
 
@@ -359,49 +381,49 @@ UTF-8 大小: ${stats.utf8Bytes} 字节
             <div className="grid grid-cols-2 gap-2.5">
               <div className="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40">
                 <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium block">
-                  总字符数 (含空格)
+                  {tr('Total chars (incl. spaces)', '总字符数 (含空格)', '総文字数 (空白含む)')}
                 </span>
                 <span className="font-mono text-2xl font-bold text-emerald-800 dark:text-emerald-200">
                   {stats.totalChars.toLocaleString()}
                 </span>
                 <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 block mt-0.5">
-                  不含空格: {stats.charsNoSpaces.toLocaleString()}
+                  {tr('No spaces', '不含空格', '空白除く')}: {stats.charsNoSpaces.toLocaleString()}
                 </span>
               </div>
 
               <div className="p-3 rounded-xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-200/60 dark:border-sky-800/40">
                 <span className="text-[11px] text-sky-700 dark:text-sky-300 font-medium block">
-                  中文字符 (汉字)
+                  {tr('CJK characters', '中文字符 (汉字)', '漢字 (CJK)')}
                 </span>
                 <span className="font-mono text-2xl font-bold text-sky-800 dark:text-sky-200">
                   {stats.chineseChars.toLocaleString()}
                 </span>
                 <span className="text-[10px] text-sky-600/80 dark:text-sky-400/80 block mt-0.5">
-                  占总字符 {stats.totalChars > 0 ? ((stats.chineseChars / stats.totalChars) * 100).toFixed(1) : 0}%
+                  {tr('Share', '占总字符', '全体比')} {stats.totalChars > 0 ? ((stats.chineseChars / stats.totalChars) * 100).toFixed(1) : 0}%
                 </span>
               </div>
 
               <div className="p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-800/40">
                 <span className="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium block">
-                  英文单词数
+                  {tr('Words', '英文单词数', '単語数')}
                 </span>
                 <span className="font-mono text-2xl font-bold text-indigo-800 dark:text-indigo-200">
                   {stats.words.toLocaleString()}
                 </span>
                 <span className="text-[10px] text-indigo-600/80 dark:text-indigo-400/80 block mt-0.5">
-                  数字个数: {stats.numbersCount}
+                  {tr('Digits', '数字个数', '数字')}: {stats.numbersCount}
                 </span>
               </div>
 
               <div className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40">
                 <span className="text-[11px] text-amber-700 dark:text-amber-300 font-medium block">
-                  总行数 / 段落
+                  {tr('Lines / Paragraphs', '总行数 / 段落', '総行数 / 段落')}
                 </span>
                 <span className="font-mono text-2xl font-bold text-amber-800 dark:text-amber-200">
-                  {stats.totalLines} <span className="text-xs font-normal text-amber-600">行</span>
+                  {stats.totalLines} <span className="text-xs font-normal text-amber-600">{tr('lines', '行', '行')}</span>
                 </span>
                 <span className="text-[10px] text-amber-600/80 dark:text-amber-400/80 block mt-0.5">
-                  非空行: {stats.nonEmptyLines} · 段落: {stats.paragraphs}
+                  {tr('Non-empty', '非空行', '有効行')}: {stats.nonEmptyLines} · {tr('Paragraphs', '段落', '段落')}: {stats.paragraphs}
                 </span>
               </div>
             </div>
@@ -409,21 +431,21 @@ UTF-8 大小: ${stats.utf8Bytes} 字节
             {/* Detailed metric rows */}
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 text-xs">
-                <span className="text-slate-600 dark:text-slate-300">标点与特殊符号</span>
+                <span className="text-slate-600 dark:text-slate-300">{tr('Punctuation & symbols', '标点与特殊符号', '句読点・記号')}</span>
                 <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                  {stats.punctuationCount} 个
+                  {stats.punctuationCount}
                 </span>
               </div>
 
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 text-xs">
-                <span className="text-slate-600 dark:text-slate-300">空白字符 (空格/Tab/换行)</span>
+                <span className="text-slate-600 dark:text-slate-300">{tr('Whitespace (spaces/tabs/newlines)', '空白字符 (空格/Tab/换行)', '空白文字 (スペース/タブ/改行)')}</span>
                 <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                  {stats.whitespaceCount} 个
+                  {stats.whitespaceCount}
                 </span>
               </div>
 
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 text-xs">
-                <span className="text-slate-600 dark:text-slate-300">UTF-8 字节容量</span>
+                <span className="text-slate-600 dark:text-slate-300">{tr('UTF-8 byte size', 'UTF-8 字节容量', 'UTF-8 バイトサイズ')}</span>
                 <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
                   {stats.utf8Bytes.toLocaleString()} Bytes ({(stats.utf8Bytes / 1024).toFixed(2)} KB)
                 </span>
@@ -432,10 +454,10 @@ UTF-8 大小: ${stats.utf8Bytes} 字节
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 text-xs">
                 <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-slate-400" />
-                  预估朗读 / 播报耗时
+                  {tr('Estimated read time', '预估朗读 / 播报耗时', '推定読了時間')}
                 </span>
                 <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                  约 {stats.readingTimeSec} 秒
+                  {tr(`~${stats.readingTimeSec} s`, `约 ${stats.readingTimeSec} 秒`, `約 ${stats.readingTimeSec} 秒`)}
                 </span>
               </div>
             </div>

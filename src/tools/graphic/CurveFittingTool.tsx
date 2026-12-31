@@ -26,8 +26,8 @@ import { Badge } from '../../components/ui/badge';
 import {
   FitModelType,
   FitResult,
-  AVAILABLE_MODELS,
-  SAMPLE_DATASETS,
+  getAvailableModels,
+  getSampleDatasets,
   parseSeparatedData,
   parseCombinedData,
   fitCurve,
@@ -38,7 +38,9 @@ import {
 const toolMeta = TOOLS_LIST.find((t) => t.id === 'curve-fitting')!;
 
 export const CurveFittingTool: React.FC = () => {
-  const { showToast, crystalGlass } = useApp();
+  const { showToast, crystalGlass, tr, locale } = useApp();
+  const availableModels = useMemo(() => getAvailableModels(locale), [locale]);
+  const sampleDatasets = useMemo(() => getSampleDatasets(locale), [locale]);
 
   // Input mode: 'separated' (X and Y textareas like screenshot) | 'combined' (table/CSV)
   const [inputMode, setInputMode] = useState<'separated' | 'combined'>('separated');
@@ -70,11 +72,11 @@ export const CurveFittingTool: React.FC = () => {
   // Parse current points
   const parseResult = useMemo(() => {
     if (inputMode === 'separated') {
-      return parseSeparatedData(xInput, yInput);
+      return parseSeparatedData(xInput, yInput, locale);
     } else {
-      return parseCombinedData(combinedInput);
+      return parseCombinedData(combinedInput, locale);
     }
-  }, [inputMode, xInput, yInput, combinedInput]);
+  }, [inputMode, xInput, yInput, combinedInput, locale]);
 
   const points = parseResult.points;
   const parseError = parseResult.error;
@@ -82,8 +84,8 @@ export const CurveFittingTool: React.FC = () => {
   // Auto best fit ranking across all models
   const autoFitEvaluation = useMemo(() => {
     if (points.length < 2) return null;
-    return findBestFit(points);
-  }, [points]);
+    return findBestFit(points, locale);
+  }, [points, locale]);
 
   // Active fitted result based on model selection
   const fitResult = useMemo<FitResult | null>(() => {
@@ -91,14 +93,14 @@ export const CurveFittingTool: React.FC = () => {
     if (selectedModel === 'auto') {
       return autoFitEvaluation?.bestResult || null;
     }
-    return fitCurve(points, selectedModel);
-  }, [points, selectedModel, autoFitEvaluation]);
+    return fitCurve(points, selectedModel, locale);
+  }, [points, selectedModel, autoFitEvaluation, locale]);
 
   // Load a sample dataset
   const handleLoadSample = useCallback((datasetId?: string) => {
     const dataset = datasetId
-      ? SAMPLE_DATASETS.find(d => d.id === datasetId) || SAMPLE_DATASETS[0]
-      : SAMPLE_DATASETS[0];
+      ? sampleDatasets.find(d => d.id === datasetId) || sampleDatasets[0]
+      : sampleDatasets[0];
 
     const xVals = dataset.data.map(p => p.x).join(', ');
     const yVals = dataset.data.map(p => p.y).join(', ');
@@ -109,15 +111,23 @@ export const CurveFittingTool: React.FC = () => {
     setCombinedInput(combined);
     setSelectedModel(dataset.recommendedModel);
     setPredictX(String(dataset.data[Math.floor(dataset.data.length / 2)].x + 0.5));
-    showToast(`${dataset.name}（推荐：${dataset.recommendedModel} 拟合）`, 'info', '已加载预设数据集');
-  }, [showToast]);
+    showToast(
+      tr(
+        `${dataset.name} (recommended: ${dataset.recommendedModel})`,
+        `${dataset.name}（推荐：${dataset.recommendedModel} 拟合）`,
+        `${dataset.name}（推奨：${dataset.recommendedModel}）`
+      ),
+      'info',
+      tr('Sample dataset loaded', '已加载预设数据集', 'サンプルデータを読み込みました')
+    );
+  }, [sampleDatasets, showToast, tr]);
 
   // Copy helper
   const handleCopy = async (text: string, key: string) => {
     const ok = await copyTextToClipboard(text);
     if (!ok) return;
     setCopiedKey(key);
-    showToast('已复制到剪贴板', 'success');
+    showToast(tr('Copied to clipboard', '已复制到剪贴板', 'クリップボードにコピーしました'), 'success');
     setTimeout(() => {
       setCopiedKey(prev => (prev === key ? null : prev));
     }, 2000);
@@ -138,7 +148,11 @@ export const CurveFittingTool: React.FC = () => {
     setXInput(xVals);
     setYInput(yVals);
     setCombinedInput(noisy.map(p => `${p.x} ${p.y}`).join('\n'));
-    showToast('模拟实验测量中的随机环境噪声', 'info', '已叠加微量随机扰动');
+    showToast(
+      tr('Simulated random measurement noise', '模拟实验测量中的随机环境噪声', '測定時のランダムノイズを追加しました'),
+      'info',
+      tr('Noise added', '已叠加微量随机扰动', 'ノイズを追加しました')
+    );
   };
 
   // Clear inputs
@@ -146,7 +160,11 @@ export const CurveFittingTool: React.FC = () => {
     setXInput('');
     setYInput('');
     setCombinedInput('');
-    showToast('请输入新的 X 和 Y 数据序列', 'info', '已清空数据');
+    showToast(
+      tr('Enter new X and Y data sequences', '请输入新的 X 和 Y 数据序列', '新しい X / Y データ列を入力してください'),
+      'info',
+      tr('Data cleared', '已清空数据', 'データをクリアしました')
+    );
   };
 
   // Predicted Y calculation
@@ -177,7 +195,11 @@ export const CurveFittingTool: React.FC = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast('已下载拟合数据 CSV 表格', 'success', '导出成功');
+    showToast(
+      tr('Downloaded fitted data CSV table', '已下载拟合数据 CSV 表格', '近似結果の CSV をダウンロードしました'),
+      'success',
+      tr('Export complete', '导出成功', 'エクスポート完了')
+    );
   };
 
   // SVG Chart bounds & coordinates mapping
@@ -300,7 +322,7 @@ export const CurveFittingTool: React.FC = () => {
         }
       }
       return {
-        name: res.modelName.split(' ')[0],
+        name: res.modelName.replace(/\s*\(.*\)$/, ''),
         type: res.modelType,
         color: colors[idx % colors.length],
         d: segs.join(' '),
@@ -323,7 +345,7 @@ export const CurveFittingTool: React.FC = () => {
             className="h-7.5 px-2.5 text-xs gap-1.5 bg-white/70 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700"
           >
             <FlaskConical className="w-3.5 h-3.5 text-cyan-500" />
-            <span className="hidden sm:inline">微量扰动</span>
+            <span className="hidden sm:inline">{tr('Add noise', '微量扰动', 'ノイズ追加')}</span>
           </Button>
           <Button
             size="sm"
@@ -333,7 +355,7 @@ export const CurveFittingTool: React.FC = () => {
             className="h-7.5 px-2.5 text-xs gap-1.5 bg-white/70 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700"
           >
             <Download className="w-3.5 h-3.5 text-slate-500" />
-            <span className="hidden sm:inline">导出 CSV</span>
+            <span className="hidden sm:inline">{tr('Export CSV', '导出 CSV', 'CSV 出力')}</span>
           </Button>
         </div>
       }
@@ -344,12 +366,14 @@ export const CurveFittingTool: React.FC = () => {
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-cyan-500" />
-              快速测试数据集
+              {tr('Quick sample datasets', '快速测试数据集', 'サンプルデータセット')}
             </span>
-            <span className="text-[11px] text-slate-400">已载入 {points.length} 个数据点</span>
+            <span className="text-[11px] text-slate-400">
+              {tr(`${points.length} points loaded`, `已载入 ${points.length} 个数据点`, `${points.length} 点読み込み済み`)}
+            </span>
           </div>
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            {SAMPLE_DATASETS.map(ds => (
+            {sampleDatasets.map(ds => (
               <button
                 key={ds.id}
                 onClick={() => handleLoadSample(ds.id)}
@@ -371,7 +395,7 @@ export const CurveFittingTool: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <Table className="w-4 h-4 text-cyan-500" />
                   <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                    拟合原始数据源
+                    {tr('Input dataset', '拟合原始数据源', '入力データソース')}
                   </span>
                 </div>
                 {/* Input Mode Toggle */}
@@ -384,7 +408,7 @@ export const CurveFittingTool: React.FC = () => {
                         : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
-                    X/Y 分离输入
+                    {tr('Separate X / Y', 'X/Y 分离输入', 'X/Y 分離入力')}
                   </button>
                   <button
                     onClick={() => setInputMode('combined')}
@@ -394,7 +418,7 @@ export const CurveFittingTool: React.FC = () => {
                         : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
-                    二维表格/CSV
+                    {tr('Table / CSV', '二维表格/CSV', 'テーブル/CSV')}
                   </button>
                 </div>
               </div>
@@ -405,15 +429,17 @@ export const CurveFittingTool: React.FC = () => {
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-cyan-500" />
-                        X 轴自变量数据序列
+                        {tr('X values (independent)', 'X 轴自变量数据序列', 'X 軸データ列（独立変数）')}
                       </label>
-                      <span className="text-[10px] text-slate-400 font-mono">逗号/空格/换行分隔</span>
+                      <span className="text-[10px] text-slate-400 font-mono">
+                        {tr('Comma / space / newline', '逗号/空格/换行分隔', 'カンマ/空白/改行区切り')}
+                      </span>
                     </div>
                     <textarea
                       value={xInput}
                       onChange={e => setXInput(e.target.value)}
                       rows={3}
-                      placeholder="例如: 1, 2, 3, 4, 5, 6, 7, 8"
+                      placeholder={tr('e.g., 1, 2, 3, 4, 5, 6, 7, 8', '例如: 1, 2, 3, 4, 5, 6, 7, 8', '例: 1, 2, 3, 4, 5, 6, 7, 8')}
                       className="w-full text-xs font-mono p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500"
                     />
                   </div>
@@ -422,15 +448,17 @@ export const CurveFittingTool: React.FC = () => {
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-sky-500" />
-                        Y 轴因变量数据序列
+                        {tr('Y values (dependent)', 'Y 轴因变量数据序列', 'Y 軸データ列（従属変数）')}
                       </label>
-                      <span className="text-[10px] text-slate-400 font-mono">逗号/空格/换行分隔</span>
+                      <span className="text-[10px] text-slate-400 font-mono">
+                        {tr('Comma / space / newline', '逗号/空格/换行分隔', 'カンマ/空白/改行区切り')}
+                      </span>
                     </div>
                     <textarea
                       value={yInput}
                       onChange={e => setYInput(e.target.value)}
                       rows={3}
-                      placeholder="例如: 5.2, 7.8, 14.1, 28.5, 51.2, 72.8"
+                      placeholder={tr('e.g., 5.2, 7.8, 14.1, 28.5, 51.2, 72.8', '例如: 5.2, 7.8, 14.1, 28.5, 51.2, 72.8', '例: 5.2, 7.8, 14.1, 28.5, 51.2, 72.8')}
                       className="w-full text-xs font-mono p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500"
                     />
                   </div>
@@ -439,9 +467,11 @@ export const CurveFittingTool: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                      (X, Y) 坐标对矩阵
+                      {tr('(X, Y) coordinate pairs', '(X, Y) 坐标对矩阵', '(X, Y) 座標ペア')}
                     </label>
-                    <span className="text-[10px] text-slate-400 font-mono">每行一组 X Y</span>
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      {tr('One X Y pair per line', '每行一组 X Y', '1 行ごとに X Y')}
+                    </span>
                   </div>
                   <textarea
                     value={combinedInput}
@@ -463,7 +493,8 @@ export const CurveFittingTool: React.FC = () => {
                 <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                    有效点数: <strong className="text-slate-700 dark:text-slate-200">{points.length}</strong> 组
+                    {tr('Valid points:', '有效点数:', '有効データ点:')}{' '}
+                    <strong className="text-slate-700 dark:text-slate-200">{points.length}</strong>
                   </span>
                   {points.length > 0 && (
                     <span>
@@ -480,12 +511,13 @@ export const CurveFittingTool: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <Sigma className="w-4 h-4 text-cyan-500" />
                   <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                    拟合方程模型选择
+                    {tr('Regression model', '拟合方程模型选择', '回帰モデル選択')}
                   </span>
                 </div>
                 {autoFitEvaluation?.bestResult && (
                   <Badge variant="info" className="text-[10px] bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-400 border-cyan-300 dark:border-cyan-800">
-                    最佳推荐: {autoFitEvaluation.bestResult.modelName.split(' ')[0]}
+                    {tr('Best:', '最佳推荐:', '最適:')}{' '}
+                    {autoFitEvaluation.bestResult.modelName.replace(/\s*\(.*\)$/, '')}
                   </Badge>
                 )}
               </div>
@@ -505,10 +537,14 @@ export const CurveFittingTool: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-xs font-bold flex items-center gap-1.5">
-                      <span>智能自动最佳拟合</span>
+                      <span>{tr('Auto best fit', '智能自动最佳拟合', '自動ベストフィット')}</span>
                     </div>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                      自动对比所有模型，按 R² 与 AIC 择优推荐
+                      {tr(
+                        'Compares all models and ranks by R² and AIC',
+                        '自动对比所有模型，按 R² 与 AIC 择优推荐',
+                        '全モデルを比較し R² と AIC で最適モデルを推奨'
+                      )}
                     </p>
                   </div>
                 </div>
@@ -517,7 +553,7 @@ export const CurveFittingTool: React.FC = () => {
 
               {/* Models List Grid */}
               <div className="space-y-1.5 max-h-[340px] overflow-y-auto pr-1">
-                {AVAILABLE_MODELS.map(m => {
+                {availableModels.map(m => {
                   const isSelected = selectedModel === m.type;
                   const isBest = autoFitEvaluation?.bestResult?.modelType === m.type;
                   return (
@@ -535,7 +571,7 @@ export const CurveFittingTool: React.FC = () => {
                           <span className="text-xs font-semibold truncate">{m.name}</span>
                           {isBest && (
                             <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
-                              R² 最佳
+                              {tr('Best R²', 'R² 最佳', '最適 R²')}
                             </span>
                           )}
                         </div>
@@ -578,7 +614,7 @@ export const CurveFittingTool: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
                         <Snowflake className="w-3.5 h-3.5" />
-                        拟合结果方程
+                        {tr('Fitted equation', '拟合结果方程', '近似方程式')}
                       </span>
                       <span className="text-xs text-slate-400">·</span>
                       <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -596,12 +632,12 @@ export const CurveFittingTool: React.FC = () => {
                       {copiedKey === 'eq' ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-500" />
-                          <span className="text-emerald-500">已复制公式</span>
+                          <span className="text-emerald-500">{tr('Copied', '已复制公式', 'コピー済み')}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          <span>复制方程</span>
+                          <span>{tr('Copy equation', '复制方程', '式をコピー')}</span>
                         </>
                       )}
                     </Button>
@@ -619,7 +655,7 @@ export const CurveFittingTool: React.FC = () => {
                     {/* R² */}
                     <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col">
                       <span className="text-[10px] text-slate-400 uppercase font-mono">
-                        决定系数 R²
+                        {tr('R-Squared (R²)', '决定系数 R²', '決定係数 R²')}
                       </span>
                       <span
                         className={`text-base font-bold font-mono mt-0.5 ${
@@ -634,39 +670,43 @@ export const CurveFittingTool: React.FC = () => {
                       </span>
                       <span className="text-[9px] text-slate-400">
                         {fitResult.rSquared >= 0.98
-                          ? '极高拟合优度'
+                          ? tr('Excellent fit', '极高拟合优度', '極めて高い適合度')
                           : fitResult.rSquared >= 0.9
-                          ? '高度拟合'
-                          : '中度拟合'}
+                          ? tr('Strong fit', '高度拟合', '高い適合度')
+                          : tr('Moderate fit', '中度拟合', '中程度の適合度')}
                       </span>
                     </div>
 
                     {/* Adjusted R² */}
                     <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col">
                       <span className="text-[10px] text-slate-400 uppercase font-mono">
-                        校正 R² (Adj R²)
+                        {tr('Adjusted R²', '校正 R² (Adj R²)', '自由度調整済 R²')}
                       </span>
                       <span className="text-base font-bold font-mono mt-0.5 text-slate-900 dark:text-slate-100">
                         {formatNum(fitResult.adjRSquared, 4)}
                       </span>
-                      <span className="text-[9px] text-slate-400">惩罚自由度</span>
+                      <span className="text-[9px] text-slate-400">
+                        {tr('Penalizes complexity', '惩罚自由度', '自由度補正')}
+                      </span>
                     </div>
 
                     {/* RMSE */}
                     <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col">
                       <span className="text-[10px] text-slate-400 uppercase font-mono">
-                        均方根误差 (RMSE)
+                        {tr('RMSE', '均方根误差 (RMSE)', 'RMSE（二乗平均平方根誤差）')}
                       </span>
                       <span className="text-base font-bold font-mono mt-0.5 text-slate-900 dark:text-slate-100">
                         {formatNum(fitResult.rmse, 4)}
                       </span>
-                      <span className="text-[9px] text-slate-400">越低越精准</span>
+                      <span className="text-[9px] text-slate-400">
+                        {tr('Lower is better', '越低越精准', '低いほど高精度')}
+                      </span>
                     </div>
 
                     {/* SSE / Residual Sum */}
                     <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col">
                       <span className="text-[10px] text-slate-400 uppercase font-mono">
-                        残差平方和 (SSE)
+                        {tr('SSE', '残差平方和 (SSE)', '残差平方和 (SSE)')}
                       </span>
                       <span className="text-base font-bold font-mono mt-0.5 text-slate-900 dark:text-slate-100">
                         {formatNum(fitResult.sse, 4)}
@@ -689,7 +729,7 @@ export const CurveFittingTool: React.FC = () => {
                             : 'text-slate-600 dark:text-slate-400'
                         }`}
                       >
-                        拟合曲线图
+                        {tr('Curve fit', '拟合曲线图', '近似曲線')}
                       </button>
                       <button
                         onClick={() => setActiveTab('residuals')}
@@ -699,7 +739,7 @@ export const CurveFittingTool: React.FC = () => {
                             : 'text-slate-600 dark:text-slate-400'
                         }`}
                       >
-                        残差离差图
+                        {tr('Residuals', '残差离差图', '残差プロット')}
                       </button>
                       <button
                         onClick={() => setActiveTab('compare')}
@@ -709,7 +749,7 @@ export const CurveFittingTool: React.FC = () => {
                             : 'text-slate-600 dark:text-slate-400'
                         }`}
                       >
-                        多模型对比
+                        {tr('Compare models', '多模型对比', 'モデル比較')}
                       </button>
                       <button
                         onClick={() => setActiveTab('table')}
@@ -719,18 +759,18 @@ export const CurveFittingTool: React.FC = () => {
                             : 'text-slate-600 dark:text-slate-400'
                         }`}
                       >
-                        残差明细表
+                        {tr('Data table', '残差明细表', '残差テーブル')}
                       </button>
                     </div>
 
                     <div className="flex items-center gap-2 text-[11px] text-slate-500">
                       <span className="flex items-center gap-1">
                         <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 inline-block" />
-                        实测数据点
+                        {tr('Observed', '实测数据点', '実測点')}
                       </span>
                       <span className="flex items-center gap-1">
                         <span className="w-4 h-0.5 bg-cyan-400 inline-block" />
-                        拟合方程线
+                        {tr('Fitted curve', '拟合方程线', '近似曲線')}
                       </span>
                     </div>
                   </div>
@@ -745,10 +785,10 @@ export const CurveFittingTool: React.FC = () => {
                             <thead>
                               <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-400">
                                 <th className="p-2">#</th>
-                                <th className="p-2">X 坐标</th>
-                                <th className="p-2">实测 Y</th>
-                                <th className="p-2">拟合预测 Ŷ</th>
-                                <th className="p-2">残差 Δy</th>
+                                <th className="p-2">{tr('X', 'X 坐标', 'X 座標')}</th>
+                                <th className="p-2">{tr('Actual Y', '实测 Y', '実測 Y')}</th>
+                                <th className="p-2">{tr('Predicted Ŷ', '拟合预测 Ŷ', '予測値 Ŷ')}</th>
+                                <th className="p-2">{tr('Residual Δy', '残差 Δy', '残差 Δy')}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -1060,7 +1100,7 @@ export const CurveFittingTool: React.FC = () => {
                   <div className="flex items-center gap-2 mb-2.5">
                     <Calculator className="w-4 h-4 text-cyan-500" />
                     <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                      方程值预测
+                      {tr('Predict value', '方程值预测', '値の予測')}
                     </span>
                   </div>
                   <div className="flex flex-col sm:flex-row items-center gap-3">
@@ -1070,17 +1110,17 @@ export const CurveFittingTool: React.FC = () => {
                         type="text"
                         value={predictX}
                         onChange={e => setPredictX(e.target.value)}
-                        placeholder="输入自变量 x 预测 y"
+                        placeholder={tr('Enter X to predict Y', '输入自变量 x 预测 y', '予測する X を入力')}
                         className="flex-1 text-xs font-mono px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/30"
                       />
                     </div>
                     <ArrowRight className="w-4 h-4 text-slate-400 hidden sm:block" />
                     <div className="flex-1 w-full px-3 py-2 rounded-xl bg-cyan-50/80 dark:bg-cyan-950/40 border border-cyan-200/80 dark:border-cyan-800/80 flex items-center justify-between">
                       <span className="text-xs font-mono text-cyan-800 dark:text-cyan-300">
-                        预测 Ŷ =
+                        {tr('Predicted Ŷ =', '预测 Ŷ =', '予測値 Ŷ =')}
                       </span>
                       <span className="text-sm font-bold font-mono text-cyan-900 dark:text-cyan-100">
-                        {predictedValue !== null ? formatNum(predictedValue, 6) : '无法预测'}
+                        {predictedValue !== null ? formatNum(predictedValue, 6) : tr('N/A', '无法预测', '予測不可')}
                       </span>
                     </div>
                   </div>
@@ -1091,7 +1131,7 @@ export const CurveFittingTool: React.FC = () => {
                   <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                     <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                       <Activity className="w-3.5 h-3.5 text-cyan-500" />
-                      模型参数详情与代码导出
+                      {tr('Parameters & code export', '模型参数详情与代码导出', 'パラメータ詳細とコード出力')}
                     </span>
                     {/* Code language tabs */}
                     <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs">
@@ -1122,7 +1162,9 @@ export const CurveFittingTool: React.FC = () => {
                           <span className="text-xs font-bold font-mono text-cyan-600 dark:text-cyan-400">
                             {p.symbol}
                           </span>
-                          <span className="text-[10px] text-slate-400">{p.name.split(' ')[0]}</span>
+                          <span className="text-[10px] text-slate-400 truncate ml-1">
+                            {p.name.replace(/\s*\(.*\)$/, '')}
+                          </span>
                         </div>
                         <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 mt-1 select-all truncate">
                           {formatNum(p.value, 6)}
@@ -1154,7 +1196,7 @@ export const CurveFittingTool: React.FC = () => {
                         handleCopy(content, codeLang);
                       }}
                       className="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-800/90 text-slate-300 hover:text-white hover:bg-slate-700 transition-[transform,background-color,border-color,color,box-shadow,opacity] opacity-80 group-hover:opacity-100"
-                      title="复制代码"
+                      title={tr('Copy code', '复制代码', 'コードをコピー')}
                     >
                       {copiedKey === codeLang ? (
                         <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -1169,14 +1211,18 @@ export const CurveFittingTool: React.FC = () => {
               <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-3">
                 <AlertCircle className="w-8 h-8 text-amber-500 mx-auto" />
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                  无法计算拟合方程
+                  {tr('Unable to fit equation', '无法计算拟合方程', '近似式を計算できません')}
                 </h3>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  请检查左侧输入的数据点数量是否充足（至少需要 2 组数据点），或点击顶部的「一键快速测试数据集」加载示例。
+                  {tr(
+                    'Make sure you entered at least 2 valid (X, Y) data pairs on the left, or load a sample dataset above.',
+                    '请检查左侧输入的数据点数量是否充足（至少需要 2 组数据点），或点击顶部的「快速测试数据集」加载示例。',
+                    '左側の入力に 2 組以上の有効なデータがあるか確認するか、上部のサンプルデータを読み込んでください。'
+                  )}
                 </p>
                 <Button size="sm" onClick={() => handleLoadSample()} className="mt-2">
                   <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-                  载入示例数据
+                  {tr('Load sample data', '载入示例数据', 'サンプルを読み込む')}
                 </Button>
               </div>
             )}

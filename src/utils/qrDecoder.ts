@@ -1,4 +1,5 @@
 import type { QRCode as JsQRResult } from 'jsqr';
+import { pickLocale, type Locale } from '../i18n';
 
 type JsQRFn = typeof import('jsqr').default;
 
@@ -19,6 +20,13 @@ export interface ParsedQrField {
   copyable?: boolean;
 }
 
+export interface ParsedQrWifi {
+  ssid: string;
+  password: string;
+  security: 'WPA' | 'WEP' | 'nopass';
+  hidden: boolean;
+}
+
 export interface ParsedQrPayload {
   kind: DecodedQrKind;
   kindLabel: string;
@@ -26,6 +34,7 @@ export interface ParsedQrPayload {
   safeUrl?: string;
   fields?: ParsedQrField[];
   formattedJson?: string;
+  wifi?: ParsedQrWifi;
 }
 
 export interface QrLocationPoints {
@@ -50,7 +59,8 @@ function unescapeWifiValue(val: string): string {
   return val.replace(/\\([\\;,:"])/g, '$1');
 }
 
-export function parseQrPayload(rawText: string): ParsedQrPayload {
+export function parseQrPayload(rawText: string, locale: Locale = 'en'): ParsedQrPayload {
+  const tr = (en: string, zh: string, ja: string) => pickLocale(locale, en, zh, ja);
   const trimmed = rawText.trim();
 
   // 1. URL (http / https)
@@ -60,7 +70,7 @@ export function parseQrPayload(rawText: string): ParsedQrPayload {
       if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
         return {
           kind: 'url',
-          kindLabel: 'URL 网址链接',
+          kindLabel: tr('URL Link', 'URL 网址链接', 'URL リンク'),
           rawText,
           safeUrl: parsed.href,
         };
@@ -76,7 +86,7 @@ export function parseQrPayload(rawText: string): ParsedQrPayload {
       const parsed = new URL(`https://${trimmed}`);
       return {
         kind: 'url',
-        kindLabel: 'URL 网址链接',
+        kindLabel: tr('URL Link', 'URL 网址链接', 'URL リンク'),
         rawText,
         safeUrl: parsed.href,
       };
@@ -95,24 +105,27 @@ export function parseQrPayload(rawText: string): ParsedQrPayload {
     };
     const ssid = extractTag('S');
     const password = extractTag('P');
-    const security = extractTag('T') || 'nopass';
+    const securityRaw = (extractTag('T') || 'nopass').toUpperCase();
+    const security: 'WPA' | 'WEP' | 'nopass' =
+      securityRaw === 'WEP' ? 'WEP' : securityRaw === 'NOPASS' ? 'nopass' : 'WPA';
     const hidden = extractTag('H').toLowerCase() === 'true';
 
     const fields: ParsedQrField[] = [
-      { label: '网络名称 (SSID)', value: ssid || '(未命名)', copyable: true },
-      { label: '连接密码', value: password || '(无密码)', copyable: Boolean(password) },
+      { label: tr('Network (SSID)', '网络名称 (SSID)', 'ネットワーク (SSID)'), value: ssid || tr('(Unnamed)', '(未命名)', '(未設定)'), copyable: true },
+      { label: tr('Password', '连接密码', 'パスワード'), value: password || tr('(None)', '(无密码)', '(なし)'), copyable: Boolean(password) },
       {
-        label: '加密方式',
-        value: security === 'nopass' ? '开放网络 (无密码)' : security.toUpperCase(),
+        label: tr('Security', '加密方式', '暗号化方式'),
+        value: security === 'nopass' ? tr('Open (No password)', '开放网络 (无密码)', 'オープン (パスワードなし)') : security,
       },
-      { label: '隐藏网络', value: hidden ? '是' : '否' },
+      { label: tr('Hidden Network', '隐藏网络', 'ステルス'), value: hidden ? tr('Yes', '是', 'はい') : tr('No', '否', 'いいえ') },
     ];
 
     return {
       kind: 'wifi',
-      kindLabel: 'Wi-Fi 配网信息',
+      kindLabel: tr('Wi-Fi Network', 'Wi-Fi 配网信息', 'Wi-Fi 設定'),
       rawText,
       fields,
+      wifi: { ssid, password, security, hidden },
     };
   }
 
@@ -133,16 +146,16 @@ export function parseQrPayload(rawText: string): ParsedQrPayload {
     const url = getProp('URL');
 
     const fields: ParsedQrField[] = [];
-    if (fn) fields.push({ label: '姓名', value: fn, copyable: true });
-    if (tel) fields.push({ label: '电话', value: tel, copyable: true });
-    if (email) fields.push({ label: '邮箱', value: email, copyable: true });
-    if (org) fields.push({ label: '公司/组织', value: org, copyable: true });
-    if (title) fields.push({ label: '职务', value: title });
-    if (url) fields.push({ label: '主页', value: url, copyable: true });
+    if (fn) fields.push({ label: tr('Name', '姓名', '氏名'), value: fn, copyable: true });
+    if (tel) fields.push({ label: tr('Phone', '电话', '電話'), value: tel, copyable: true });
+    if (email) fields.push({ label: tr('Email', '邮箱', 'メール'), value: email, copyable: true });
+    if (org) fields.push({ label: tr('Organization', '公司/组织', '組織'), value: org, copyable: true });
+    if (title) fields.push({ label: tr('Title', '职务', '役職'), value: title });
+    if (url) fields.push({ label: tr('Website', '主页', 'Webサイト'), value: url, copyable: true });
 
     return {
       kind: 'vcard',
-      kindLabel: '电子名片 (vCard)',
+      kindLabel: tr('Contact (vCard)', '电子名片 (vCard)', '連絡先 (vCard)'),
       rawText,
       fields,
     };
@@ -155,12 +168,12 @@ export function parseQrPayload(rawText: string): ParsedQrPayload {
       const to = u.pathname;
       const subject = u.searchParams.get('subject') || '';
       const body = u.searchParams.get('body') || '';
-      const fields: ParsedQrField[] = [{ label: '收件人', value: to, copyable: true }];
-      if (subject) fields.push({ label: '邮件主题', value: subject, copyable: true });
-      if (body) fields.push({ label: '邮件正文', value: body, copyable: true });
+      const fields: ParsedQrField[] = [{ label: tr('Recipient', '收件人', '宛先'), value: to, copyable: true }];
+      if (subject) fields.push({ label: tr('Subject', '邮件主题', '件名'), value: subject, copyable: true });
+      if (body) fields.push({ label: tr('Body', '邮件正文', '本文'), value: body, copyable: true });
       return {
         kind: 'email',
-        kindLabel: '电子邮件 (Mailto)',
+        kindLabel: tr('Email (Mailto)', '电子邮件 (Mailto)', 'メール (Mailto)'),
         rawText,
         fields,
       };
@@ -175,11 +188,11 @@ export function parseQrPayload(rawText: string): ParsedQrPayload {
     const colonIdx = withoutScheme.indexOf(':');
     const phone = colonIdx !== -1 ? withoutScheme.slice(0, colonIdx) : withoutScheme;
     const message = colonIdx !== -1 ? withoutScheme.slice(colonIdx + 1) : '';
-    const fields: ParsedQrField[] = [{ label: '接收号码', value: phone, copyable: true }];
-    if (message) fields.push({ label: '短信内容', value: message, copyable: true });
+    const fields: ParsedQrField[] = [{ label: tr('Phone', '接收号码', '宛先番号'), value: phone, copyable: true }];
+    if (message) fields.push({ label: tr('Message', '短信内容', '本文'), value: message, copyable: true });
     return {
       kind: 'sms',
-      kindLabel: '短信快捷发送',
+      kindLabel: tr('SMS Message', '短信快捷发送', 'SMS メッセージ'),
       rawText,
       fields,
     };
@@ -190,9 +203,9 @@ export function parseQrPayload(rawText: string): ParsedQrPayload {
     const phone = trimmed.slice(4);
     return {
       kind: 'tel',
-      kindLabel: '电话直拨号码',
+      kindLabel: tr('Phone Number', '电话直拨号码', '電話番号'),
       rawText,
-      fields: [{ label: '电话号码', value: phone, copyable: true }],
+      fields: [{ label: tr('Number', '电话号码', '番号'), value: phone, copyable: true }],
     };
   }
 
@@ -200,11 +213,11 @@ export function parseQrPayload(rawText: string): ParsedQrPayload {
   if (/^geo:/i.test(trimmed)) {
     const coords = trimmed.slice(4).split('?')[0].split(',');
     const fields: ParsedQrField[] = [];
-    if (coords[0]) fields.push({ label: '纬度 (Lat)', value: coords[0], copyable: true });
-    if (coords[1]) fields.push({ label: '经度 (Lng)', value: coords[1], copyable: true });
+    if (coords[0]) fields.push({ label: tr('Latitude', '纬度 (Lat)', '緯度 (Lat)'), value: coords[0], copyable: true });
+    if (coords[1]) fields.push({ label: tr('Longitude', '经度 (Lng)', '経度 (Lng)'), value: coords[1], copyable: true });
     return {
       kind: 'geo',
-      kindLabel: '地理坐标定位',
+      kindLabel: tr('Geo Coordinates', '地理坐标定位', '位置情報'),
       rawText,
       fields,
     };
@@ -219,7 +232,7 @@ export function parseQrPayload(rawText: string): ParsedQrPayload {
       const obj = JSON.parse(trimmed);
       return {
         kind: 'json',
-        kindLabel: 'JSON 结构化数据',
+        kindLabel: tr('JSON Data', 'JSON 结构化数据', 'JSON データ'),
         rawText,
         formattedJson: JSON.stringify(obj, null, 2),
       };
@@ -231,16 +244,26 @@ export function parseQrPayload(rawText: string): ParsedQrPayload {
   // 9. Plain Text
   return {
     kind: 'text',
-    kindLabel: '纯文本内容',
+    kindLabel: tr('Plain Text', '纯文本内容', 'テキスト'),
     rawText,
   };
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+function loadImage(src: string, locale: Locale = 'en'): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('无法读取图片，请确认文件为有效的图片格式'));
+    img.onerror = () =>
+      reject(
+        new Error(
+          pickLocale(
+            locale,
+            'Unable to read image. Please ensure the file is a valid image.',
+            '无法读取图片，请确认文件为有效的图片格式',
+            '画像を読み込めません。有効な画像ファイルか確認してください。'
+          )
+        )
+      );
     img.src = src;
   });
 }
@@ -251,7 +274,8 @@ function tryJsQrOnCanvas(
   targetW: number,
   targetH: number,
   padding: number,
-  highContrast: boolean
+  highContrast: boolean,
+  contrastRatio = 0.5
 ): { result: JsQRResult; scaleX: number; scaleY: number; padding: number } | null {
   const canvas = document.createElement('canvas');
   canvas.width = targetW + padding * 2;
@@ -268,7 +292,7 @@ function tryJsQrOnCanvas(
 
   if (highContrast) {
     const d = imageData.data;
-    // Compute luminance & boost contrast around adaptive midpoint
+    // Compute luminance & boost contrast around adaptive threshold
     let minL = 255;
     let maxL = 0;
     for (let i = 0; i < d.length; i += 4) {
@@ -276,7 +300,7 @@ function tryJsQrOnCanvas(
       if (lum < minL) minL = lum;
       if (lum > maxL) maxL = lum;
     }
-    const threshold = (minL + maxL) * 0.5;
+    const threshold = minL + (maxL - minL) * contrastRatio;
     for (let i = 0; i < d.length; i += 4) {
       const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
       const v = lum > threshold ? 255 : 0;
@@ -322,18 +346,26 @@ function mapLocation(
 export async function decodeQrFromImageSource(
   src: string,
   fileName: string,
-  fileSize: number
+  fileSize: number,
+  locale: Locale = 'en'
 ): Promise<QrDecodeResult> {
-  const img = await loadImage(src);
+  const img = await loadImage(src, locale);
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
 
   if (!w || !h) {
-    throw new Error('图片尺寸无效，无法进行二维码识别');
+    throw new Error(
+      pickLocale(
+        locale,
+        'Invalid image dimensions for QR decoding.',
+        '图片尺寸无效，无法进行二维码识别',
+        '画像サイズが無効なため、QRコードを解析できません。'
+      )
+    );
   }
 
   const maxSide = Math.max(w, h);
-  const attempts: Array<{ tw: number; th: number; pad: number; hc: boolean }> = [
+  const attempts: Array<{ tw: number; th: number; pad: number; hc: boolean; cr?: number }> = [
     // 1. Original size with quiet-zone white border (crucial for tightly cropped screenshots)
     { tw: w, th: h, pad: 24, hc: false },
     // 2. Original size without padding
@@ -355,20 +387,22 @@ export async function decodeQrFromImageSource(
     attempts.push({ tw: w * ratio, th: h * ratio, pad: 24, hc: false });
   }
   // 5. High-contrast binarized passes for colored / stylized / low-contrast QR codes
-  attempts.push({ tw: w, th: h, pad: 24, hc: true });
+  attempts.push({ tw: w, th: h, pad: 24, hc: true, cr: 0.5 });
+  attempts.push({ tw: w, th: h, pad: 24, hc: true, cr: 0.78 });
   if (maxSide > 800) {
     const ratio = 800 / maxSide;
-    attempts.push({ tw: Math.round(w * ratio), th: Math.round(h * ratio), pad: 24, hc: true });
+    attempts.push({ tw: Math.round(w * ratio), th: Math.round(h * ratio), pad: 24, hc: true, cr: 0.5 });
+    attempts.push({ tw: Math.round(w * ratio), th: Math.round(h * ratio), pad: 24, hc: true, cr: 0.78 });
   }
 
   const { default: jsQR } = await import('jsqr');
 
   for (const attempt of attempts) {
-    const hit = tryJsQrOnCanvas(jsQR, img, attempt.tw, attempt.th, attempt.pad, attempt.hc);
+    const hit = tryJsQrOnCanvas(jsQR, img, attempt.tw, attempt.th, attempt.pad, attempt.hc, attempt.cr);
     if (hit && hit.result.data) {
       return {
         rawText: hit.result.data,
-        parsed: parseQrPayload(hit.result.data),
+        parsed: parseQrPayload(hit.result.data, locale),
         imageWidth: w,
         imageHeight: h,
         previewUrl: src,
@@ -393,7 +427,7 @@ export async function decodeQrFromImageSource(
       if (firstValid?.rawValue) {
         return {
           rawText: firstValid.rawValue,
-          parsed: parseQrPayload(firstValid.rawValue),
+          parsed: parseQrPayload(firstValid.rawValue, locale),
           imageWidth: w,
           imageHeight: h,
           previewUrl: src,
@@ -406,7 +440,14 @@ export async function decodeQrFromImageSource(
     }
   }
 
-  throw new Error('未能从图片中识别出有效的二维码，请确保二维码清晰完整且无严重遮挡或反光');
+  throw new Error(
+    pickLocale(
+      locale,
+      'No valid QR code found. Ensure the code is sharp, uncropped, and free of glare.',
+      '未能从图片中识别出有效的二维码，请确保二维码清晰完整且无严重遮挡或反光',
+      '有効なQRコードが見つかりません。鮮明で欠けや反射がない画像をお試しください。'
+    )
+  );
 }
 
 export function fileToDataUrl(file: File): Promise<string> {
@@ -416,10 +457,10 @@ export function fileToDataUrl(file: File): Promise<string> {
       if (typeof reader.result === 'string') {
         resolve(reader.result);
       } else {
-        reject(new Error('读取图片数据失败'));
+        reject(new Error('Failed to read image data'));
       }
     };
-    reader.onerror = () => reject(new Error('读取图片文件失败'));
+    reader.onerror = () => reject(new Error('Failed to read image file'));
     reader.readAsDataURL(file);
   });
 }

@@ -39,7 +39,7 @@ const sampleNew = `async function processPayment(user, amount, currency = "USD")
 }`;
 
 export const DiffTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr } = useApp();
   const [oldText, setOldText] = useState(sampleOld);
   const [newText, setNewText] = useState(sampleNew);
   const [diffMode, setDiffMode] = useState<'lines' | 'words'>('lines');
@@ -69,7 +69,7 @@ export const DiffTool: React.FC = () => {
     const temp = oldText;
     setOldText(newText);
     setNewText(temp);
-    showToast('已交换两边文本内容');
+    showToast(tr('Swapped left and right content', '已交换两边文本内容', '左右の内容を入れ替えました'));
   };
 
   return (
@@ -86,15 +86,18 @@ export const DiffTool: React.FC = () => {
       statusBar={
         <div className="flex items-center gap-4 flex-wrap">
           <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-            <Plus className="w-3.5 h-3.5" /> 新增: {stats.added}
+            <Plus className="w-3.5 h-3.5" /> {tr(`Added: ${stats.added}`, `新增: ${stats.added}`, `追加: ${stats.added}`)}
           </span>
           <span className="flex items-center gap-1 text-rose-600 dark:text-rose-400 font-medium">
-            <Minus className="w-3.5 h-3.5" /> 移除: {stats.removed}
+            <Minus className="w-3.5 h-3.5" /> {tr(`Removed: ${stats.removed}`, `移除: ${stats.removed}`, `削除: ${stats.removed}`)}
           </span>
           <span className="flex items-center gap-1 text-slate-500">
-            <Equal className="w-3.5 h-3.5" /> 未改动: {stats.unchanged}
+            <Equal className="w-3.5 h-3.5" /> {tr(`Unchanged: ${stats.unchanged}`, `未改动: ${stats.unchanged}`, `変更なし: ${stats.unchanged}`)}
           </span>
-          <span>模式: {diffMode === 'lines' ? '逐行比对 (Lines)' : '逐词比对 (Words)'}</span>
+          <span>
+            {tr('Mode:', '模式:', 'モード:')}{' '}
+            {diffMode === 'lines' ? tr('Lines', '逐行比对 (Lines)', '行単位') : tr('Words', '逐词比对 (Words)', '単語単位')}
+          </span>
         </div>
       }
     >
@@ -102,7 +105,7 @@ export const DiffTool: React.FC = () => {
         {/* Sub-toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="font-medium text-slate-500">比对粒度:</span>
+            <span className="font-medium text-slate-500">{tr('Granularity:', '比对粒度:', '比較単位:')}</span>
             <div className="inline-flex rounded-lg p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <button
                 onClick={() => setDiffMode('lines')}
@@ -112,7 +115,7 @@ export const DiffTool: React.FC = () => {
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                逐行对比 (Line Diff)
+                {tr('Line Diff', '逐行对比 (Line Diff)', '行比較')}
               </button>
               <button
                 onClick={() => setDiffMode('words')}
@@ -122,7 +125,7 @@ export const DiffTool: React.FC = () => {
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                逐词对比 (Word Diff)
+                {tr('Word Diff', '逐词对比 (Word Diff)', '単語比較')}
               </button>
             </div>
 
@@ -131,7 +134,7 @@ export const DiffTool: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200/80 dark:border-slate-700"
             >
               <ArrowLeftRight className="w-3.5 h-3.5" />
-              <span>交换新旧内容</span>
+              <span>{tr('Swap', '交换新旧内容', '入れ替え')}</span>
             </button>
           </div>
         </div>
@@ -142,14 +145,14 @@ export const DiffTool: React.FC = () => {
           <div className="flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
             <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-slate-800 bg-rose-50/50 dark:bg-rose-950/20 text-xs">
               <span className="font-semibold text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
-                <Minus className="w-3.5 h-3.5" /> 原始版本 (Original / Old)
+                <Minus className="w-3.5 h-3.5" /> {tr('Original (Old)', '原始版本 (Original / Old)', '変更前 (Old)')}
               </span>
-              <span className="text-slate-400 font-mono">{oldText.length} 字符</span>
+              <span className="text-slate-400 font-mono">{tr(`${oldText.length} chars`, `${oldText.length} 字符`, `${oldText.length} 文字`)}</span>
             </div>
             <textarea
               value={oldText}
               onChange={(e) => setOldText(e.target.value)}
-              placeholder="粘贴旧版本文本或代码..."
+              placeholder={tr('Paste original text or code...', '粘贴旧版本文本或代码...', '変更前のテキストを貼り付け...')}
               className="w-full h-56 sm:h-60 lg:h-48 p-3.5 font-mono text-xs leading-relaxed bg-transparent resize-none focus:outline-none text-slate-800 dark:text-slate-200"
               spellCheck={false}
             />
@@ -159,14 +162,14 @@ export const DiffTool: React.FC = () => {
           <div className="flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
             <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-slate-800 bg-emerald-50/50 dark:bg-emerald-950/20 text-xs">
               <span className="font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                <Plus className="w-3.5 h-3.5" /> 修改版本 (Modified / New)
+                <Plus className="w-3.5 h-3.5" /> {tr('Modified (New)', '修改版本 (Modified / New)', '変更後 (New)')}
               </span>
-              <span className="text-slate-400 font-mono">{newText.length} 字符</span>
+              <span className="text-slate-400 font-mono">{tr(`${newText.length} chars`, `${newText.length} 字符`, `${newText.length} 文字`)}</span>
             </div>
             <textarea
               value={newText}
               onChange={(e) => setNewText(e.target.value)}
-              placeholder="粘贴新版本文本或代码..."
+              placeholder={tr('Paste modified text or code...', '粘贴新版本文本或代码...', '変更後のテキストを貼り付け...')}
               className="w-full h-56 sm:h-60 lg:h-48 p-3.5 font-mono text-xs leading-relaxed bg-transparent resize-none focus:outline-none text-slate-800 dark:text-slate-200"
               spellCheck={false}
             />
@@ -177,16 +180,16 @@ export const DiffTool: React.FC = () => {
         <div className="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden min-h-[300px]">
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
             <span className="font-semibold text-slate-700 dark:text-slate-200">
-              差异对比渲染视图 (Diff Inspector)
+              {tr('Diff Inspector', '差异对比渲染视图 (Diff Inspector)', '差分プレビュー')}
             </span>
             <span className="text-[11px] text-slate-400">
-              绿色为新增行/词，红色为已删除行/词
+              {tr('Green = added, Red = removed', '绿色为新增行/词，红色为已删除行/词', '緑=追加 / 赤=削除')}
             </span>
           </div>
 
           <div className="flex-1 p-4 overflow-x-auto font-mono text-xs leading-relaxed select-text space-y-0.5">
             {diffResult.length === 0 ? (
-              <div className="text-slate-400 italic">两段文本完全一致，未检测到差异。</div>
+              <div className="text-slate-400 italic">{tr('Both inputs are identical.', '两段文本完全一致，未检测到差异。', '差分はありません。')}</div>
             ) : diffMode === 'lines' ? (
               diffResult.map((part, index) => {
                 const lines = part.value.replace(/\n$/, '').split('\n');

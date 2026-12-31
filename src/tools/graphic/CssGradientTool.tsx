@@ -39,9 +39,11 @@ interface ShadowLayer {
   inset: boolean;
 }
 
-const GRADIENT_PRESETS = [
+const GRADIENT_PRESETS_DATA = [
   {
-    name: '翡翠生机 (Emerald Pulse)',
+    nameEn: 'Emerald Pulse',
+    nameZh: '翡翠生机',
+    nameJa: 'エメラルドパルス',
     type: 'linear' as const,
     angle: 135,
     stops: [
@@ -50,7 +52,9 @@ const GRADIENT_PRESETS = [
     ],
   },
   {
-    name: '极光霓虹 (Aurora Violet)',
+    nameEn: 'Aurora Violet',
+    nameZh: '极光霓虹',
+    nameJa: 'オーロラバイオレット',
     type: 'linear' as const,
     angle: 90,
     stops: [
@@ -60,7 +64,9 @@ const GRADIENT_PRESETS = [
     ],
   },
   {
-    name: '日落暖霞 (Sunset Glow)',
+    nameEn: 'Sunset Glow',
+    nameZh: '日落暖霞',
+    nameJa: 'サンセットグロウ',
     type: 'linear' as const,
     angle: 45,
     stops: [
@@ -69,7 +75,9 @@ const GRADIENT_PRESETS = [
     ],
   },
   {
-    name: '圆锥雷达 (Conic Spectrum)',
+    nameEn: 'Conic Spectrum',
+    nameZh: '圆锥雷达',
+    nameJa: 'コニックスペクトラム',
     type: 'conic' as const,
     angle: 0,
     stops: [
@@ -80,7 +88,9 @@ const GRADIENT_PRESETS = [
     ],
   },
   {
-    name: '深海发光 (Radial Glow)',
+    nameEn: 'Radial Glow',
+    nameZh: '深海发光',
+    nameJa: 'ラジアルグロウ',
     type: 'radial' as const,
     angle: 0,
     stops: [
@@ -89,7 +99,9 @@ const GRADIENT_PRESETS = [
     ],
   },
   {
-    name: '黑金曜石 (Obsidian Gold)',
+    nameEn: 'Obsidian Gold',
+    nameZh: '黑金曜石',
+    nameJa: 'オブシディアンゴールド',
     type: 'linear' as const,
     angle: 135,
     stops: [
@@ -100,8 +112,17 @@ const GRADIENT_PRESETS = [
 ];
 
 export const CssGradientTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr } = useApp();
   const [activeTab, setActiveTab] = useState<'gradient' | 'shadow' | 'neumorphism'>('gradient');
+
+  const gradientPresets = useMemo(
+    () =>
+      GRADIENT_PRESETS_DATA.map((p) => ({
+        ...p,
+        name: tr(p.nameEn, p.nameZh, p.nameJa),
+      })),
+    [tr]
+  );
 
   // Gradient State
   const [gradientType, setGradientType] = useState<'linear' | 'radial' | 'conic' | 'mesh'>('linear');
@@ -250,7 +271,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
 
   const addColorStop = () => {
     if (stops.length >= 8) {
-      showToast('最多支持 8 个渐变色标');
+      showToast(tr('Maximum 8 gradient stops supported', '最多支持 8 个渐变色标', 'グラデーションストップは最大8個です'));
       return;
     }
     const lastPos = stops[stops.length - 1]?.position ?? 80;
@@ -267,7 +288,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
 
   const removeColorStop = (id: string) => {
     if (stops.length <= 2) {
-      showToast('渐变至少需要 2 个色标');
+      showToast(tr('At least 2 color stops required', '渐变至少需要 2 个色标', '少なくとも2つのカラーストップが必要です'));
       return;
     }
     setStops(stops.filter((s) => s.id !== id));
@@ -275,7 +296,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
 
   const addShadowLayer = () => {
     if (shadowLayers.length >= 5) {
-      showToast('最多支持 5 层阴影堆叠');
+      showToast(tr('Maximum 5 shadow layers supported', '最多支持 5 层阴影堆叠', 'シャドウレイヤーは最大5層です'));
       return;
     }
     setShadowLayers([
@@ -295,7 +316,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
 
   const removeShadowLayer = (id: string) => {
     if (shadowLayers.length <= 1) {
-      showToast('至少保留 1 层阴影');
+      showToast(tr('Keep at least 1 shadow layer', '至少保留 1 层阴影', '少なくとも1層のシャドウが必要です'));
       return;
     }
     setShadowLayers(shadowLayers.filter((l) => l.id !== id));
@@ -304,9 +325,9 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
   const copyCode = async (text: string, label: string) => {
     const ok = await copyTextToClipboard(text);
     if (ok) {
-      showToast(`已复制代码 (${label})`, 'success');
+      showToast(tr(`Copied (${label})`, `已复制代码 (${label})`, `コピーしました (${label})`), 'success');
     } else {
-      showToast('复制失败，请检查剪贴板权限', 'error');
+      showToast(tr('Copy failed, check clipboard permissions', '复制失败，请检查剪贴板权限', 'コピーに失敗しました。権限を確認してください'), 'error');
     }
   };
 
@@ -326,7 +347,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span className="whitespace-nowrap shrink-0">高级 CSS 渐变</span>
+              <span className="whitespace-nowrap shrink-0">{tr('CSS Gradients', '高级 CSS 渐变', 'CSS グラデーション')}</span>
             </button>
             <button
               onClick={() => setActiveTab('shadow')}
@@ -338,7 +359,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
               }`}
             >
               <Layers className="w-3.5 h-3.5 shrink-0" />
-              <span className="whitespace-nowrap shrink-0">多层盒阴影</span>
+              <span className="whitespace-nowrap shrink-0">{tr('Box Shadows', '多层盒阴影', 'ボックスシャドウ')}</span>
             </button>
             <button
               onClick={() => setActiveTab('neumorphism')}
@@ -350,13 +371,13 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
               }`}
             >
               <Sliders className="w-3.5 h-3.5 shrink-0" />
-              <span className="whitespace-nowrap shrink-0">新拟态与文字阴影</span>
+              <span className="whitespace-nowrap shrink-0">{tr('Neumorphism & Text', '新拟态与文字阴影', 'ニューモーフィズム')}</span>
             </button>
           </div>
 
           {/* Background preview switcher */}
           <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <span>画布背景:</span>
+            <span>{tr('Canvas:', '画布背景:', '背景:')}</span>
             {(['light', 'dark', 'grid'] as const).map((bg) => (
               <button
                 key={bg}
@@ -367,7 +388,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                 }`}
               >
-                {bg === 'light' ? '浅色' : bg === 'dark' ? '深色' : '网格'}
+                {bg === 'light' ? tr('Light', '浅色', 'ライト') : bg === 'dark' ? tr('Dark', '深色', 'ダーク') : tr('Grid', '网格', 'グリッド')}
               </button>
             ))}
           </div>
@@ -381,14 +402,14 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
               {/* Type Switcher */}
               <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  渐变类型模式
+                  {tr('Gradient Mode', '渐变类型模式', 'グラデーション形式')}
                 </label>
                 <div className="grid grid-cols-4 gap-2">
                   {[
-                    { id: 'linear', label: '线性 Linear' },
-                    { id: 'radial', label: '径向 Radial' },
-                    { id: 'conic', label: '圆锥 Conic' },
-                    { id: 'mesh', label: '弥散 Mesh' },
+                    { id: 'linear', label: tr('Linear', '线性 Linear', '線形 Linear') },
+                    { id: 'radial', label: tr('Radial', '径向 Radial', '放射 Radial') },
+                    { id: 'conic', label: tr('Conic', '圆锥 Conic', '扇形 Conic') },
+                    { id: 'mesh', label: tr('Mesh', '弥散 Mesh', 'メッシュ Mesh') },
                   ].map((t) => (
                     <button
                       key={t.id}
@@ -408,7 +429,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                 {gradientType === 'linear' && (
                   <div className="flex flex-col gap-1.5 pt-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-600 dark:text-slate-400">旋转角度:</span>
+                      <span className="text-slate-600 dark:text-slate-400">{tr('Angle:', '旋转角度:', '角度:')}</span>
                       <span className="font-mono font-semibold">{gradientAngle}°</span>
                     </div>
                     <input
@@ -436,28 +457,28 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                 {gradientType === 'radial' && (
                   <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
                     <div>
-                      <label className="block text-slate-500 mb-1">扩散形状</label>
+                      <label className="block text-slate-500 mb-1">{tr('Shape', '扩散形状', '形状')}</label>
                       <select
                         value={radialShape}
                         onChange={(e) => setRadialShape(e.target.value as any)}
                         className="w-full p-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                       >
-                        <option value="circle">圆形 (Circle)</option>
-                        <option value="ellipse">椭圆 (Ellipse)</option>
+                        <option value="circle">{tr('Circle', '圆形 (Circle)', '円形 (Circle)')}</option>
+                        <option value="ellipse">{tr('Ellipse', '椭圆 (Ellipse)', '楕円 (Ellipse)')}</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-slate-500 mb-1">中心起点</label>
+                      <label className="block text-slate-500 mb-1">{tr('Origin', '中心起点', '中心位置')}</label>
                       <select
                         value={radialOrigin}
                         onChange={(e) => setRadialOrigin(e.target.value)}
                         className="w-full p-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                       >
-                        <option value="center">正中心 (Center)</option>
-                        <option value="top left">左上方 (Top Left)</option>
-                        <option value="top right">右上方 (Top Right)</option>
-                        <option value="bottom left">左下方 (Bottom Left)</option>
-                        <option value="bottom right">右下方 (Bottom Right)</option>
+                        <option value="center">{tr('Center', '正中心 (Center)', '中央 (Center)')}</option>
+                        <option value="top left">{tr('Top Left', '左上方 (Top Left)', '左上 (Top Left)')}</option>
+                        <option value="top right">{tr('Top Right', '右上方 (Top Right)', '右上 (Top Right)')}</option>
+                        <option value="bottom left">{tr('Bottom Left', '左下方 (Bottom Left)', '左下 (Bottom Left)')}</option>
+                        <option value="bottom right">{tr('Bottom Right', '右下方 (Bottom Right)', '右下 (Bottom Right)')}</option>
                       </select>
                     </div>
                   </div>
@@ -466,7 +487,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                 {gradientType === 'conic' && (
                   <div className="flex flex-col gap-1.5 pt-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-600 dark:text-slate-400">起始角度 (From):</span>
+                      <span className="text-slate-600 dark:text-slate-400">{tr('Start Angle:', '起始角度 (From):', '開始角度:')}</span>
                       <span className="font-mono font-semibold">{conicAngle}°</span>
                     </div>
                     <input
@@ -486,7 +507,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                 <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      色彩节点编辑 (Stops)
+                      {tr('Color Stops', '色彩节点编辑 (Stops)', 'カラーストップ編集')}
                     </span>
                     <Button
                       variant="ghost"
@@ -494,7 +515,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                       onClick={addColorStop}
                       leftIcon={<Plus className="w-3.5 h-3.5" />}
                     >
-                      添加色标
+                      {tr('Add Stop', '添加色标', 'ストップ追加')}
                     </Button>
                   </div>
 
@@ -549,7 +570,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                         <button
                           onClick={() => removeColorStop(stop.id)}
                           className="text-slate-400 hover:text-rose-500 p-1"
-                          title="删除色标"
+                          title={tr('Remove stop', '删除色标', 'ストップを削除')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -561,10 +582,15 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                 /* Mesh Colors Picker */
                 <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    弥散光斑 4 点色彩设置
+                    {tr('4-Point Mesh Gradient Colors', '弥散光斑 4 点色彩设置', 'メッシュ4点カラー設定')}
                   </span>
                   <div className="grid grid-cols-2 gap-3">
-                    {['左上方光斑', '右上方光斑', '右下方光斑', '左下方光斑'].map((pos, idx) => (
+                    {[
+                      tr('Top Left Glow', '左上方光斑', '左上'),
+                      tr('Top Right Glow', '右上方光斑', '右上'),
+                      tr('Bottom Right Glow', '右下方光斑', '右下'),
+                      tr('Bottom Left Glow', '左下方光斑', '左下'),
+                    ].map((pos, idx) => (
                       <div
                         key={idx}
                         className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs"
@@ -589,10 +615,10 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
               {/* Presets Gallery */}
               <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-2.5">
                 <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  甄选经典渐变预设
+                  {tr('Curated Gradient Presets', '甄选经典渐变预设', 'グラデーションプリセット')}
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {GRADIENT_PRESETS.map((p, idx) => (
+                  {gradientPresets.map((p, idx) => (
                     <button
                       key={idx}
                       onClick={() => {
@@ -638,15 +664,15 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
               <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                    CSS 规则输出
+                    {tr('CSS Output', 'CSS 规则输出', 'CSS 出力')}
                   </span>
                   <Button
                     variant="primary"
                     size="xs"
-                    onClick={() => copyCode(`background: ${gradientCss};`, 'CSS 代码')}
+                    onClick={() => copyCode(`background: ${gradientCss};`, 'CSS')}
                     leftIcon={<Copy className="w-3.5 h-3.5" />}
                   >
-                    复制代码
+                    {tr('Copy CSS', '复制代码', 'コードをコピー')}
                   </Button>
                 </div>
 
@@ -667,10 +693,10 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                      多层叠置阴影控制器 ({shadowLayers.length} 层)
+                      {tr(`Layered Box Shadows (${shadowLayers.length} layers)`, `多层叠置阴影控制器 (${shadowLayers.length} 层)`, `マルチレイヤーシャドウ (${shadowLayers.length} 層)`)}
                     </h3>
                     <p className="text-[11px] text-slate-400">
-                      叠加多层不同模糊度的微阴影是现代 Apple & Stripe 级柔和质感的核心
+                      {tr('Stack soft shadows of varied blur for subtle modern depth.', '叠加多层不同模糊度的微阴影是现代 Apple & Stripe 级柔和质感的核心', '異なるぼかし量のシャドウを重ねて自然な奥行きを表現します')}
                     </p>
                   </div>
 
@@ -680,7 +706,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                     onClick={addShadowLayer}
                     leftIcon={<Plus className="w-3.5 h-3.5" />}
                   >
-                    增加一层
+                    {tr('Add Layer', '增加一层', 'レイヤー追加')}
                   </Button>
                 </div>
 
@@ -692,7 +718,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-slate-700 dark:text-slate-200">
-                          层级 #{idx + 1} {layer.inset ? '(内阴影)' : '(外阴影)'}
+                          {tr(`Layer #${idx + 1} (${layer.inset ? 'Inset' : 'Outset'})`, `层级 #${idx + 1} ${layer.inset ? '(内阴影)' : '(外阴影)'}`, `レイヤー #${idx + 1} (${layer.inset ? '内側' : '外側'})`)}
                         </span>
                         <div className="flex items-center gap-2">
                           <label className="flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer">
@@ -708,7 +734,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                               }
                               className="rounded"
                             />
-                            <span>Inset 内嵌</span>
+                            <span>{tr('Inset', 'Inset 内嵌', 'Inset 内側')}</span>
                           </label>
                           <button
                             onClick={() => removeShadowLayer(layer.id)}
@@ -723,7 +749,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         <div>
                           <div className="flex justify-between text-[10px] text-slate-500">
-                            <span>偏移 X</span>
+                            <span>{tr('Offset X', '偏移 X', 'X オフセット')}</span>
                             <span className="font-mono">{layer.x}px</span>
                           </div>
                           <input
@@ -744,7 +770,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
 
                         <div>
                           <div className="flex justify-between text-[10px] text-slate-500">
-                            <span>偏移 Y</span>
+                            <span>{tr('Offset Y', '偏移 Y', 'Y オフセット')}</span>
                             <span className="font-mono">{layer.y}px</span>
                           </div>
                           <input
@@ -765,7 +791,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
 
                         <div>
                           <div className="flex justify-between text-[10px] text-slate-500">
-                            <span>模糊 Blur</span>
+                            <span>{tr('Blur', '模糊 Blur', 'ぼかし')}</span>
                             <span className="font-mono">{layer.blur}px</span>
                           </div>
                           <input
@@ -786,7 +812,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
 
                         <div>
                           <div className="flex justify-between text-[10px] text-slate-500">
-                            <span>扩展 Spread</span>
+                            <span>{tr('Spread', '扩展 Spread', '広がり')}</span>
                             <span className="font-mono">{layer.spread}px</span>
                           </div>
                           <input
@@ -836,7 +862,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                         </div>
 
                         <div className="flex-1 flex items-center gap-2">
-                          <span className="text-[10px] text-slate-400">不透明度:</span>
+                          <span className="text-[10px] text-slate-400">{tr('Opacity:', '不透明度:', '不透明度:')}</span>
                           <input
                             type="range"
                             min="0"
@@ -877,7 +903,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                   style={{ boxShadow: shadowCss }}
                 >
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                    立体阴影卡片
+                    {tr('Shadow Card', '立体阴影卡片', 'シャドウカード')}
                   </span>
                   <span className="text-[11px] text-slate-400 mt-1">Elevated Surface</span>
                 </div>
@@ -887,15 +913,15 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
               <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                    CSS box-shadow 代码
+                    {tr('CSS box-shadow', 'CSS box-shadow 代码', 'CSS box-shadow')}
                   </span>
                   <Button
                     variant="primary"
                     size="xs"
-                    onClick={() => copyCode(`box-shadow: ${shadowCss};`, 'box-shadow 代码')}
+                    onClick={() => copyCode(`box-shadow: ${shadowCss};`, 'box-shadow')}
                     leftIcon={<Copy className="w-3.5 h-3.5" />}
                   >
-                    复制代码
+                    {tr('Copy Code', '复制代码', 'コードをコピー')}
                   </Button>
                 </div>
 
@@ -914,13 +940,13 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
             <div className="lg:col-span-6 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-4">
               <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-[var(--primary)]" />
-                新拟态柔光生成器 (Neumorphism)
+                {tr('Neumorphism Generator', '新拟态柔光生成器 (Neumorphism)', 'ニューモーフィズム生成')}
               </h3>
 
               {/* Controls */}
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="block text-slate-500 mb-1">基底颜色</label>
+                  <label className="block text-slate-500 mb-1">{tr('Base Color', '基底颜色', 'ベースカラー')}</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
@@ -938,22 +964,22 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                 </div>
 
                 <div>
-                  <label className="block text-slate-500 mb-1">表面质感 (Shape)</label>
+                  <label className="block text-slate-500 mb-1">{tr('Surface Shape', '表面质感 (Shape)', '形状 (Shape)')}</label>
                   <select
                     value={neuShape}
                     onChange={(e) => setNeuShape(e.target.value as any)}
                     className="w-full p-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
                   >
-                    <option value="flat">平滑 (Flat)</option>
-                    <option value="concave">内凹 (Concave)</option>
-                    <option value="convex">微凸 (Convex)</option>
-                    <option value="pressed">下按 (Pressed)</option>
+                    <option value="flat">{tr('Flat', '平滑 (Flat)', 'フラット (Flat)')}</option>
+                    <option value="concave">{tr('Concave', '内凹 (Concave)', '凹面 (Concave)')}</option>
+                    <option value="convex">{tr('Convex', '微凸 (Convex)', '凸面 (Convex)')}</option>
+                    <option value="pressed">{tr('Pressed', '下按 (Pressed)', '押下 (Pressed)')}</option>
                   </select>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-slate-500 mb-1">
-                    <span>投影距离: {neuDistance}px</span>
+                    <span>{tr(`Distance: ${neuDistance}px`, `投影距离: ${neuDistance}px`, `距離: ${neuDistance}px`)}</span>
                   </div>
                   <input
                     type="range"
@@ -967,7 +993,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
 
                 <div>
                   <div className="flex justify-between text-slate-500 mb-1">
-                    <span>模糊柔度: {neuBlur}px</span>
+                    <span>{tr(`Blur: ${neuBlur}px`, `模糊柔度: ${neuBlur}px`, `ぼかし: ${neuBlur}px`)}</span>
                   </div>
                   <input
                     type="range"
@@ -1007,14 +1033,14 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-400 font-mono">样式代码:</span>
+                <span className="text-xs text-slate-400 font-mono">{tr('Style CSS:', '样式代码:', 'CSS コード:')}</span>
                 <Button
                   variant="secondary"
                   size="xs"
-                  onClick={() => copyCode(neuCss, '新拟态 CSS')}
+                  onClick={() => copyCode(neuCss, 'Neumorphism CSS')}
                   leftIcon={<Copy className="w-3.5 h-3.5" />}
                 >
-                  复制新拟态代码
+                  {tr('Copy CSS', '复制新拟态代码', 'CSS をコピー')}
                 </Button>
               </div>
             </div>
@@ -1023,13 +1049,13 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
             <div className="lg:col-span-6 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-4">
               <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                 <Type className="w-4 h-4 text-purple-500" />
-                文字立体与发光阴影 (Text Shadow)
+                {tr('Text Shadow Generator', '文字立体与发光阴影 (Text Shadow)', 'テキストシャドウ生成')}
               </h3>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 <div>
                   <div className="flex justify-between text-slate-500 mb-1">
-                    <span>X 偏移: {textShadowX}px</span>
+                    <span>{tr(`X Offset: ${textShadowX}px`, `X 偏移: ${textShadowX}px`, `X 位置: ${textShadowX}px`)}</span>
                   </div>
                   <input
                     type="range"
@@ -1043,7 +1069,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
 
                 <div>
                   <div className="flex justify-between text-slate-500 mb-1">
-                    <span>Y 偏移: {textShadowY}px</span>
+                    <span>{tr(`Y Offset: ${textShadowY}px`, `Y 偏移: ${textShadowY}px`, `Y 位置: ${textShadowY}px`)}</span>
                   </div>
                   <input
                     type="range"
@@ -1057,7 +1083,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
 
                 <div>
                   <div className="flex justify-between text-slate-500 mb-1">
-                    <span>模糊: {textShadowBlur}px</span>
+                    <span>{tr(`Blur: ${textShadowBlur}px`, `模糊: ${textShadowBlur}px`, `ぼかし: ${textShadowBlur}px`)}</span>
                   </div>
                   <input
                     type="range"
@@ -1080,7 +1106,7 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                 </span>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-xs text-slate-400 font-mono">
                   text-shadow: {textShadowCss};
                 </span>
@@ -1088,11 +1114,11 @@ radial-gradient(circle at 20% 80%, ${meshColors[3]} 0%, transparent 50%)`;
                   variant="primary"
                   size="xs"
                   onClick={() =>
-                    copyCode(`text-shadow: ${textShadowCss};`, 'Text Shadow 代码')
+                    copyCode(`text-shadow: ${textShadowCss};`, 'Text Shadow')
                   }
                   leftIcon={<Copy className="w-3.5 h-3.5" />}
                 >
-                  复制文字阴影代码
+                  {tr('Copy Text Shadow', '复制文字阴影代码', 'シャドウをコピー')}
                 </Button>
               </div>
             </div>

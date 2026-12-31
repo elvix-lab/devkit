@@ -119,7 +119,58 @@ interface CustomSavedTheme {
 }
 
 export const ColorTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr } = useApp();
+
+  const curatedPalettes = useMemo(() => [
+    {
+      name: tr('Geek Emerald', '极客终端 (Geek Emerald)', 'ギーク・エメラルド'),
+      description: tr('Developer terminals & modern dashboards', '终端科技、极客开发者、现代 Dashboard', '開発ツール・モダンダッシュボード'),
+      hex: '#10b981',
+      colors: ['#047857', '#10b981', '#34d399', '#064e3b', '#ecfdf5'],
+    },
+    {
+      name: tr('Obsidian Gold', '曜石琥珀 (Obsidian Gold)', 'オブシディアン・ゴールド'),
+      description: tr('Warm amber, fintech, refined contrast', '暖金、质感金融、尊贵沉稳', 'ウォームゴールド・金融系'),
+      hex: '#f59e0b',
+      colors: ['#b45309', '#f59e0b', '#fbbf24', '#78350f', '#fefce8'],
+    },
+    {
+      name: tr('Crimson Flame', '赤焰霞光 (Crimson Flame)', 'クリムゾン・フレイム'),
+      description: tr('Bold accents & visual highlights', '热情活力、时尚潮流、视觉聚焦点', '鮮やかなアクセント・強調表示'),
+      hex: '#f43f5e',
+      colors: ['#be123c', '#f43f5e', '#fb7185', '#881337', '#fff1f2'],
+    },
+    {
+      name: tr('Deep Navy', '深海理智 (Deep Navy)', 'ディープ・ネイビー'),
+      description: tr('Enterprise SaaS & reliable blue', 'SaaS 商业企业、企业软件标准蓝', 'エンタープライズ SaaS 標準ブルー'),
+      hex: '#3b82f6',
+      colors: ['#1d4ed8', '#3b82f6', '#60a5fa', '#1e3a8a', '#eff6ff'],
+    },
+    {
+      name: tr('Cyber Violet', '暗夜霓虹 (Cyber Violet)', 'サイバー・バイオレット'),
+      description: tr('AI products & futuristic accents', 'Web3、AI 人工智能、未来感霓虹', 'AI・未来的なネオン調'),
+      hex: '#8b5cf6',
+      colors: ['#6d28d9', '#8b5cf6', '#a78bfa', '#4c1d95', '#faf5ff'],
+    },
+    {
+      name: tr('Nordic Slate', '北欧美学 (Nordic Slate)', 'ノルディック・スレート'),
+      description: tr('Minimal neutral grays & slate blue', '极简北欧风、高级黑白灰与岩青', 'ミニマルな北欧モノトーン'),
+      hex: '#64748b',
+      colors: ['#334155', '#64748b', '#94a3b8', '#0f172a', '#f8fafc'],
+    },
+    {
+      name: tr('Kyoto Zen', '京都抹茶 (Kyoto Zen)', '京都抹茶'),
+      description: tr('Calm botanical green & soft contrast', '日系淡雅、自然茶系、护眼舒适', '和モダン・目に優しい自然色'),
+      hex: '#65a30d',
+      colors: ['#3f6212', '#65a30d', '#a3e635', '#1a2e05', '#f7fee7'],
+    },
+    {
+      name: tr('Sunset Horizon', '日落落霞 (Sunset Horizon)', 'サンセット・ホライズン'),
+      description: tr('Warm orange gradients & lifestyle apps', '橙粉渐层、温暖社交、生活消费', '暖色系・ライフスタイル向け'),
+      hex: '#ea580c',
+      colors: ['#c2410c', '#ea580c', '#f97316', '#ffedd5', '#7c2d12'],
+    },
+  ], [tr]);
 
   // Core color state
   const [hexColor, setHexColor] = useState('#10b981');
@@ -143,7 +194,17 @@ export const ColorTool: React.FC = () => {
   const [extractedColors, setExtractedColors] = useState<string[]>([]);
   const [isExtracting, setIsExtracting] = useState(false);
   const [uploadedImagePreview, setUploadedImagePreview] = useState<string | null>(null);
+  const uploadedPreviewUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (uploadedPreviewUrlRef.current) {
+        URL.revokeObjectURL(uploadedPreviewUrlRef.current);
+        uploadedPreviewUrlRef.current = null;
+      }
+    };
+  }, []);
 
   // Custom Local Saved Themes
   const [savedThemes, setSavedThemes] = useState<CustomSavedTheme[]>(() => {
@@ -176,7 +237,7 @@ export const ColorTool: React.FC = () => {
       const prev = history[historyIndex - 1];
       setHistoryIndex(historyIndex - 1);
       setHexColor(prev);
-      showToast(`撤销到: ${prev}`);
+      showToast(tr(`Undo: ${prev}`, `撤销到: ${prev}`, `元に戻しました: ${prev}`));
     }
   };
 
@@ -185,7 +246,7 @@ export const ColorTool: React.FC = () => {
       const next = history[historyIndex + 1];
       setHistoryIndex(historyIndex + 1);
       setHexColor(next);
-      showToast(`重做到: ${next}`);
+      showToast(tr(`Redo: ${next}`, `重做到: ${next}`, `やり直しました: ${next}`));
     }
   };
 
@@ -197,37 +258,42 @@ export const ColorTool: React.FC = () => {
         const result = await eyeDropper.open();
         if (result && result.sRGBHex) {
           updateColor(result.sRGBHex);
-          showToast(`已拾取屏幕颜色: ${result.sRGBHex}`);
+          showToast(tr(`Picked screen color: ${result.sRGBHex}`, `已拾取屏幕颜色: ${result.sRGBHex}`, `画面から色を取得しました: ${result.sRGBHex}`));
         }
       } catch (err: any) {
         if (err?.name !== 'AbortError') {
-          showToast('吸色已取消或发生错误');
+          showToast(tr('Color picking canceled or failed', '吸色已取消或发生错误', 'スポイトがキャンセルされたか失敗しました'));
         }
       }
     } else {
-      showToast('当前浏览器暂不支持原生 EyeDropper API (推荐 Chrome / Edge)');
+      showToast(tr('EyeDropper API is not supported in this browser (try Chrome / Edge)', '当前浏览器暂不支持原生 EyeDropper API (推荐 Chrome / Edge)', 'このブラウザは EyeDropper API に非対応です (Chrome / Edge 推奨)'));
     }
   };
 
   // Handle image upload & color extraction
   const handleImageFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
-      showToast('请上传有效的图片文件 (PNG, JPG, WEBP, SVG)');
+      showToast(tr('Please upload a valid image (PNG, JPG, WEBP, SVG)', '请上传有效的图片文件 (PNG, JPG, WEBP, SVG)', '有効な画像ファイルを選択してください (PNG, JPG, WEBP, SVG)'));
       return;
     }
 
     setIsExtracting(true);
-    setUploadedImagePreview(URL.createObjectURL(file));
+    if (uploadedPreviewUrlRef.current) {
+      URL.revokeObjectURL(uploadedPreviewUrlRef.current);
+    }
+    const nextPreviewUrl = URL.createObjectURL(file);
+    uploadedPreviewUrlRef.current = nextPreviewUrl;
+    setUploadedImagePreview(nextPreviewUrl);
 
     try {
       const colors = await extractPaletteFromImage(file);
       setExtractedColors(colors);
       if (colors.length > 0) {
         updateColor(colors[0]);
-        showToast(`成功从图片提取 ${colors.length} 种主色调！`);
+        showToast(tr(`Extracted ${colors.length} dominant colors`, `成功从图片提取 ${colors.length} 种主色调！`, `画像から ${colors.length} 色を抽出しました`));
       }
     } catch (err) {
-      showToast('提取图片颜色失败，请重试');
+      showToast(tr('Failed to extract colors from image', '提取图片颜色失败，请重试', '画像からの色抽出に失敗しました'));
     } finally {
       setIsExtracting(false);
     }
@@ -235,7 +301,7 @@ export const ColorTool: React.FC = () => {
 
   // Save custom theme to localStorage
   const handleSaveTheme = () => {
-    const name = newThemeName.trim() || `我的主题色 ${savedThemes.length + 1}`;
+    const name = newThemeName.trim() || tr(`My Theme ${savedThemes.length + 1}`, `我的主题色 ${savedThemes.length + 1}`, `マイテーマ ${savedThemes.length + 1}`);
     const newTheme: CustomSavedTheme = {
       id: Date.now().toString(),
       name,
@@ -251,7 +317,7 @@ export const ColorTool: React.FC = () => {
       localStorage.setItem('devkit_custom_palettes', JSON.stringify(updated));
     } catch {}
     setNewThemeName('');
-    showToast(`主题「${name}」已保存到本地！`);
+    showToast(tr(`Saved theme "${name}" locally`, `主题「${name}」已保存到本地！`, `テーマ「${name}」をローカルに保存しました`));
   };
 
   // Delete saved theme
@@ -262,7 +328,7 @@ export const ColorTool: React.FC = () => {
     try {
       localStorage.setItem('devkit_custom_palettes', JSON.stringify(updated));
     } catch {}
-    showToast('已删除该自定义主题');
+    showToast(tr('Deleted custom theme', '已删除该自定义主题', 'カスタムテーマを削除しました'));
   };
 
   // Export saved themes to JSON file
@@ -272,7 +338,7 @@ export const ColorTool: React.FC = () => {
     dlAnchor.setAttribute('href', dataStr);
     dlAnchor.setAttribute('download', 'devkit-palettes.json');
     dlAnchor.click();
-    showToast('已导出本地主题库配置文件');
+    showToast(tr('Exported saved palettes JSON', '已导出本地主题库配置文件', '保存済みパレット JSON を書き出しました'));
   };
 
   // Import themes from JSON
@@ -286,10 +352,10 @@ export const ColorTool: React.FC = () => {
         if (Array.isArray(parsed)) {
           setSavedThemes(parsed);
           localStorage.setItem('devkit_custom_palettes', JSON.stringify(parsed));
-          showToast(`成功导入 ${parsed.length} 个本地主题`);
+          showToast(tr(`Imported ${parsed.length} themes`, `成功导入 ${parsed.length} 个本地主题`, `${parsed.length} 件のテーマを読み込みました`));
         }
       } catch {
-        showToast('导入失败，文件格式不合法');
+        showToast(tr('Import failed: invalid JSON format', '导入失败，文件格式不合法', '読み込みに失敗しました。JSON 形式が不正です'));
       }
     };
     reader.readAsText(file);
@@ -311,14 +377,14 @@ export const ColorTool: React.FC = () => {
   const baseApcaBlack = useMemo(() => getApcaContrast(rgb, [0, 0, 0]), [rgb]);
 
   // Copy helper
-  const copyToClipboard = async (text: string, key: string, label = '已复制到剪贴板') => {
+  const copyToClipboard = async (text: string, key: string, label?: string) => {
     const ok = await copyTextToClipboard(text);
     if (!ok) {
-      showToast('复制失败，请检查剪贴板权限', 'error');
+      showToast(tr('Copy failed, check clipboard permission', '复制失败，请检查剪贴板权限', 'コピーに失敗しました。クリップボード権限を確認してください'), 'error');
       return;
     }
     setCopiedKey(key);
-    showToast(label);
+    showToast(label || tr('Copied to clipboard', '已复制到剪贴板', 'クリップボードにコピーしました'));
     setTimeout(() => setCopiedKey(null), 1800);
   };
 
@@ -331,7 +397,7 @@ export const ColorTool: React.FC = () => {
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`文件 ${filename} 下载中...`);
+    showToast(tr(`Downloading ${filename}...`, `文件 ${filename} 下载中...`, `${filename} をダウンロード中...`));
   };
 
   // Canvas PNG Long Image Export
@@ -344,10 +410,10 @@ export const ColorTool: React.FC = () => {
         a.href = dataUrl;
         a.download = `devkit-palette-${hexColor.replace('#', '')}.png`;
         a.click();
-        showToast('高清色板长图已生成并开始下载！');
+        showToast(tr('High-res palette PNG downloaded', '高清色板长图已生成并开始下载！', '高解像度パレット画像をダウンロードしました'));
       }
     } catch (err) {
-      showToast('生成色板长图失败');
+      showToast(tr('Failed to export palette PNG', '生成色板长图失败', 'パレット画像の生成に失敗しました'));
     } finally {
       setIsExportingCanvas(false);
     }
@@ -418,7 +484,7 @@ export const ColorTool: React.FC = () => {
                   value={hexColor.length === 7 ? hexColor : '#10b981'}
                   onChange={(e) => updateColor(e.target.value)}
                   className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
-                  title="点击打开原生拾色器"
+                  title={tr('Open native color picker', '点击打开原生拾色器', 'カラーピッカーを開く')}
                 />
               </div>
             </div>
@@ -426,7 +492,7 @@ export const ColorTool: React.FC = () => {
             <div className="flex flex-col gap-1 min-w-0">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  主色彩基底 (Base Hex)
+                  {tr('Base Hex Color', '主色彩基底 (Base Hex)', 'ベースカラー (HEX)')}
                 </span>
                 <span className="text-[10px] font-mono text-slate-400">
                   RGB({rgb.join(', ')})
@@ -443,7 +509,7 @@ export const ColorTool: React.FC = () => {
                 <button
                   onClick={handleEyeDropper}
                   className="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors shrink-0 cursor-pointer"
-                  title="EyeDropper 屏幕吸色"
+                  title={tr('EyeDropper screen picker', 'EyeDropper 屏幕吸色', 'EyeDropper 画面スポイト')}
                 >
                   <Pipette className="w-4 h-4 text-[var(--primary)]" />
                 </button>
@@ -453,7 +519,7 @@ export const ColorTool: React.FC = () => {
                     updateColor(randomHex);
                   }}
                   className="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors shrink-0 cursor-pointer"
-                  title="随机色彩推演"
+                  title={tr('Random color', '随机色彩推演', 'ランダムカラー')}
                 >
                   <RefreshCw className="w-4 h-4 text-slate-500" />
                 </button>
@@ -469,7 +535,7 @@ export const ColorTool: React.FC = () => {
                 onClick={undo}
                 disabled={historyIndex <= 0}
                 className="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0 cursor-pointer"
-                title="撤销 (Undo)"
+                title={tr('Undo', '撤销 (Undo)', '元に戻す (Undo)')}
               >
                 <Undo2 className="w-4 h-4" />
               </button>
@@ -477,7 +543,7 @@ export const ColorTool: React.FC = () => {
                 onClick={redo}
                 disabled={historyIndex >= history.length - 1}
                 className="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0 cursor-pointer"
-                title="重做 (Redo)"
+                title={tr('Redo', '重做 (Redo)', 'やり直す (Redo)')}
               >
                 <Redo2 className="w-4 h-4" />
               </button>
@@ -487,18 +553,18 @@ export const ColorTool: React.FC = () => {
             <div className="h-9 flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/60 px-3 rounded-xl border border-slate-200 dark:border-slate-700/60 shrink-0">
               <Eye className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span className="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
-                色盲模拟:
+                {tr('Vision:', '色盲模拟:', '色覚模拟:')}
               </span>
               <select
                 value={colorBlindness}
                 onChange={(e) => setColorBlindness(e.target.value as ColorBlindnessType)}
                 className="bg-transparent text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
               >
-                <option value="normal" className="dark:bg-slate-900">正常视觉 (Normal)</option>
-                <option value="protanopia" className="dark:bg-slate-900">红色盲 (Protanopia)</option>
-                <option value="deuteranopia" className="dark:bg-slate-900">绿色盲 (Deuteranopia)</option>
-                <option value="tritanopia" className="dark:bg-slate-900">蓝色盲 (Tritanopia)</option>
-                <option value="achromatopsia" className="dark:bg-slate-900">全色盲 (Achromatopsia)</option>
+                <option value="normal" className="dark:bg-slate-900">{tr('Normal', '正常视觉 (Normal)', '標準視覚 (Normal)')}</option>
+                <option value="protanopia" className="dark:bg-slate-900">{tr('Protanopia', '红色盲 (Protanopia)', '1型色覚 (Protanopia)')}</option>
+                <option value="deuteranopia" className="dark:bg-slate-900">{tr('Deuteranopia', '绿色盲 (Deuteranopia)', '2型色覚 (Deuteranopia)')}</option>
+                <option value="tritanopia" className="dark:bg-slate-900">{tr('Tritanopia', '蓝色盲 (Tritanopia)', '3型色覚 (Tritanopia)')}</option>
+                <option value="achromatopsia" className="dark:bg-slate-900">{tr('Achromatopsia', '全色盲 (Achromatopsia)', '全色盲 (Achromatopsia)')}</option>
               </select>
             </div>
 
@@ -511,7 +577,7 @@ export const ColorTool: React.FC = () => {
               leftIcon={<Download className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />}
               className="h-9 px-3 text-xs font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
             >
-              {isExportingCanvas ? '渲染长图中...' : '导出长图'}
+              {isExportingCanvas ? tr('Rendering PNG...', '渲染长图中...', 'PNG生成中...') : tr('Export PNG', '导出长图', 'PNG書き出し')}
             </Button>
           </div>
         </div>
@@ -519,12 +585,12 @@ export const ColorTool: React.FC = () => {
         {/* Studio Sub-Navigation Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200 dark:border-slate-800 no-scrollbar">
           {[
-            { id: 'matrix', label: '色彩矩阵与色阶推演', icon: Sliders },
-            { id: 'sandbox', label: 'UI 组件实时沙盒', icon: Sparkles },
-            { id: 'contrast', label: 'WCAG / APCA 对比度', icon: Eye },
-            { id: 'export', label: '多格式导出与长图', icon: Code2 },
-            { id: 'extractor', label: '图片智能吸色', icon: ImageIcon },
-            { id: 'presets', label: '设计系统预设 & 收藏', icon: Bookmark },
+            { id: 'matrix', label: tr('Color Scale Matrix', '色彩矩阵与色阶推演', 'カラースケール'), icon: Sliders },
+            { id: 'sandbox', label: tr('UI Live Sandbox', 'UI 组件实时沙盒', 'UI プレビュー'), icon: Sparkles },
+            { id: 'contrast', label: tr('WCAG / APCA Contrast', 'WCAG / APCA 对比度', 'コントラスト検証'), icon: Eye },
+            { id: 'export', label: tr('Export Tokens & PNG', '多格式导出与长图', 'エクスポート'), icon: Code2 },
+            { id: 'extractor', label: tr('Image Color Extractor', '图片智能吸色', '画像から色抽出'), icon: ImageIcon },
+            { id: 'presets', label: tr('Presets & Saved', '设计系统预设 & 收藏', 'プリセット & 保存'), icon: Bookmark },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -554,13 +620,13 @@ export const ColorTool: React.FC = () => {
               {/* Algorithm Switcher */}
               <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
-                  色彩推演算法:
+                  {tr('Algorithm:', '色彩推演算法:', '生成アルゴリズム:')}
                 </span>
                 <div className="flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200 dark:border-slate-700/60">
                   {[
-                    { id: 'oklch', label: 'OKLCH 均匀视觉感知' },
-                    { id: 'cielab', label: 'CIELAB 渐变' },
-                    { id: 'rgb', label: 'RGB 线性插值' },
+                    { id: 'oklch', label: tr('OKLCH Perceptual', 'OKLCH 均匀视觉感知', 'OKLCH 均等知覚') },
+                    { id: 'cielab', label: tr('CIELAB Gradient', 'CIELAB 渐变', 'CIELAB グラデ') },
+                    { id: 'rgb', label: tr('RGB Linear', 'RGB 线性插值', 'RGB 線形補間') },
                   ].map((algo) => (
                     <button
                       key={algo.id}
@@ -580,7 +646,7 @@ export const ColorTool: React.FC = () => {
               {/* Dynamic Step Count Slider (5 - 12) */}
               <div className="flex items-center gap-3">
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
-                  色阶步长 ({stepCount} 级):
+                  {tr(`Steps (${stepCount}):`, `色阶步长 (${stepCount} 级):`, `ステップ数 (${stepCount}):`)}
                 </span>
                 <input
                   type="range"
@@ -601,10 +667,10 @@ export const ColorTool: React.FC = () => {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                   <Layers className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                  <span>生成的色阶矩阵 (点击复制 HEX / 双击设为主色)</span>
+                  <span>{tr('Generated scale (click to copy HEX, double-click to set base)', '生成的色阶矩阵 (点击复制 HEX / 双击设为主色)', '生成スケール (クリックでコピー / ダブルクリックで基準色)')}</span>
                 </h3>
                 <span className="text-xs text-slate-400">
-                  当前算法: {algorithm.toUpperCase()}
+                  {tr('Algorithm:', '当前算法:', 'アルゴリズム:')} {algorithm.toUpperCase()}
                 </span>
               </div>
 
@@ -617,10 +683,10 @@ export const ColorTool: React.FC = () => {
                   return (
                     <div
                       key={step.step}
-                      onClick={() => copyToClipboard(step.hex, step.hex, `已复制色阶 ${step.step}: ${step.hex}`)}
+                      onClick={() => copyToClipboard(step.hex, step.hex, tr(`Copied step ${step.step}: ${step.hex}`, `已复制色阶 ${step.step}: ${step.hex}`, `ステップ ${step.step} をコピー: ${step.hex}`))}
                       onDoubleClick={() => {
                         updateColor(step.hex);
-                        showToast(`已将色阶 ${step.step} (${step.hex}) 设为主色`);
+                        showToast(tr(`Set step ${step.step} (${step.hex}) as base`, `已将色阶 ${step.step} (${step.hex}) 设为主色`, `ステップ ${step.step} (${step.hex}) をベース色に設定しました`));
                       }}
                       className={`relative group rounded-xl p-3 flex flex-col justify-between gap-3 cursor-pointer transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-200 hover:-translate-y-1 hover:shadow-md border border-black/5 ${
                         step.isBase ? 'ring-2 ring-[var(--primary)] ring-offset-2 dark:ring-offset-slate-950' : ''
@@ -639,7 +705,7 @@ export const ColorTool: React.FC = () => {
                           <span
                             className="w-2 h-2 rounded-full ring-2 ring-white"
                             style={{ backgroundColor: textColor }}
-                            title="当前基准主色"
+                            title={tr('Current base color', '当前基准主色', '現在のベース色')}
                           />
                         )}
                       </div>
@@ -672,16 +738,16 @@ export const ColorTool: React.FC = () => {
               <div className="lg:col-span-5 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col gap-4">
                 <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                   <FileCode className="w-4 h-4 text-cyan-500 shrink-0" />
-                  <span>语义化 Token 规则配置</span>
+                  <span>{tr('Semantic Token Config', '语义化 Token 规则配置', 'セマンティック Token 設定')}</span>
                 </h3>
 
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  为设计系统定制色彩变量前缀，系统将自动映射并实时渲染完整的 CSS 变量结构树。
+                  {tr('Customize the CSS custom property prefix to preview the generated variable tree in real time.', '为设计系统定制色彩变量前缀，系统将自动映射并实时渲染完整的 CSS 变量结构树。', 'デザインシステム用の CSS 変数プレフィックスを設定すると、変数ツリーをリアルタイムに生成します。')}
                 </p>
 
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Token 前缀 (CSS Custom Property Prefix)
+                    {tr('CSS Custom Property Prefix', 'Token 前缀 (CSS Custom Property Prefix)', 'Token プレフィックス (CSS 変数)')}
                   </label>
                   <input
                     type="text"
@@ -726,17 +792,17 @@ export const ColorTool: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <Code2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     <span className="text-xs font-semibold text-slate-300">
-                      实时生成 CSS 变量树 (:root)
+                      {tr('Live CSS Variable Tree (:root)', '实时生成 CSS 变量树 (:root)', 'CSS 変数ツリー (:root)')}
                     </span>
                   </div>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => copyToClipboard(exportCssVariables(colorSteps, tokenPrefix), 'css-tree', '已复制 CSS 变量树代码')}
+                    onClick={() => copyToClipboard(exportCssVariables(colorSteps, tokenPrefix), 'css-tree', tr('Copied CSS variables', '已复制 CSS 变量树代码', 'CSS 変数をコピーしました'))}
                     className="h-7 text-xs bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700"
                   >
                     {copiedKey === 'css-tree' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>复制变量树</span>
+                    <span>{tr('Copy CSS', '复制变量树', 'コピー')}</span>
                   </Button>
                 </div>
 
@@ -756,7 +822,7 @@ export const ColorTool: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[var(--primary)] shrink-0" />
                 <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  微型组件实时沙盒 (随调色板实时联动改变)
+                  {tr('Live Component Sandbox (synced with palette)', '微型组件实时沙盒 (随调色板实时联动改变)', 'UI コンポーネントライブプレビュー')}
                 </span>
               </div>
 
@@ -771,7 +837,7 @@ export const ColorTool: React.FC = () => {
                   }`}
                 >
                   <Sun className="w-3.5 h-3.5 text-amber-500" />
-                  <span>浅色预览</span>
+                  <span>{tr('Light', '浅色预览', 'ライト')}</span>
                 </button>
                 <button
                   onClick={() => setSandboxDark(true)}
@@ -782,7 +848,7 @@ export const ColorTool: React.FC = () => {
                   }`}
                 >
                   <Moon className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>深色预览</span>
+                  <span>{tr('Dark', '深色预览', 'ダーク')}</span>
                 </button>
               </div>
             </div>
@@ -798,7 +864,7 @@ export const ColorTool: React.FC = () => {
               {/* Row 1: Interactive Buttons & Badges */}
               <div className="flex flex-col gap-3">
                 <span className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
-                  1. 按钮与操作组件 (Buttons & Chips)
+                  {tr('1. Buttons & Badges', '1. 按钮与操作组件 (Buttons & Chips)', '1. ボタン & バッジ')}
                 </span>
                 <div className="flex items-center gap-3 flex-wrap">
                   {/* Primary Solid Button */}
@@ -806,7 +872,7 @@ export const ColorTool: React.FC = () => {
                     className="px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:opacity-95 active:scale-95"
                     style={{ backgroundColor: colorSteps[Math.floor(colorSteps.length / 2)]?.hex || hexColor }}
                   >
-                    主实心按钮 (Primary)
+                    {tr('Primary Button', '主实心按钮 (Primary)', 'プライマリボタン')}
                   </button>
 
                   {/* Outline Button */}
@@ -817,7 +883,7 @@ export const ColorTool: React.FC = () => {
                       color: colorSteps[Math.floor(colorSteps.length / 2)]?.hex || hexColor,
                     }}
                   >
-                    线框次按钮 (Outline)
+                    {tr('Outline Button', '线框次按钮 (Outline)', 'アウトライン')}
                   </button>
 
                   {/* Subtle Soft Button */}
@@ -828,7 +894,7 @@ export const ColorTool: React.FC = () => {
                       color: colorSteps[Math.floor(colorSteps.length / 2)]?.hex || hexColor,
                     }}
                   >
-                    浅色弱按钮 (Subtle)
+                    {tr('Subtle Button', '浅色弱按钮 (Subtle)', 'サブボタン')}
                   </button>
 
                   {/* Status Badges */}
@@ -839,7 +905,7 @@ export const ColorTool: React.FC = () => {
                       color: colorSteps[Math.floor(colorSteps.length / 2)]?.hex || hexColor,
                     }}
                   >
-                    ● 服务运行中
+                    {tr('● Operational', '● 服务运行中', '● 稼働中')}
                   </span>
                   <span
                     className="px-3 py-1 rounded-full text-[11px] font-semibold text-white"
@@ -847,7 +913,7 @@ export const ColorTool: React.FC = () => {
                       backgroundColor: colorSteps[Math.min(colorSteps.length - 1, 7)]?.hex || hexColor,
                     }}
                   >
-                    PRO 开发者
+                    {tr('PRO Developer', 'PRO 开发者', 'PRO 開発者')}
                   </span>
                 </div>
               </div>
@@ -855,12 +921,12 @@ export const ColorTool: React.FC = () => {
               {/* Row 2: Form Input & Switches */}
               <div className="flex flex-col gap-3">
                 <span className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
-                  2. 输入框与表单聚焦状态 (Inputs & Form Controls)
+                  {tr('2. Inputs & Focus States', '2. 输入框与表单聚焦状态 (Inputs & Form Controls)', '2. 入力フォーム & フォーカス')}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-medium text-slate-500">
-                      电子邮箱地址 (聚焦预览)
+                      {tr('Email address (focused)', '电子邮箱地址 (聚焦预览)', 'メールアドレス (フォーカス)')}
                     </label>
                     <input
                       type="text"
@@ -879,7 +945,7 @@ export const ColorTool: React.FC = () => {
 
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-medium text-slate-500">
-                      组织 API Token
+                      {tr('Organization API Token', '组织 API Token', '組織 API Token')}
                     </label>
                     <input
                       type="password"
@@ -900,7 +966,7 @@ export const ColorTool: React.FC = () => {
                       >
                         <div className="w-5 h-5 rounded-full bg-white shadow-xs transform translate-x-5 transition-transform" />
                       </div>
-                      <span className="text-xs font-medium">启用实时云端同步</span>
+                      <span className="text-xs font-medium">{tr('Enable live cloud sync', '启用实时云端同步', 'クラウド同期を有効化')}</span>
                     </div>
                   </div>
                 </div>
@@ -909,7 +975,7 @@ export const ColorTool: React.FC = () => {
               {/* Row 3: Product Dashboard Metric Card */}
               <div className="flex flex-col gap-3">
                 <span className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
-                  3. 数据展示卡片 (Dashboard Metric Card)
+                  {tr('3. Dashboard Metric Card', '3. 数据展示卡片 (Dashboard Metric Card)', '3. ダッシュボードカード')}
                 </span>
                 <div
                   className={`p-6 rounded-2xl border shadow-sm flex flex-col gap-5 ${
@@ -925,7 +991,7 @@ export const ColorTool: React.FC = () => {
                         DK
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold">API 调用集群与系统健康度</h4>
+                        <h4 className="text-sm font-bold">{tr('API Cluster & Service Health', 'API 调用集群与系统健康度', 'API クラスター稼働状況')}</h4>
                         <p className="text-xs text-slate-400">Node Cluster: AP-Northeast-1</p>
                       </div>
                     </div>
@@ -936,14 +1002,14 @@ export const ColorTool: React.FC = () => {
                         color: hexColor,
                       }}
                     >
-                      99.98% 正常率
+                      {tr('99.98% Uptime', '99.98% 正常率', '99.98% 稼働率')}
                     </span>
                   </div>
 
                   {/* Metric Progress Bar */}
                   <div className="flex flex-col gap-2">
                     <div className="flex justify-between text-xs font-semibold">
-                      <span className="text-slate-400">计算节点资源利用率</span>
+                      <span className="text-slate-400">{tr('Compute node utilization', '计算节点资源利用率', 'ノード使用率')}</span>
                       <span className="font-mono" style={{ color: hexColor }}>
                         86.4%
                       </span>
@@ -971,10 +1037,10 @@ export const ColorTool: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col gap-4">
               <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                 <Eye className="w-4 h-4 text-amber-500 shrink-0" />
-                <span>WCAG 2.1 与 APCA (高级视觉感知) 对比度深度评测</span>
+                <span>{tr('WCAG 2.1 & APCA Contrast Evaluation', 'WCAG 2.1 与 APCA (高级视觉感知) 对比度深度评测', 'WCAG 2.1 / APCA コントラスト評価')}</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                实时评估主色调与纯白 (#FFFFFF) 及深黑 (#020617) 的对比度比值与 APCA Lc 视敏度得分。
+                {tr('Evaluate contrast ratios and APCA Lc scores against pure white (#FFFFFF) and dark slate (#020617).', '实时评估主色调与纯白 (#FFFFFF) 及深黑 (#020617) 的对比度比值与 APCA Lc 视敏度得分。', '白 (#FFFFFF) と黒 (#020617) に対するコントラスト比と APCA Lc スコアをリアルタイム判定します。')}
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -984,18 +1050,18 @@ export const ColorTool: React.FC = () => {
                     className="p-4 rounded-xl text-center font-bold text-base shadow-xs border border-slate-100"
                     style={{ backgroundColor: '#ffffff', color: hexColor }}
                   >
-                    White Background Preview
+                    {tr('White Background Preview', '白底预览文本', '白背景プレビュー')}
                   </div>
 
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <span className="text-xs font-medium text-slate-500">WCAG 2.1 对比度:</span>
+                    <span className="text-xs font-medium text-slate-500">{tr('WCAG 2.1 Ratio:', 'WCAG 2.1 对比度:', 'WCAG 2.1 比:')}</span>
                     <span className="font-mono font-bold text-lg text-slate-900">
                       {baseContrastWhite} : 1
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <span className="text-xs font-medium text-slate-500">APCA Lc 得分:</span>
+                    <span className="text-xs font-medium text-slate-500">{tr('APCA Lc Score:', 'APCA Lc 得分:', 'APCA Lc スコア:')}</span>
                     <span className="font-mono font-bold text-sm text-slate-800">
                       {baseApcaWhite} Lc
                     </span>
@@ -1003,38 +1069,38 @@ export const ColorTool: React.FC = () => {
 
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-600">常规正文 (16px / AA 4.5:1):</span>
+                      <span className="text-slate-600">{tr('Body text (16px / AA 4.5:1):', '常规正文 (16px / AA 4.5:1):', '本文 (16px / AA 4.5:1):')}</span>
                       {baseContrastWhite >= 4.5 ? (
                         <span className="text-emerald-600 font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> 达标 Pass
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {tr('Pass', '达标 Pass', '合格 Pass')}
                         </span>
                       ) : (
                         <span className="text-rose-500 font-bold flex items-center gap-1">
-                          <XCircle className="w-3.5 h-3.5" /> 未达标 Fail
+                          <XCircle className="w-3.5 h-3.5" /> {tr('Fail', '未达标 Fail', '不合格 Fail')}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-600">大号标题 (18pt+ / AA 3.0:1):</span>
+                      <span className="text-slate-600">{tr('Large text (18pt+ / AA 3.0:1):', '大号标题 (18pt+ / AA 3.0:1):', '大文字 (18pt+ / AA 3.0:1):')}</span>
                       {baseContrastWhite >= 3.0 ? (
                         <span className="text-emerald-600 font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> 达标 Pass
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {tr('Pass', '达标 Pass', '合格 Pass')}
                         </span>
                       ) : (
                         <span className="text-rose-500 font-bold flex items-center gap-1">
-                          <XCircle className="w-3.5 h-3.5" /> 未达标 Fail
+                          <XCircle className="w-3.5 h-3.5" /> {tr('Fail', '未达标 Fail', '不合格 Fail')}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-600">最高标准 (AAA 7.0:1):</span>
+                      <span className="text-slate-600">{tr('Enhanced (AAA 7.0:1):', '最高标准 (AAA 7.0:1):', '最高基準 (AAA 7.0:1):')}</span>
                       {baseContrastWhite >= 7.0 ? (
                         <span className="text-emerald-600 font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> AAA 优秀
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {tr('AAA Pass', 'AAA 优秀', 'AAA 合格')}
                         </span>
                       ) : (
                         <span className="text-amber-600 font-medium flex items-center gap-1">
-                          未达 AAA
+                          {tr('Below AAA', '未达 AAA', 'AAA 未達')}
                         </span>
                       )}
                     </div>
@@ -1047,18 +1113,18 @@ export const ColorTool: React.FC = () => {
                     className="p-4 rounded-xl text-center font-bold text-base shadow-xs border border-slate-800"
                     style={{ backgroundColor: '#020617', color: hexColor }}
                   >
-                    Dark Background Preview
+                    {tr('Dark Background Preview', '黑底预览文本', '黒背景プレビュー')}
                   </div>
 
                   <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-xs font-medium text-slate-400">WCAG 2.1 对比度:</span>
+                    <span className="text-xs font-medium text-slate-400">{tr('WCAG 2.1 Ratio:', 'WCAG 2.1 对比度:', 'WCAG 2.1 比:')}</span>
                     <span className="font-mono font-bold text-lg text-white">
                       {baseContrastBlack} : 1
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-xs font-medium text-slate-400">APCA Lc 得分:</span>
+                    <span className="text-xs font-medium text-slate-400">{tr('APCA Lc Score:', 'APCA Lc 得分:', 'APCA Lc スコア:')}</span>
                     <span className="font-mono font-bold text-sm text-slate-200">
                       {baseApcaBlack} Lc
                     </span>
@@ -1066,38 +1132,38 @@ export const ColorTool: React.FC = () => {
 
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-400">常规正文 (16px / AA 4.5:1):</span>
+                      <span className="text-slate-400">{tr('Body text (16px / AA 4.5:1):', '常规正文 (16px / AA 4.5:1):', '本文 (16px / AA 4.5:1):')}</span>
                       {baseContrastBlack >= 4.5 ? (
                         <span className="text-emerald-400 font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> 达标 Pass
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {tr('Pass', '达标 Pass', '合格 Pass')}
                         </span>
                       ) : (
                         <span className="text-rose-400 font-bold flex items-center gap-1">
-                          <XCircle className="w-3.5 h-3.5" /> 未达标 Fail
+                          <XCircle className="w-3.5 h-3.5" /> {tr('Fail', '未达标 Fail', '不合格 Fail')}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-400">大号标题 (18pt+ / AA 3.0:1):</span>
+                      <span className="text-slate-400">{tr('Large text (18pt+ / AA 3.0:1):', '大号标题 (18pt+ / AA 3.0:1):', '大文字 (18pt+ / AA 3.0:1):')}</span>
                       {baseContrastBlack >= 3.0 ? (
                         <span className="text-emerald-400 font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> 达标 Pass
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {tr('Pass', '达标 Pass', '合格 Pass')}
                         </span>
                       ) : (
                         <span className="text-rose-400 font-bold flex items-center gap-1">
-                          <XCircle className="w-3.5 h-3.5" /> 未达标 Fail
+                          <XCircle className="w-3.5 h-3.5" /> {tr('Fail', '未达标 Fail', '不合格 Fail')}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-400">最高标准 (AAA 7.0:1):</span>
+                      <span className="text-slate-400">{tr('Enhanced (AAA 7.0:1):', '最高标准 (AAA 7.0:1):', '最高基準 (AAA 7.0:1):')}</span>
                       {baseContrastBlack >= 7.0 ? (
                         <span className="text-emerald-400 font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> AAA 优秀
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {tr('AAA Pass', 'AAA 优秀', 'AAA 合格')}
                         </span>
                       ) : (
                         <span className="text-amber-400 font-medium flex items-center gap-1">
-                          未达 AAA
+                          {tr('Below AAA', '未达 AAA', 'AAA 未達')}
                         </span>
                       )}
                     </div>
@@ -1109,19 +1175,19 @@ export const ColorTool: React.FC = () => {
             {/* Whole Palette Steps Contrast Matrix Table */}
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col gap-4">
               <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                各色阶在白底与黑底上的可读性速查表
+                {tr('Readability matrix across light & dark surfaces', '各色阶在白底与黑底上的可读性速查表', '白背景・黒背景の可読性マトリクス')}
               </h4>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400">
-                      <th className="py-2.5 px-3">色阶</th>
-                      <th className="py-2.5 px-3">色块</th>
+                      <th className="py-2.5 px-3">{tr('Step', '色阶', 'ステップ')}</th>
+                      <th className="py-2.5 px-3">{tr('Swatch', '色块', '色見本')}</th>
                       <th className="py-2.5 px-3 font-mono">HEX</th>
-                      <th className="py-2.5 px-3">白底对比度</th>
-                      <th className="py-2.5 px-3">黑底对比度</th>
-                      <th className="py-2.5 px-3">正文推荐背景</th>
+                      <th className="py-2.5 px-3">{tr('On White', '白底对比度', '白背景比')}</th>
+                      <th className="py-2.5 px-3">{tr('On Black', '黑底对比度', '黒背景比')}</th>
+                      <th className="py-2.5 px-3">{tr('Recommended Surface', '正文推荐背景', '推奨背景')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -1163,11 +1229,11 @@ export const ColorTool: React.FC = () => {
                         </td>
                         <td className="py-2 px-3">
                           {step.contrastOnWhite >= 4.5 ? (
-                            <Badge variant="default" size="sm">适合白底/浅色背景</Badge>
+                            <Badge variant="default" size="sm">{tr('Light surface', '适合白底/浅色背景', '白/ライト背景向け')}</Badge>
                           ) : step.contrastOnBlack >= 4.5 ? (
-                            <Badge variant="info" size="sm">适合黑底/深色背景</Badge>
+                            <Badge variant="info" size="sm">{tr('Dark surface', '适合黑底/深色背景', '黒/ダーク背景向け')}</Badge>
                           ) : (
-                            <span className="text-amber-500 font-medium">适合大图标或装饰</span>
+                            <span className="text-amber-500 font-medium">{tr('Large icons / accents', '适合大图标或装饰', 'アイコン・装飾向け')}</span>
                           )}
                         </td>
                       </tr>
@@ -1187,10 +1253,10 @@ export const ColorTool: React.FC = () => {
                 <div>
                   <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                     <Code2 className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span>纯浏览器端代码与设计文件导出</span>
+                    <span>{tr('Client-side code & design token export', '纯浏览器端代码与设计文件导出', 'ローカル完結のコード & トークン書き出し')}</span>
                   </h3>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    基于客户端安全计算，无需上传任何数据到服务器。
+                    {tr('All calculations run locally without uploading any data.', '基于客户端安全计算，无需上传任何数据到服务器。', 'すべてブラウザ内で処理され、データは送信されません。')}
                   </p>
                 </div>
 
@@ -1203,7 +1269,7 @@ export const ColorTool: React.FC = () => {
                     leftIcon={<Download className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />}
                     className="text-xs font-medium whitespace-nowrap shrink-0"
                   >
-                    导出高清 PNG 长图
+                    {tr('Export PNG Sheet', '导出高清 PNG 长图', 'PNG シート書き出し')}
                   </Button>
                   <Button
                     variant="outline"
@@ -1215,7 +1281,7 @@ export const ColorTool: React.FC = () => {
                     leftIcon={<Download className="w-3.5 h-3.5 text-cyan-500 shrink-0" />}
                     className="text-xs font-medium whitespace-nowrap shrink-0"
                   >
-                    下载 SVG 色板
+                    {tr('Download SVG Palette', '下载 SVG 色板', 'SVG パレット保存')}
                   </Button>
                 </div>
               </div>
@@ -1252,7 +1318,7 @@ export const ColorTool: React.FC = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => copyToClipboard(exportCode, 'export-code', '已复制代码')}
+                    onClick={() => copyToClipboard(exportCode, 'export-code', tr('Copied code', '已复制代码', 'コードをコピーしました'))}
                     className="h-8 text-xs bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700"
                   >
                     {copiedKey === 'export-code' ? (
@@ -1260,7 +1326,7 @@ export const ColorTool: React.FC = () => {
                     ) : (
                       <Copy className="w-3.5 h-3.5" />
                     )}
-                    <span>复制代码</span>
+                    <span>{tr('Copy', '复制代码', 'コピー')}</span>
                   </Button>
                   <Button
                     variant="outline"
@@ -1272,7 +1338,7 @@ export const ColorTool: React.FC = () => {
                     className="h-8 text-xs bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>下载文件</span>
+                    <span>{tr('Download', '下载文件', '保存')}</span>
                   </Button>
                 </div>
 
@@ -1290,10 +1356,10 @@ export const ColorTool: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col gap-4">
               <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-purple-500 shrink-0" />
-                <span>纯前端 Canvas 图像智能吸色 (Image Extractor)</span>
+                <span>{tr('Canvas Image Color Extractor', '纯前端 Canvas 图像智能吸色 (Image Extractor)', '画像からドミナントカラー抽出')}</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                支持上传或拖拽任意本地图片，纯浏览器离线进行色彩量化算法聚类，秒级提取主色调并生成全套色阶。
+                {tr('Upload or drop any local image to extract dominant colors offline via color quantization.', '支持上传或拖拽任意本地图片，纯浏览器离线进行色彩量化算法聚类，秒级提取主色调并生成全套色阶。', 'ローカル画像を読み込むと、ブラウザ内で代表色を抽出しスケールを生成します。')}
               </p>
 
               {/* Drag & Drop Area */}
@@ -1322,10 +1388,10 @@ export const ColorTool: React.FC = () => {
                 </div>
                 <div className="text-center">
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    点击选择图片或直接拖拽图片至此处
+                    {tr('Click to choose or drag an image here', '点击选择图片或直接拖拽图片至此处', 'クリックして選択、または画像をドロップ')}
                   </span>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    支持 PNG, JPG, WEBP, SVG（完全本地处理，绝不上传服务器）
+                    {tr('Supports PNG, JPG, WEBP, SVG (100% local, never uploaded)', '支持 PNG, JPG, WEBP, SVG（完全本地处理，绝不上传服务器）', 'PNG, JPG, WEBP, SVG 対応（完全ローカル処理）')}
                   </p>
                 </div>
               </div>
@@ -1334,16 +1400,16 @@ export const ColorTool: React.FC = () => {
               {isExtracting ? (
                 <div className="py-8 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
                   <RefreshCw className="w-4 h-4 animate-spin text-[var(--primary)]" />
-                  <span>正在使用 Canvas 量化采样主色调...</span>
+                  <span>{tr('Extracting dominant colors...', '正在使用 Canvas 量化采样主色调...', '代表色を抽出中...')}</span>
                 </div>
               ) : extractedColors.length > 0 ? (
                 <div className="flex flex-col gap-3 pt-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                      提取到的主色调 ({extractedColors.length} 种): 点击设为基准主色
+                      {tr(`Extracted colors (${extractedColors.length}): click to set as base`, `提取到的主色调 (${extractedColors.length} 种): 点击设为基准主色`, `抽出カラー (${extractedColors.length} 色): クリックでベース色に設定`)}
                     </span>
                     <span className="text-[11px] text-slate-400">
-                      点击即可应用并重新生成色阶
+                      {tr('Updates the entire scale instantly', '点击即可应用并重新生成色阶', 'クリックで即座にスケールを再生成')}
                     </span>
                   </div>
 
@@ -1353,7 +1419,7 @@ export const ColorTool: React.FC = () => {
                         key={idx}
                         onClick={() => {
                           updateColor(col);
-                          showToast(`已应用提取色彩: ${col}`);
+                          showToast(tr(`Applied extracted color: ${col}`, `已应用提取色彩: ${col}`, `抽出色を適用しました: ${col}`));
                         }}
                         className="group flex flex-col gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 cursor-pointer hover:border-[var(--primary)] hover:shadow-sm transition-[transform,background-color,border-color,color,box-shadow,opacity]"
                       >
@@ -1377,7 +1443,7 @@ export const ColorTool: React.FC = () => {
                         className="w-16 h-12 rounded-lg object-cover border border-slate-300 dark:border-slate-600 shrink-0"
                       />
                       <div className="text-xs text-slate-500 dark:text-slate-400">
-                        采样源图片已就绪。点击任意提取出的主色调色块，即可即时驱动全站色阶推演与沙盒测试！
+                        {tr('Source image ready. Click any swatch above to drive the scale and live preview.', '采样源图片已就绪。点击任意提取出的主色调色块，即可即时驱动全站色阶推演与沙盒测试！', '抽出色をクリックして、スケールとプレビューに反映できます。')}
                       </div>
                     </div>
                   )}
@@ -1396,10 +1462,10 @@ export const ColorTool: React.FC = () => {
                 <div>
                   <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                     <Bookmark className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span>本地自定义收藏夹 (LocalStorage 本地持久化)</span>
+                    <span>{tr('Saved Palettes (Local Storage)', '本地自定义收藏夹 (LocalStorage 本地持久化)', '保存済みパレット (ローカル)')}</span>
                   </h3>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    保存的配色方案仅存储在您的浏览器本地，支持随时一键导出与导入复用。
+                    {tr('Saved themes stay in your browser. Export or import JSON anytime.', '保存的配色方案仅存储在您的浏览器本地，支持随时一键导出与导入复用。', '保存した配色はブラウザ内のみに保存され、JSON で入出力できます。')}
                   </p>
                 </div>
 
@@ -1412,7 +1478,7 @@ export const ColorTool: React.FC = () => {
                     leftIcon={<Share2 className="w-3.5 h-3.5 text-blue-500 shrink-0" />}
                     className="text-xs whitespace-nowrap shrink-0"
                   >
-                    导出 JSON
+                    {tr('Export JSON', '导出 JSON', 'JSON 書き出し')}
                   </Button>
                   <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer transition-colors">
                     <input
@@ -1422,7 +1488,7 @@ export const ColorTool: React.FC = () => {
                       className="hidden"
                     />
                     <Upload className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
-                    <span>导入 JSON</span>
+                    <span>{tr('Import JSON', '导入 JSON', 'JSON 読み込み')}</span>
                   </label>
                 </div>
               </div>
@@ -1433,7 +1499,7 @@ export const ColorTool: React.FC = () => {
                   type="text"
                   value={newThemeName}
                   onChange={(e) => setNewThemeName(e.target.value)}
-                  placeholder="输入主题名称 (如: 极简极客蓝)"
+                  placeholder={tr('Theme name (e.g. Minimal Slate)', '输入主题名称 (如: 极简极客蓝)', 'テーマ名 (例: ミニマルブルー)')}
                   className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
                 />
                 <Button
@@ -1442,7 +1508,7 @@ export const ColorTool: React.FC = () => {
                   className="gap-1.5 text-xs whitespace-nowrap shrink-0"
                 >
                   <Bookmark className="w-3.5 h-3.5" />
-                  <span>保存当前调色方案</span>
+                  <span>{tr('Save Palette', '保存当前调色方案', 'パレットを保存')}</span>
                 </Button>
               </div>
 
@@ -1457,7 +1523,7 @@ export const ColorTool: React.FC = () => {
                         setAlgorithm(theme.algorithm || 'oklch');
                         setStepCount(theme.stepCount || 10);
                         if (theme.tokenPrefix) setTokenPrefix(theme.tokenPrefix);
-                        showToast(`已加载本地主题: ${theme.name}`);
+                        showToast(tr(`Loaded theme: ${theme.name}`, `已加载本地主题: ${theme.name}`, `テーマを読み込みました: ${theme.name}`));
                       }}
                       className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-[var(--primary)]/60 bg-slate-50 dark:bg-slate-800/40 cursor-pointer transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:shadow-xs flex flex-col gap-2.5"
                     >
@@ -1468,7 +1534,7 @@ export const ColorTool: React.FC = () => {
                         <button
                           onClick={(e) => handleDeleteTheme(theme.id, e)}
                           className="text-slate-400 hover:text-rose-500 transition-colors p-1"
-                          title="删除该主题"
+                          title={tr('Delete theme', '删除该主题', 'テーマを削除')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1484,7 +1550,7 @@ export const ColorTool: React.FC = () => {
                             {theme.baseHex}
                           </span>
                           <span>
-                            {theme.algorithm?.toUpperCase()} · {theme.stepCount || 10} 级色阶
+                            {theme.algorithm?.toUpperCase()} · {theme.stepCount || 10} {tr('steps', '级色阶', 'ステップ')}
                           </span>
                         </div>
                       </div>
@@ -1493,7 +1559,7 @@ export const ColorTool: React.FC = () => {
                 </div>
               ) : (
                 <div className="text-center py-6 text-xs text-slate-400">
-                  暂无已保存的本地主题，点击上方按钮即可将当前调色板存入收藏夹！
+                  {tr('No saved palettes yet. Click Save Palette above to store your current scheme.', '暂无已保存的本地主题，点击上方按钮即可将当前调色板存入收藏夹！', '保存済みパレットはありません。上のボタンから現在の配色を保存できます。')}
                 </div>
               )}
             </div>
@@ -1502,16 +1568,16 @@ export const ColorTool: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col gap-4">
               <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                 <Layers className="w-4 h-4 text-purple-500 shrink-0" />
-                <span>设计师甄选设计系统主题库 (点击即可即时应用)</span>
+                <span>{tr('Curated Design System Palettes', '设计师甄选设计系统主题库 (点击即可即时应用)', '厳選デザインシステム配色')}</span>
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                {CURATED_PALETTES.map((p, idx) => (
+                {curatedPalettes.map((p, idx) => (
                   <div
                     key={idx}
                     onClick={() => {
                       updateColor(p.hex);
-                      showToast(`已应用「${p.name}」配色方案`);
+                      showToast(tr(`Applied palette: ${p.name}`, `已应用「${p.name}」配色方案`, `配色を適用しました: ${p.name}`));
                     }}
                     className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 hover:border-[var(--primary)]/50 cursor-pointer flex flex-col gap-2.5 transition-[transform,background-color,border-color,color,box-shadow,opacity] hover:shadow-xs"
                   >

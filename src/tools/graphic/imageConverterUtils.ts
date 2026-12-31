@@ -2,6 +2,8 @@
  * Utility functions for image format conversion, ICO generation, and SVG wrapping.
  */
 
+import { Locale, pickLocale } from '../../i18n';
+
 export interface IcoSizeOption {
   id: string;
   name: string;
@@ -9,62 +11,103 @@ export interface IcoSizeOption {
   description: string;
 }
 
-export const ICO_SIZE_PRESETS: IcoSizeOption[] = [
-  {
-    id: 'multi-full',
-    name: '多尺寸合一 (全平台兼容，推荐)',
-    sizes: [16, 32, 48, 64, 128, 256],
-    description: '包含 16/32/48/64/128/256 全套尺寸，浏览器与 Windows 自动根据屏幕 DPI 智能缩放',
-  },
-  {
-    id: 'multi-web',
-    name: '网页标准 Favicon 包',
-    sizes: [16, 32, 48],
-    description: '包含 16/32/48 三种尺寸，适合绝大多数网站 favicon.ico，文件精简',
-  },
-  {
-    id: '16',
-    name: '16 × 16 px (浏览器标签页)',
-    sizes: [16],
-    description: '经典浏览器标签栏、收藏夹与书签极小尺寸',
-  },
-  {
-    id: '32',
-    name: '32 × 32 px (高清视网膜 Favicon)',
-    sizes: [32],
-    description: '桌面快捷方式与 Retina 视网膜屏标准 Favicon',
-  },
-  {
-    id: '48',
-    name: '48 × 48 px (Windows 任务栏)',
-    sizes: [48],
-    description: 'Windows 任务栏、大图标与桌面快捷方式常用',
-  },
-  {
-    id: '64',
-    name: '64 × 64 px (高分屏应用图标)',
-    sizes: [64],
-    description: '桌面高 DPI 缩放与深色模式启动图标',
-  },
-  {
-    id: '128',
-    name: '128 × 128 px (Web 应用商店)',
-    sizes: [128],
-    description: 'PWA 应用清单与桌面应用窗口图标',
-  },
-  {
-    id: '256',
-    name: '256 × 256 px (超高清大图标)',
-    sizes: [256],
-    description: 'Windows 11 / macOS 超大图标模式与高保真展示',
-  },
-  {
-    id: 'custom',
-    name: '保持当前设置的分辨率',
-    sizes: [], // Handled dynamically
-    description: '直接以当前调整后的宽高生成单尺寸 ICO',
-  },
-];
+export function getIcoSizePresets(locale: Locale = 'en'): IcoSizeOption[] {
+  const p = (en: string, zh: string, ja: string) => pickLocale(locale, en, zh, ja);
+  return [
+    {
+      id: 'multi-full',
+      name: p('All-in-one Multi-size (Recommended)', '多尺寸合一 (全平台兼容，推荐)', 'マルチサイズ一括 (推奨)'),
+      sizes: [16, 32, 48, 64, 128, 256],
+      description: p(
+        'Includes 16/32/48/64/128/256 px frames for automatic DPI scaling in browsers & Windows',
+        '包含 16/32/48/64/128/256 全套尺寸，浏览器与 Windows 自动根据屏幕 DPI 智能缩放',
+        '16/32/48/64/128/256 px をすべて同梱し、DPI に応じて自動最適化'
+      ),
+    },
+    {
+      id: 'multi-web',
+      name: p('Web Standard Favicon Pack', '网页标准 Favicon 包', 'Web 標準 Favicon パック'),
+      sizes: [16, 32, 48],
+      description: p(
+        'Compact 16/32/48 px pack ideal for most website favicons',
+        '包含 16/32/48 三种尺寸，适合绝大多数网站 favicon.ico，文件精简',
+        '16/32/48 px の軽量パック。一般的な Web サイト向け'
+      ),
+    },
+    {
+      id: '16',
+      name: p('16 × 16 px (Browser Tab)', '16 × 16 px (浏览器标签页)', '16 × 16 px (ブラウザタブ)'),
+      sizes: [16],
+      description: p(
+        'Classic size for browser tabs, favorites, and bookmarks',
+        '经典浏览器标签栏、收藏夹与书签极小尺寸',
+        'ブラウザタブ・お気に入り・ブックマーク用の最小サイズ'
+      ),
+    },
+    {
+      id: '32',
+      name: p('32 × 32 px (Retina Favicon)', '32 × 32 px (高清视网膜 Favicon)', '32 × 32 px (Retina Favicon)'),
+      sizes: [32],
+      description: p(
+        'Standard Retina favicon and desktop shortcut size',
+        '桌面快捷方式与 Retina 视网膜屏标准 Favicon',
+        'Retina 画面・デスクトップショートカット向け標準サイズ'
+      ),
+    },
+    {
+      id: '48',
+      name: p('48 × 48 px (Windows Taskbar)', '48 × 48 px (Windows 任务栏)', '48 × 48 px (Windows タスクバー)'),
+      sizes: [48],
+      description: p(
+        'Common for Windows taskbar and desktop shortcuts',
+        'Windows 任务栏、大图标与桌面快捷方式常用',
+        'Windows タスクバーやデスクトップアイコン向け'
+      ),
+    },
+    {
+      id: '64',
+      name: p('64 × 64 px (HiDPI App Icon)', '64 × 64 px (高分屏应用图标)', '64 × 64 px (高DPI アプリアイコン)'),
+      sizes: [64],
+      description: p(
+        'Sharp icon for HiDPI scaling and app launchers',
+        '桌面高 DPI 缩放与深色模式启动图标',
+        '高 DPI 環境・ランチャー用のアイコン'
+      ),
+    },
+    {
+      id: '128',
+      name: p('128 × 128 px (Web App Store)', '128 × 128 px (Web 应用商店)', '128 × 128 px (Web アプリストア)'),
+      sizes: [128],
+      description: p(
+        'Ideal for PWA manifests and desktop app windows',
+        'PWA 应用清单与桌面应用窗口图标',
+        'PWA マニフェストやデスクトップアプリ向け'
+      ),
+    },
+    {
+      id: '256',
+      name: p('256 × 256 px (Ultra-HD Icon)', '256 × 256 px (超高清大图标)', '256 × 256 px (超高解像度)'),
+      sizes: [256],
+      description: p(
+        'Extra-large icons for Windows 11 / macOS displays',
+        'Windows 11 / macOS 超大图标模式与高保真展示',
+        'Windows 11 / macOS の特大アイコン表示向け'
+      ),
+    },
+    {
+      id: 'custom',
+      name: p('Keep Current Resolution', '保持当前设置的分辨率', '現在の解像度を維持'),
+      sizes: [], // Handled dynamically
+      description: p(
+        'Generate a single-size ICO at the current width × height',
+        '直接以当前调整后的宽高生成单尺寸 ICO',
+        '現在設定されている幅 × 高さのまま単一サイズ ICO を生成'
+      ),
+    },
+  ];
+}
+
+export const ICO_SIZE_PRESETS: IcoSizeOption[] = getIcoSizePresets('en');
 
 /**
  * Renders source canvas to specific target size with smooth bicubic-like downsampling

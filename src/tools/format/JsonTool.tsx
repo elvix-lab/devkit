@@ -23,7 +23,7 @@ import {
 const toolMeta = TOOLS_LIST.find((t) => t.id === 'json-formatter')!;
 
 export const JsonTool: React.FC = () => {
-  const { showToast, layoutMode } = useApp();
+  const { showToast, layoutMode, tr } = useApp();
   const [input, setInput] = useState(toolMeta.sampleInput || '');
   const [output, setOutput] = useState('');
   const [parsedObj, setParsedObj] = useState<any>(null);
@@ -79,7 +79,7 @@ export const JsonTool: React.FC = () => {
             if (current && typeof current === 'object' && part in current) {
               current = current[part];
             } else {
-              throw new Error(`路径 '${jsonPath}' 未匹配到数据`);
+              throw new Error(tr(`Path '${jsonPath}' not found`, `路径 '${jsonPath}' 未匹配到数据`, `パス '${jsonPath}' が見つかりません`));
             }
           }
           parsed = current;
@@ -101,7 +101,7 @@ export const JsonTool: React.FC = () => {
         lines: formatted.split('\n').length,
       });
     } catch (err: any) {
-      setError(err.message || '无效的 JSON 数据');
+      setError(err.message || tr('Invalid JSON', '无效的 JSON 数据', '無効な JSON です'));
       setParsedObj(null);
       // Try extract line / col from message
       const match = /line (\d+) column (\d+)/i.exec(err.message);
@@ -132,10 +132,10 @@ export const JsonTool: React.FC = () => {
         sizeBytes: new TextEncoder().encode(minified).length,
         lines: 1,
       });
-      showToast('已完成 JSON 紧凑压缩');
+      showToast(tr('JSON minified', '已完成 JSON 紧凑压缩', 'JSON を圧縮しました'));
     } catch (err: any) {
       setError(err.message);
-      showToast('JSON 格式错误，无法压缩', 'error');
+      showToast(tr('Invalid JSON — cannot minify', 'JSON 格式错误，无法压缩', '無効な JSON のため圧縮できません'), 'error');
     }
   };
 
@@ -144,7 +144,7 @@ export const JsonTool: React.FC = () => {
       const escaped = JSON.stringify(input);
       setOutput(escaped);
       setError(null);
-      showToast('已转义为字符串字面量');
+      showToast(tr('Escaped as string literal', '已转义为字符串字面量', '文字列リテラルとしてエスケープしました'));
     } catch (err: any) {
       setError(err.message);
     }
@@ -167,9 +167,9 @@ export const JsonTool: React.FC = () => {
           .replace(/\\\\/g, '\\');
       }
       setInput(result);
-      showToast('已完成去转义');
+      showToast(tr('Unescaped', '已完成去转义', 'アンエスケープしました'));
     } catch {
-      showToast('去转义失败，请检查输入格式', 'warning');
+      showToast(tr('Unescape failed. Check input format.', '去转义失败，请检查输入格式', 'アンエスケープに失敗しました'), 'warning');
     }
   };
 
@@ -192,10 +192,10 @@ export const JsonTool: React.FC = () => {
       const res = JSON.stringify(sorted, null, indentSize);
       setOutput(res);
       setInput(res);
-      showToast('已对 JSON 键名升序排序');
+      showToast(tr('Keys sorted ascending', '已对 JSON 键名升序排序', 'キーを昇順でソートしました'));
     } catch (err: any) {
       setError(err.message);
-      showToast('排序失败，非有效 JSON', 'error');
+      showToast(tr('Sort failed — invalid JSON', '排序失败，非有效 JSON', '無効な JSON のためソートできません'), 'error');
     }
   };
 
@@ -203,7 +203,7 @@ export const JsonTool: React.FC = () => {
     if (!output) return;
     const ok = await copyTextToClipboard(output);
     if (ok) {
-      showToast('已复制到剪贴板');
+      showToast(tr('Copied to clipboard', '已复制到剪贴板', 'クリップボードにコピーしました'));
     }
   };
 
@@ -216,7 +216,7 @@ export const JsonTool: React.FC = () => {
     a.download = `formatted-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('JSON 文件下载就绪');
+    showToast(tr('JSON downloaded', 'JSON 文件下载就绪', 'JSON ファイルをダウンロードしました'));
   };
 
   return (
@@ -232,12 +232,12 @@ export const JsonTool: React.FC = () => {
       onLoadSample={() => setInput(toolMeta.sampleInput || '')}
       statusBar={
         <div className="flex items-center gap-4 flex-wrap">
-          <span>输入字符: {input.length}</span>
-          <span>输出字符: {output.length}</span>
-          <span>行数: {stats.lines}</span>
-          <span>键数: {stats.keys}</span>
-          <span>层级深度: {stats.depth}</span>
-          <span>体积: {formatBytes(stats.sizeBytes)}</span>
+          <span>{tr(`Input: ${input.length} chars`, `输入字符: ${input.length}`, `入力: ${input.length} 文字`)}</span>
+          <span>{tr(`Output: ${output.length} chars`, `输出字符: ${output.length}`, `出力: ${output.length} 文字`)}</span>
+          <span>{tr(`Lines: ${stats.lines}`, `行数: ${stats.lines}`, `行数: ${stats.lines}`)}</span>
+          <span>{tr(`Keys: ${stats.keys}`, `键数: ${stats.keys}`, `キー数: ${stats.keys}`)}</span>
+          <span>{tr(`Depth: ${stats.depth}`, `层级深度: ${stats.depth}`, `深さ: ${stats.depth}`)}</span>
+          <span>{tr(`Size: ${formatBytes(stats.sizeBytes)}`, `体积: ${formatBytes(stats.sizeBytes)}`, `サイズ: ${formatBytes(stats.sizeBytes)}`)}</span>
         </div>
       }
     >
@@ -245,7 +245,7 @@ export const JsonTool: React.FC = () => {
         {/* Sub-toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs shrink-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-medium text-slate-500">缩进格式:</span>
+            <span className="text-xs font-medium text-slate-500">{tr('Indent:', '缩进格式:', 'インデント:')}</span>
             <div className="inline-flex rounded-lg p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
               {[2, 4].map((size) => (
                 <button
@@ -257,7 +257,7 @@ export const JsonTool: React.FC = () => {
                       : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
-                  {size} 空格
+                  {tr(`${size} spaces`, `${size} 空格`, `${size} スペース`)}
                 </button>
               ))}
             </div>
@@ -269,7 +269,7 @@ export const JsonTool: React.FC = () => {
               leftIcon={<Minimize2 className="w-3 h-3 shrink-0" />}
               className="whitespace-nowrap shrink-0"
             >
-              压缩 Minify
+              {tr('Minify', '压缩 Minify', '圧縮')}
             </Button>
 
             <Button
@@ -279,7 +279,7 @@ export const JsonTool: React.FC = () => {
               leftIcon={<ArrowDownUp className="w-3 h-3 shrink-0" />}
               className="whitespace-nowrap shrink-0"
             >
-              Key 升序排序
+              {tr('Sort keys', 'Key 升序排序', 'キー昇順')}
             </Button>
 
             <Button
@@ -288,7 +288,7 @@ export const JsonTool: React.FC = () => {
               onClick={handleEscape}
               className="whitespace-nowrap shrink-0"
             >
-              转义字符串
+              {tr('Escape', '转义字符串', 'エスケープ')}
             </Button>
 
             <Button
@@ -297,7 +297,7 @@ export const JsonTool: React.FC = () => {
               onClick={handleUnescape}
               className="whitespace-nowrap shrink-0"
             >
-              去转义
+              {tr('Unescape', '去转义', 'アンエスケープ')}
             </Button>
           </div>
 
@@ -309,7 +309,7 @@ export const JsonTool: React.FC = () => {
                 type="text"
                 value={jsonPath}
                 onChange={(e) => setJsonPath(e.target.value)}
-                placeholder="键路径提取 (例如 data.user)"
+                placeholder={tr('Key path query (e.g. data.user)', '键路径提取 (例如 data.user)', 'パス抽出 (例: data.user)')}
                 className="w-full pl-8 pr-2.5 py-1 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-cyan-500 font-mono text-slate-800 dark:text-slate-200 placeholder-slate-400"
               />
             </div>
@@ -321,11 +321,15 @@ export const JsonTool: React.FC = () => {
           <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2.5 shrink-0">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
             <div>
-              <div className="font-semibold">JSON 解析语法错误</div>
+              <div className="font-semibold">{tr('JSON syntax error', 'JSON 解析语法错误', 'JSON 構文エラー')}</div>
               <div className="font-mono mt-0.5">{error}</div>
               {errorPos && (
                 <div className="text-[11px] text-rose-500 mt-1">
-                  定位位置：第 {errorPos.line} 行，第 {errorPos.column} 列
+                  {tr(
+                    `Line ${errorPos.line}, Column ${errorPos.column}`,
+                    `定位位置：第 ${errorPos.line} 行，第 ${errorPos.column} 列`,
+                    `位置: ${errorPos.line} 行目, ${errorPos.column} 列目`
+                  )}
                 </div>
               )}
             </div>
@@ -342,14 +346,14 @@ export const JsonTool: React.FC = () => {
           <div className="flex flex-col flex-1 min-h-[240px] sm:min-h-[280px] lg:min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs overflow-hidden">
             <div className="flex items-center justify-between px-3.5 py-2 border-b border-slate-200/90 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-800/40 text-xs shrink-0">
               <span className="font-semibold text-slate-700 dark:text-slate-200">
-                输入 JSON 数据
+                {tr('Input JSON', '输入 JSON 数据', '入力 JSON')}
               </span>
-              <span className="text-slate-400 font-mono">{input.length} 字符</span>
+              <span className="text-slate-400 font-mono">{tr(`${input.length} chars`, `${input.length} 字符`, `${input.length} 文字`)}</span>
             </div>
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="在此粘贴原始 JSON 文本或 JavaScript 对象字面量..."
+              placeholder={tr('Paste raw JSON here...', '在此粘贴原始 JSON 文本或 JavaScript 对象字面量...', 'ここに JSON を貼り付け...')}
               className="flex-1 w-full p-3.5 font-mono text-xs leading-relaxed bg-transparent resize-none focus:outline-none text-slate-800 dark:text-slate-200"
               spellCheck={false}
             />
@@ -360,7 +364,7 @@ export const JsonTool: React.FC = () => {
             <div className="flex items-center justify-between px-3 sm:px-3.5 py-2 border-b border-slate-200/90 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-800/40 text-xs flex-wrap gap-2 shrink-0">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">
-                  格式化输出
+                  {tr('Formatted output', '格式化输出', '整形結果')}
                 </span>
 
                 {/* View Mode Toggle Switch */}
@@ -374,7 +378,7 @@ export const JsonTool: React.FC = () => {
                     }`}
                   >
                     <Network className="w-3 h-3 shrink-0" style={{ color: 'var(--primary)' }} />
-                    <span className="whitespace-nowrap shrink-0">折叠树形</span>
+                    <span className="whitespace-nowrap shrink-0">{tr('Tree', '折叠树形', 'ツリー')}</span>
                   </button>
                   <button
                     onClick={() => setViewMode('raw')}
@@ -385,13 +389,13 @@ export const JsonTool: React.FC = () => {
                     }`}
                   >
                     <Code2 className="w-3 h-3 text-sky-500 shrink-0" />
-                    <span className="whitespace-nowrap shrink-0">代码文本</span>
+                    <span className="whitespace-nowrap shrink-0">{tr('Raw', '代码文本', 'テキスト')}</span>
                   </button>
                 </div>
 
                 {!error && output && (
                   <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                    <Check className="w-3 h-3" /> 有效
+                    <Check className="w-3 h-3" /> {tr('Valid', '有效', '有効')}
                   </span>
                 )}
               </div>
@@ -402,20 +406,20 @@ export const JsonTool: React.FC = () => {
                   size="xs"
                   onClick={handleCopy}
                   disabled={!output}
-                  title="复制结果"
+                  title={tr('Copy output', '复制结果', '結果をコピー')}
                   leftIcon={<Copy className="w-3.5 h-3.5" />}
                 >
-                  复制
+                  {tr('Copy', '复制', 'コピー')}
                 </Button>
                 <Button
                   variant="ghost"
                   size="xs"
                   onClick={handleDownload}
                   disabled={!output}
-                  title="保存为 .json 文件"
+                  title={tr('Save as .json file', '保存为 .json 文件', '.json として保存')}
                   leftIcon={<Download className="w-3.5 h-3.5" />}
                 >
-                  下载
+                  {tr('Download', '下载', '保存')}
                 </Button>
               </div>
             </div>
@@ -427,7 +431,7 @@ export const JsonTool: React.FC = () => {
                   data={parsedObj}
                   onCopyPath={(path) => {
                     setJsonPath(path);
-                    showToast(`已提取并填入键路径: ${path}`);
+                    showToast(tr(`Applied path: ${path}`, `已提取并填入键路径: ${path}`, `パスを適用しました: ${path}`));
                   }}
                 />
               </div>
@@ -435,7 +439,7 @@ export const JsonTool: React.FC = () => {
               <textarea
                 value={output}
                 readOnly
-                placeholder="格式化结果将在此实时呈现..."
+                placeholder={tr('Formatted JSON will appear here...', '格式化结果将在此实时呈现...', '整形結果がここに表示されます...')}
                 className="flex-1 w-full p-4 font-mono text-xs leading-relaxed bg-slate-50/40 dark:bg-slate-900/60 resize-none focus:outline-none text-slate-800 dark:text-slate-200 select-all"
                 spellCheck={false}
               />

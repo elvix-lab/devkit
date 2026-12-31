@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
 
 export const ToastContainer: React.FC = () => {
-  const { toasts, removeToast } = useApp();
+  const { toasts, removeToast, t } = useApp();
 
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">
@@ -41,7 +41,7 @@ export const ToastContainer: React.FC = () => {
               <button
                 onClick={() => removeToast(toast.id)}
                 className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded transition-colors duration-150 active:scale-[0.95] cursor-pointer"
-                aria-label="关闭通知"
+                aria-label={t('toast.close')}
               >
                 <X className="w-3.5 h-3.5" />
               </button>

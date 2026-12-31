@@ -1,237 +1,304 @@
-# DevKit 产品需求文档 (Product Requirement Document - PRD)
+# DevKit 产品需求文档 (PRD)
 
-| 文档版本 | 创建日期 | 状态 | 编写人 | 适用范围 |
-| :--- | :--- | :--- | :--- | :--- |
-| **v1.0.1** | 2026-09-22 | 已发布 / 持续迭代 | DevKit 架构设计组 | 全平台 Web 端、桌面端与移动端 PWA |
-
----
-
-## 1. 产品背景与定位 (Background & Vision)
-
-### 1.1 背景现状
-在日常软件工程与运维开发过程中，开发者高频使用多种类型的小工具（如 JSON 格式化、JWT 解码、时间戳转换、加解密散列、正则表达式调试等）。
-现存的市面在线工具普遍存在以下严重痛点：
-1. **数据隐私安全风险极高**：大量第三方格式化网站将用户提交的输入直接回传至远端服务器进行解析，极易导致生产环境配置、数据库账密、JWT Token 或客户敏感数据外泄。
-2. **广告侵扰与排版杂乱**：充斥大幅弹窗广告、SEO 垃圾外链与视觉干扰，严重影响开发专注度。
-3. **加载慢且不支持离线**：网络环境受限或内网开发时无法正常打开，无法提供类似本地 Native App 的流畅体验。
-4. **版本发布更新迟钝**：单页应用（SPA）部署新版本后，用户浏览器由于强缓存机制往往长时间停留在旧版，缺少平滑的更新感应与一键升级机制。
-
-### 1.2 产品定位
-**DevKit** 是一款专注于**“零后端传输、纯浏览器沙箱本地计算、极致流畅、开箱即用”**的现代化程序员在线瑞士军刀。结合 PWA 离线能力、双轨版本升级感应机制与精致一致的设计语言，为开发者提供可靠、安全、优雅的一站式研发辅助体验。
+| 文档字段 | 内容 |
+| :--- | :--- |
+| **产品名称** | DevKit（程序员在线工具箱） |
+| **版本号** | `v1.2.0`（与 `package.json` / `changelogs/v1.2.0.md` 保持单一事实源） |
+| **更新日期** | 2026-12-30 |
+| **文档状态** | 已发布 / 持续迭代 |
+| **核心技术栈** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 + Headless UI v2 |
+| **部署形态** | 纯静态 SPA / PWA（构建输出 `docs/`，相对路径 `base: './'` + `HashRouter`） |
+| **适用受众** | 产品、设计、前端/全栈研发团队与 AI 辅助编程工具 |
 
 ---
 
-## 2. 目标用户画像 (Target Personas)
+## 1. 产品概览 (Overview)
 
-1. **后端开发工程师 (Backend Developers)**：高频需要调试 JSON 数据流、美化 SQL 查询、解析 JWT 鉴权头、计算时间戳、推演 Cron 执行时刻以及测试 API cURL 命令。
-2. **前端与 UI/全栈工程师 (Frontend & Fullstack Developers)**：需要实时调试 CSS Grid/Flexbox 布局、对比代码差异、生成/转换图片与多尺寸 Favicon ICO、调配无障碍高对比度调色板、调试贝塞尔缓动动画与 SVG 图形。
-3. **运维与 SRE 工程师 (DevOps / SRE)**：需要计算 IPv4/CIDR 子网掩码、排查 HTTP 状态码解决方案、排查正则表达式、生成高强度随机密码及 RSA 密钥对。
-4. **安全与质量保障人员 (QA & Security Engineers)**：需要进行哈希校验（MD5/SHA）、对称/非对称加解密验签与 HTML 实体 XSS 字符转义调试。
+### 1.1 背景与痛点
+日常研发、调试与运维过程中，开发者高频依赖 JSON、SQL、JWT、加解密、正则、子网计算、图像与二维码等工具。传统在线工具站普遍存在以下问题：
+1. **敏感数据外泄风险**：将生产配置、Token、密钥或客户报文上传至远端服务器解析。
+2. **视觉噪音与广告干扰**：弹窗广告、外链导流密集，打断心流。
+3. **离线不可用与升级滞后**：弱网/内网环境无法访问；SPA 发布新版本后浏览器长期命中旧缓存，缺乏主动更新提示。
+4. **交互组件不统一**：不同工具间表单、下拉、弹窗与折叠区行为割裂，缺少统一键盘可达性与无障碍支持。
 
----
+### 1.2 核心定位与 Slogan
+- **一句话定位**：面向研发与运维工程师的零后端、纯浏览器本地计算、支持离线安装与平滑版本升级的一站式工具箱。
+- **Slogan**：`Zero-Backend. Offline-First. Built for Engineers.`
 
-## 3. 核心设计原则 (Core Principles)
+### 1.3 目标用户画像
 
-- **绝对的隐私安全 (Zero-Backend Principle)**：坚持 100% 浏览器客户端本地计算，禁止私自向任何后端上传分析用户剪贴板及输入数据。
-- **开箱即用 (Instant Utility)**：杜绝任何冗余注册门槛与付费墙，页面加载即呈现核心操作面板。
-- **无缝离线与 PWA 体验 (Offline-First)**：所有核心类库均内嵌打包，支持断网环境离线运行与一键桌面安装。
-- **版本感知与无感迭代 (Smooth Auto-Upgrade)**：服务端发布新版本后，客户端具备双轨检测机制，提供友好的浮窗提醒与一键更新。
-- **统一高水准 UI/UX**：严格遵守 Tailwind CSS 规范设计系统，支持暗黑/浅色模式自适应，支持快捷键调用命令面板（`Cmd/Ctrl + K`）。
+| 用户角色 | 高频场景 | 核心诉求 |
+| :--- | :--- | :--- |
+| **后端工程师** | JSON/SQL 排错、JWT 验签、Cron 推演、时间戳转换、cURL 转代码 | 零上传安全保障、多方言/多标准兼容、秒级响应 |
+| **前端 / 全栈工程师** | 色彩对比度、Grid/Flex 布局、SVG 安全编辑、贝塞尔曲线、图片与二维码定制 | 实时可视化预览、标准 CSS/JSX/SVG/PNG 一键导出 |
+| **运维 / SRE 工程师** | IPv4/CIDR 子网计算、正则回溯测试、HTTP 状态码排查、强密码/RSA 密钥生成 | 计算结果精确、高耗时运算不阻塞主线程 |
+| **安全 / QA 人员** | MD5/SHA/HMAC 摘要校验、对称/非对称加解密、HTML 实体 XSS 转义 | 本地闭环、参数可控、密码学安全随机源 |
 
----
+### 1.4 量化非功能指标
 
-## 4. 详细功能需求规格 (Functional Specifications)
-
-系统按功能域划分为 5 大分类模块，共收录 26+ 项高频工具：
-
-### 4.1 格式化与转换模块 (Format & Transform)
-1. **JSON 格式化校验 (`json-formatter`)**：
-   - 语法错误定位与高亮（行号与错误提示）；
-   - 美化展开（2 空格 / 4 空格缩进）；
-   - 紧凑单行压缩（Minify）；
-   - 反斜杠转义与去转义（Escape / Unescape）；
-   - JSON 键名排序、键值快速统计与一键复制。
-2. **SQL 格式化美化 (`sql-formatter`)**：
-   - 基于成熟格式化引擎美化复杂 SQL（SELECT, INSERT, UPDATE, JOIN, GROUP BY 等）；
-   - 关键字大小写一键规整（大写 UPPERCASE / 小写 lowercase）；
-   - 单行紧凑压缩；
-   - 常见关系型数据库方言语法兼容。
-3. **XML / HTML 格式化 (`xml-html-formatter`)**：
-   - 规范标签层级与树形缩进；
-   - 清除冗余空白与空行，支持紧凑压缩；
-   - 标签对称闭合与语法健康状态检测。
-4. **代码与文本对比 (`code-diff`)**：
-   - 基于 Myers 差分算法计算两段文本/代码差异；
-   - 支持分栏对比（Split View）与统一对比（Unified View）；
-   - 行内增删改字符级色彩高亮与差异统计（+新增行 / -删除行）。
-
-### 4.2 编解码与转换模块 (Encode & Decode)
-1. **Base64 文本与图片转换 (`base64-converter`)**：
-   - 纯文本与 UTF-8 Base64 双向编解码；
-   - 支持本地图片文件拖拽上传，即时生成 Base64 Data URL；
-   - 支持反向将 Base64 还原为图片实时渲染并下载。
-2. **URL 编解码与参数拆解 (`url-encoder`)**：
-   - 整体 URI 与 URIComponent 智能编解码；
-   - 自动提取 URL 查询参数（Query Parameters），结构化展示为键值对照表格；
-   - 支持在表格内直接增删改查参数并实时反向重组新 URL。
-3. **JWT 解码与验签调试 (`jwt-debugger`)**：
-   - 将 JWT 自动拆解为 Header、Payload 与 Signature 三段颜色标识视图；
-   - 自动解析 `iat`、`exp`、`nbf` 等标准时间戳，展示生效状态并计算剩余过期倒计时；
-   - 支持输入 Secret 进行本地验签推演。
-4. **HTML 实体编码与反编码 (`html-entity`)**：
-   - 转义敏感特殊字符（`&`, `<`, `>`, `"`, `'` 等）以规避 XSS 风险；
-   - 支持对中文、特殊符号、Emoji 进行进制实体转义（Decimal / Hexadecimal）。
-5. **Unicode / UTF-8 / ASCII 转换 (`unicode-ascii`)**：
-   - 原生文本与 `\uXXXX` 格式双向互转；
-   - 字符 ASCII 码表对应值（Dec, Hex, Bin）及字符集对照查询。
-
-### 4.3 密码学与安全模块 (Crypto & Security)
-1. **哈希散列计算器 (`hash-calculator`)**：
-   - 包含 MD5、SHA-1、SHA-224、SHA-256、SHA-384、SHA-512、RIPEMD-160；
-   - 支持 HMAC 密钥散列扩展计算；
-   - 大小写字母哈希结果一键切换与校验比对。
-2. **对称加解密 (`symmetric-crypto`)**：
-   - 算法覆盖 AES、DES、TripleDES (3DES)、RC4；
-   - 支持自定义 Secret Key 与初始向量 (IV)；
-   - 支持配置加密工作模式（CBC、ECB、CFB、CTR、OFB）与填充方案（Pkcs7、Iso97971、ZeroPadding）。
-3. **RSA 密钥对与非对称加密 (`rsa-crypto`)**：
-   - 纯前端生成 1024 / 2048 位公私钥 PEM 密钥对；
-   - 支持公钥加密数据、私钥解密验真；
-   - 支持密钥文件一键导出与安全复制。
-4. **随机强密码 & UUID 生成器 (`password-generator`)**：
-   - 高熵值密码生成器：支持自定义长度，灵活勾选大小写、数字、特殊符号与排除易混淆字符（如 0/O, 1/l/I）；
-   - UUID 生成器：批量生成标准 UUID v4、GUID 与 NanoID。
-
-### 4.4 网络与运维模块 (Network & DevOps)
-1. **Cron 表达式生成与解释 (`cron-parser`)**：
-   - 兼容 Linux 5 位、Spring 6 位（含秒）与 Quartz 7 位（含年）标准；
-   - 提供秒、分、时、日、月、周各维度的图形化点选生成面板；
-   - 自动生成符合人类中文阅读习惯的自然语言描述；
-   - 推算并列出未来 8 次实际触发执行时刻。
-2. **Unix 时间戳转换器 (`timestamp-converter`)**：
-   - 当前秒/毫秒时间戳实时走字；
-   - 自由在时间戳与北京时间（GMT+8）、UTC、ISO-8601 标准格式间双向转换；
-   - 提供时间差计算与时区推演。
-3. **正则表达式在线测试 (`regex-tester`)**：
-   - 正则修饰符（g, i, m, s, u）动态配置；
-   - 匹配结果实时行内背景高亮与匹配项总数统计；
-   - 支持正则表达式捕获组详细拆解展示；
-   - 内置手机号、电子邮箱、IPv4/IPv6、身份证号、URL 等数十种高频常用预设。
-4. **IP 地址与子网掩码计算 (`ip-subnet-calculator`)**：
-   - 支持输入任意 IPv4/CIDR（如 `192.168.1.1/24`）；
-   - 计算网络地址、广播地址、子网掩码、反掩码、可用主机地址范围与总可用主机数。
-5. **cURL 转多语言代码 (`curl-to-code`)**：
-   - 解析标准 cURL 请求命令（Method, Headers, Cookies, Body 数据）；
-   - 一键生成 JavaScript Fetch、Axios、Node.js Request、Python Requests、Go net/http 代码段。
-6. **HTTP 状态码速查手册 (`http-status`)**：
-   - 收录 1xx、2xx、3xx、4xx、5xx 全部标准与扩展状态码；
-   - 详述状态码语义、协议背景与官方排错建议。
-
-### 4.5 图形与前端开发模块 (Graphics & Web Dev)
-1. **二维码生成与解析识别 (`qrcode-tool`)**：
-   - 支持纠错等级（L, M, Q, H）自由调节；
-   - 自定义前景色、背景色与尺寸大小；
-   - 支持一键导出高清 PNG / 矢量 SVG；
-   - 支持文件拖拽与相册上传解析二维码内容。
-2. **图片格式转换、压缩与编辑 (`image-studio`)**：
-   - 格式互转：支持 ICO（多合一图标包，含 16x16, 32x32, 48x48, 64x64, 128x128, 256x256）、PNG、JPG、WebP、AVIF、BMP、SVG；
-   - 智能压缩：基于 Canvas 无损/有损智能调节质量比例，降低目标体积；
-   - 图片编辑：等比缩放裁剪、明暗与灰度滤镜、桌面与 Favicon 图标模拟预览。
-3. **颜色转换与调色板 (`color-converter`)**：
-   - HEX、RGB、HSL、HSV 色值精确无损同步联动转换；
-   - 提供 WCAG 2.1 AAA/AA 级无障碍文本对比度测试；
-   - 智能生成 10 级色阶色谱与类似色、互补色、分裂互补色方案。
-4. **CSS 渐变与阴影生成器 (`css-gradient`)**：
-   - 可视化线性渐变（Linear）、径向渐变（Radial）多色标控制与角度滑块；
-   - 多重微弥散 Box Shadow 阴影调节与即时代码生成。
-5. **文本字数统计与命名转换 (`text-inspector`)**：
-   - 字符数、中文字数、英文单词数、行数、字节数（UTF-8）即时统计；
-   - 一键转换 camelCase、snake_case、kebab-case、PascalCase、UPPER_CASE 等编程命名风格。
-6. **贝塞尔曲线与动画动效 (`animation-curve`)**：
-   - 交互式调节 Cubic Bezier 四控制点；
-   - 动态球体回弹动效可视化对比与 CSS 缓动代码导出。
-7. **CSS Grid & Flexbox 布局设计器 (`css-layout`)**：
-   - 网格行列与间距可视化排布，支持 Bento 现代卡片矩阵；
-   - 导出生产就绪的标准 CSS 与 Tailwind 类名。
-8. **SVG 矢量编辑与代码提取 (`svg-editor`)**：
-   - 实时 SVG 源码高亮编辑与可视化画布渲染；
-   - 代码美化压缩与一键转换为 React JSX 组件。
-9. **SVG 页面分割波浪生成器 (`wave-generator`)**：
-   - 动态调整波浪高度、振幅、波峰数量与层叠渐变；
-   - 导出网站装饰用 SVG 矢量文件与 CSS 分割代码。
+| 指标维度 | 目标值 | 验证口径 |
+| :--- | :--- | :--- |
+| **数据出站率** | `0%`（所有工具计算纯本地执行） | 浏览器 Network 面板除 `version.json` 外无业务请求 |
+| **工具规模** | 5 大分类、29 款高频工具 | `src/tools/registry.ts` 注册总数 |
+| **分包策略** | 29 款工具 `100%` `React.lazy` 懒加载 | `docs/assets/` 生成独立工具 Chunk |
+| **正则主线程保护** | 单次匹配超时阈值 `1200ms` | Web Worker 异常/超时自动中止 |
+| **响应式视口覆盖** | `375px` ～ `1440px+`（含 `h-dvh` 移动视口） | 无横向溢出、无固定宽高裁切 |
+| **主题与无障碍** | 6 套主题色 × Light/Dark，支持 `prefers-reduced-motion` 与 `prefers-reduced-transparency` | `src/index.css` 媒体查询生效 |
 
 ---
 
-## 5. 版本控制与部署升级规范 (Version & Update Architecture)
+## 2. 系统架构与技术选型 (Architecture & Tech Stack)
 
-为解决传统 Web 应用发布后用户因浏览器缓存无法感知新特性的问题，DevKit 采用**双轨平滑实时升级机制**：
+### 2.1 技术选型与职责分工
 
-```mermaid
-graph TD
-    Build[打包阶段 npm run build] --> Plugin[scripts/plugins/versionPlugin.ts]
-    Plugin --> OutJSON[生成 public/version.json]
-    Plugin --> Inject[注入 __APP_VERSION__ 常量]
-    
-    User[用户打开网页/切回标签页] --> Check[UpdateNotifier 组件]
-    Check --> PWA[Service Worker 监听 onNeedRefresh]
-    Check --> Fetch[请求 /version.json?t=timestamp]
-    
-    Fetch --> Comp{版本是否大于当前版本?}
-    Comp -- 是 --> Alert[弹出绿色高保真浮窗: 发现新版本]
-    Comp -- 否 --> Wait[静默等待 / 30分钟轮询]
-    
-    Alert --> Click[用户点击: 一键升级]
-    Click --> Reload[updateServiceWorker 或 location.reload]
+| 分层 | 技术 / 依赖 | 版本（源自 `package.json`） | 核心职责 |
+| :--- | :--- | :--- | :--- |
+| **UI 核心框架** | `react` / `react-dom` | `^19.0.1` | 视图渲染、Suspense 懒加载、并发特性 |
+| **路由方案** | `react-router-dom` | `^7.18.4` | `HashRouter` 适配 GitHub Pages 子路径无刷新路由 |
+| **类型系统** | `typescript` | `^7.0.2` | 静态类型约束与 `tsc --noEmit` 校验 |
+| **构建与分包** | `vite` / `@vitejs/plugin-react` | `^8.3.0` / `^6.1.1` | ESM 构建、代码分割、输出 `docs/` |
+| **样式系统** | `tailwindcss` / `@tailwindcss/vite` | `^4.3.3` | 原子化样式、Design Tokens 与毛玻璃模式 |
+| **无障碍交互原语** | `@headlessui/react` | `^2.2.10` | `Select`、`Combobox`、`Modal`、`Disclosure`、`Tabs`、`ToggleSwitch` |
+| **动效与图标** | `motion` / `lucide-react` | `^12.23.24` / `^0.546.0` | 微交互过渡与统一线性图标 |
+| **离线与更新** | `vite-plugin-pwa` | `^1.3.0` | Workbox 预缓存、Manifest 生成、`onNeedRefresh` |
+| **核心计算引擎** | `crypto-js` / `jsencrypt` / `sql-formatter` / `diff` / `dayjs` / `qrcode` / `jsqr` | 见 `package.json` | 散列加解密、RSA、SQL 格式化、Myers Diff、时间计算、二维码编解码 |
+
+### 2.2 系统分层架构图
+
+```text
++-------------------------------------------------------------------------+
+|                           Presentation / Shell                          |
+|  App.tsx (HashRouter + ErrorBoundary + Suspense + AppProvider)          |
+|  components/layout/ : Header | Sidebar | CommandPalette | AppLoader     |
++-------------------------------------------------------------------------+
+             |                                      |
+             v                                      v
++-----------------------------------+  +----------------------------------+
+|    Pure UI Layer (components/ui)  |  |  Common Layer (components/common)|
+|  Headless UI v2 封装（无业务耦合） |  |  业务通用容器与系统能力           |
+|  Button | Badge | Input | Select  |  |  ToolLayout | JsonTreeView       |
+|  Combobox | Modal | Disclosure    |  |  ErrorBoundary | ToastContainer  |
+|  Tabs | ToggleSwitch              |  |  UpdateNotifier | ChangelogModal |
++-----------------------------------+  |  CrystalAuroraBackground         |
+             |                         +----------------------------------+
+             +------------------+-------------------+
+                                v
++-------------------------------------------------------------------------+
+|                 Feature Modules (src/tools/* - Lazy Loaded)             |
+|  format/ (4)  |  encode/ (5)  |  crypto/ (4)  |  devops/ (6) | graphics/(10)
+|  registry.ts (单一工具元数据注册表：路由 ID、分类、搜索关键词、样例输入) |
++-------------------------------------------------------------------------+
+                                |
+                                v
++-------------------------------------------------------------------------+
+|           Pure Computation & Utility Layer (src/utils & Workers)        |
+|  qrStyleRenderer.ts (17 款纯 SVG 艺术预设) | qrDecoder.ts (多轮阈值解码) |
+|  curveFitting.ts (最小二乘/非线性拟合)      | clipboard.ts / format.ts    |
+|  Regex Web Worker (1200ms 超时隔离)         | Native Web Crypto API       |
++-------------------------------------------------------------------------+
+                                |
+                                v
++-------------------------------------------------------------------------+
+|              Build & Update Pipeline (vite.config.ts + scripts/)        |
+|  scripts/plugins/versionPlugin.ts -> docs/version.json + docs/.nojekyll |
+|  VitePWA (Workbox, registerType: 'prompt', base: './')                  |
++-------------------------------------------------------------------------+
 ```
 
-### 5.1 构建层：`versionPlugin.ts`
-- **文件路径**：`scripts/plugins/versionPlugin.ts`
-- **实现逻辑**：
-  1. 在 `buildStart` 生命周期中读取 `package.json` 中的版本号；
-  2. 结合构建机器当前时间戳（`Date.now()`），构造格式如下的标准版本元数据：
-     ```json
-     {
-       "version": "1.0.1",
-       "buildTime": 1726970000000
-     }
-     ```
-  3. 将文件写入 `public/version.json`，确保随静态产物同步部署到 Web 根目录；
-  4. 同时通过 Vite 的 `define` 机制注入全局常量 `__APP_VERSION__`，使前端运行时能获取自身的编译期版本。
-
-### 5.2 客户端层：`UpdateNotifier.tsx`
-- **文件路径**：`src/components/common/UpdateNotifier.tsx`
-- **双重检测逻辑**：
-  1. **PWA Service Worker 事件**：集成 `virtual:pwa-register/react` 的 `useRegisterSW`，监听 `onNeedRefresh` 回调；
-  2. **页面可见性与定时轮询**：
-     - 监听 `document.visibilitychange`，当用户从其他标签页切回当前 DevKit 时，使用 `no-store` 缓存策略静默获取 `/version.json`；
-     - 页面长期驻留时，启动 30 分钟后台定时轮询。
-  3. **交互体验**：
-     - 当检测到新版本，右下角弹出高质感绿色浮窗（`UpdateNotifier Toast`）；
-     - 用户点击「一键升级」后，直接触发 Service Worker 激活或页面平滑重载，立享最新功能。
+**分层解耦约束**：
+1. `src/components/ui/` **禁止引入** `AppContext`、`TOOLS_LIST` 或任何业务类型；统一通过 `src/components/ui/index.ts` 导出。
+2. `src/components/common/` 承载跨工具复用的业务容器、更新提醒与异常隔离。
+3. 所有工具通过 `src/tools/registry.ts` 注册元数据，通过 `src/App.tsx` 的 `React.lazy` 路由动态加载，禁止跨工具直接耦合内部状态。
 
 ---
 
-## 6. 非功能性需求 (Non-Functional Requirements)
+## 3. UI/UX 与设计规范 (Design System)
 
-### 6.1 安全性 (Security)
-- **零服务端存储与传输**：所有工具操作均处于纯客户端内存运行环境，绝不调用任何收集或存储用户输入的后端接口。
-- **XSS 防御**：严格对动态内容进行字符转义与 React DOM 安全封装，严禁直接使用不安全的 `dangerouslySetInnerHTML`。
+### 3.1 全局布局架构
 
-### 6.2 性能指标 (Performance)
-- **首屏秒开**：通过 Vite Tree-shaking 与路由/工具按需加载，首屏静态资源包体积严格控制，Lighthouse 性能跑分保持 90+。
-- **计算不阻塞 UI**：高耗能计算（如 2048 位 RSA 密钥生成、高复杂度 Diff 对比）通过异步计算或微任务队列分片执行，确保界面响应保持 60 FPS。
+```text
++---------------------------------------------------------------------------+
+| Header (56px) : 品牌 Logo | 全局搜索触发 (Cmd/Ctrl+K) | 主题/毛玻璃/更新日志 |
++-----------------+---------------------------------------------------------+
+| Sidebar         | Main Workspace (ToolLayout)                             |
+| (可折叠/抽屉)    | +-----------------------------------------------------+ |
+| - 常用收藏       | | 工具标题 / 描述 / 徽章 / 操作栏（样例/清空/收藏）       | |
+| - 最近使用       | +-----------------------------------------------------+ |
+| - 5 大分类导航   | | 自适应内容区（单栏 / 双栏对比 / 左控右览 / 卡片网格）    | |
+|   (29 款工具)    | |                                                     | |
+|                 | +-----------------------------------------------------+ |
++-----------------+---------------------------------------------------------+
+  Floating Layer  : CommandPalette (Modal) | ToastContainer | UpdateNotifier
+```
 
-### 6.3 兼容性与自适应 (Compatibility)
-- **浏览器兼容性**：主流现代浏览器全兼容（Chrome/Edge 100+、Safari 15+、Firefox 100+）。
-- **响应式断点**：完美适配桌面大屏（1440px+）、笔记本（1024px+）、平板（768px+）与移动设备（375px+）。
+### 3.2 Design Tokens（源自 `src/index.css`）
+
+**基础表面与文本色板（默认 `emerald` 主题）**：
+
+| Token | Light 模式 | Dark 模式 | 用途 |
+| :--- | :--- | :--- | :--- |
+| `--primary` | `#10b981` | `#10b981` | 品牌主强调色、激活态、焦点环 |
+| `--primary-hover` | `#059669` | `#059669` | 主色悬停态 |
+| `--bg-page` | `#f8fafc` | `#090d16` | 页面背景底层 |
+| `--bg-surface` | `#ffffff` | `#0f172a` | 卡片、输入框、侧边栏主表面 |
+| `--bg-surface-secondary` | `#f1f5f9` | `#1e293b` | 次级底板、Hover 态、分组底色 |
+| `--border-color` | `#e2e8f0` | `#334155` | 1px 结构分隔线 |
+| `--text-main` | `#0f172a` | `#f8fafc` | 主标题与正文 |
+| `--text-muted` | `#64748b` | `#94a3b8` | 辅助说明、标签与次级信息 |
+
+**6 套可选主题色板（`[data-theme]`）**：
+
+| Theme ID | `--primary` | `--primary-hover` | 风格定位 |
+| :--- | :--- | :--- | :--- |
+| `emerald`（默认） | `#10b981` | `#059669` | 极客翡翠绿 |
+| `frost` | `#06b6d4` | `#0891b2` | 冰川青蓝 |
+| `gold`（兼容 `teal`） | `#f59e0b` | `#d97706` | 暖琥珀金 |
+| `rose` | `#f43f5e` | `#e11d48` | 绯红玫瑰 |
+| `blue` | `#3b82f6` | `#2563eb` | 深海科技蓝 |
+| `violet` | `#8b5cf6` | `#7c3aed` | 霓虹紫罗兰 |
+
+**排版、圆角与动效物理曲线**：
+- **字体栈**：UI 使用 `'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`；代码/数值统一使用 `'Fira Code', 'JetBrains Mono', monospace` 并开启 `font-variant-numeric: tabular-nums`。
+- **动效曲线**：`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`、`--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`、`--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)`；仅动画化 `transform` 与 `opacity`。
+- **毛玻璃模式**：挂载 `html.crystal-glass` 时启用 `backdrop-filter: blur(16px~18px) saturate(155%~160%)` 与高光细边；在 `prefers-reduced-transparency: reduce` 下自动降级为纯色表面。
+- **交互一致性**：所有弹窗/下拉/可编辑下拉/折叠面板/标签页均通过 Headless UI v2 实现，具备完整的键盘方向键、Escape 关闭、焦点管理与 ARIA 语义；下拉浮层使用 `anchor="bottom start"` 避免被父容器 `overflow` 裁切。
 
 ---
 
-## 7. 产品未来规划 (Roadmap)
+## 4. 功能需求矩阵 (Functional Requirements)
 
-- [x] **Phase 1（已完成）**：搭建 5 大核心分类、26 款全量开发高频工具，支持深色/浅色主题、本地历史与快捷键检索。
-- [x] **Phase 2（已完成）**：支持 PWA 离线运行，上线 `scripts/plugins/versionPlugin.ts` 与 `UpdateNotifier` 自动化双轨版本感知升级系统。
-- [ ] **Phase 3（规划中）**：
-  - 增加 Web Worker 专用线程计算，支持千万级大文件/大日志本地毫秒级检索与 Diff；
-  - 增加 cURL 导入转 Postman 格式导出；
-  - 增加前端 Mock 数据仿真生成器（遵循 faker.js 规范）。
+> 优先级说明：`P0` 核心必备发布项；`P1` 重要增强体验；`P2` 进阶扩展工具。当前 `v1.2.0` 已实现全部 29 款工具。
+
+### 4.1 格式化与转换 (`format`)
+
+| ID | 工具名称 | 优先级 | 状态 | 功能说明 (What) | 核心交互 / 边界条件 | 验收标准 (AC) |
+| :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| `json-formatter` | JSON 格式化校验 | P0 | 已完成 | 校验、2/4 空格美化、压缩、转义/去转义、键排序、树形预览 | 非法 JSON 展示定位错误信息，禁止抛出未捕获异常；支持一键复制/加载样例 | 合法 JSON 输出与 `JSON.parse` 等价；空输入不报错 |
+| `sql-formatter` | SQL 格式化美化 | P0 | 已完成 | 多方言 SQL 美化、关键字大小写规整、单行压缩 | 基于 `sql-formatter` 引擎；空输入或特殊注释不崩 | `SELECT`/`JOIN`/`GROUP BY` 缩进对齐且大小写可切换 |
+| `xml-html-formatter` | XML / HTML 格式化 | P1 | 已完成 | 标签层级缩进、压缩、闭合健康度校验 | 兼容 HTML void tags、注释、CDATA、`DOCTYPE`、`<?xml ?>` 与短内联标签 | 无误报空标签未闭合，压缩后去除冗余空白 |
+| `code-diff` | 代码与文本对比 | P0 | 已完成 | 基于 Myers 算法的行级/字符级差异对比 | 支持分栏（Split）与统一（Unified）双视图切换，显示 `+`/`-` 行统计 | 相同文本差异计数为 `0`；增删改高亮准确 |
+
+### 4.2 编解码与转换 (`encode`)
+
+| ID | 工具名称 | 优先级 | 状态 | 功能说明 (What) | 核心交互 / 边界条件 | 验收标准 (AC) |
+| :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| `base64-converter` | Base64 文本与图片转换 | P0 | 已完成 | UTF-8 文本双向编解码，图片拖拽转 Data URL 及反向预览下载 | 正确处理多字节中文/Emoji；非法 Base64 给出友好错误提示 | 文本往返编解码无损；图片上传可即时预览与下载 |
+| `url-encoder` | URL 编解码与参数拆解 | P0 | 已完成 | `URI` / `URIComponent` 双向转换与 Query 参数可视化表格编辑 | 参数表格支持增删改查并反向实时重组 URL | 中文参数编解码准确，空值参数不丢键 |
+| `jwt-debugger` | JWT 解码与验签调试 | P0 | 已完成 | 拆解 Header / Payload / Signature，解析 `iat`/`exp`/`nbf` 并支持 HMAC 验签 | 非三段式 Token 提示格式错误；展示过期倒计时/已过期状态 | 标准 HS256 示例可完整解码并校验签名真伪 |
+| `html-entity` | HTML 实体编码与反编码 | P1 | 已完成 | `& < > " '` 与十进制/十六进制实体双向转义 | 支持中文、特殊符号及 Emoji 实体转换 | 转义结果可有效防范裸 HTML 注入，反转义无损 |
+| `unicode-ascii` | Unicode / UTF-8 / ASCII 转换 | P1 | 已完成 | `\uXXXX`、`UTF-16` 代理对与 `\u{...}` 互转及码值表查询 | 按完整 Unicode 码点切分（避免 Emoji 截断），展示前 50 项 Dec/Hex/Bin | 含 Emoji 文本往返转换完整无乱码 |
+
+### 4.3 密码学与安全 (`crypto`)
+
+| ID | 工具名称 | 优先级 | 状态 | 功能说明 (What) | 核心交互 / 边界条件 | 验收标准 (AC) |
+| :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| `hash-calculator` | 哈希散列计算器 | P0 | 已完成 | 计算 MD5、SHA-1/224/256/384/512、RIPEMD-160 与 HMAC | 支持大小写一键切换与目标哈希值比对 | 摘要结果与标准向量一致 |
+| `symmetric-crypto` | 对称加解密 | P0 | 已完成 | AES / DES / 3DES / RC4，自定义 Key、IV、模式与 Padding | 随机密钥/IV 强制使用 `crypto.getRandomValues`；解密失败友好提示 | 相同参数下加密后可完整解密还原明文 |
+| `rsa-crypto` | RSA 密钥对生成与加解密 | P1 | 已完成 | 生成 1024/2048 位公私钥 PEM，支持加解密与签名校验 | 优先调用异步原生 Web Crypto API（SPKI/PKCS#8），不可用环境自动降级 | 生成过程不阻塞主线程，支持导出/复制密钥 |
+| `password-generator` | 随机强密码 & UUID 生成器 | P0 | 已完成 | 批量生成高熵随机密码、UUID v4 与 NanoID，量化检测强度 | 支持排除易混淆字符（`0/O`、`1/l/I`）；UUID 降级仍使用 CSPRNG | 输出无重复碰撞，长度与字符集严格遵守勾选 |
+
+### 4.4 网络与运维 (`devops`)
+
+| ID | 工具名称 | 优先级 | 状态 | 功能说明 (What) | 核心交互 / 边界条件 | 验收标准 (AC) |
+| :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| `cron-parser` | Cron 表达式生成与解释 | P0 | 已完成 | 兼容 5/6/7 位标准，图形化配置、中文解读与未来 8 次执行时刻推演 | 非法字段范围给出明确提示 | 标准表达式可稳定列出后续 8 次触发时间 |
+| `timestamp-converter` | Unix 时间戳转换器 | P0 | 已完成 | 秒/毫秒实时走字，北京时间 / UTC / ISO-8601 互转与时间差计算 | 支持自动识别 10 位秒级与 13 位毫秒级 | 双向转换误差为 `0ms` |
+| `regex-tester` | 正则表达式在线测试 | P0 | 已完成 | 动态修饰符、实时高亮匹配、捕获组提取、替换测试与模板库 | 在独立 Web Worker 中执行（`1200ms` 超时自动终止防卡死）；切换预设重置标志位 | 恶意回溯正则不冻结页面 UI |
+| `ip-subnet-calculator` | IP 地址与子网掩码计算 | P1 | 已完成 | 计算网络地址、广播地址、掩码、反掩码、可用范围与主机数 | 严格校验 IPv4 八位组（`0–255`）与 CIDR 前缀（`0–32`） | 边界前缀 `/0`、`/31`、`/32` 与非法输入处理正确 |
+| `curl-to-code` | cURL 转多语言请求代码 | P1 | 已完成 | 解析 Method / Headers / Cookies / Body 生成 Fetch、Axios、Python、Go 代码 | 支持多行续行符 `\` 与单双引号转义 | 生成代码语法正确、参数不丢失 |
+| `http-status` | HTTP 状态码速查表 | P1 | 已完成 | 收录 1xx–5xx 标准与扩展状态码语义及排错建议 | 支持关键词/数字即时筛选 | 搜索 `404`、`502` 等秒出结果与建议 |
+
+### 4.5 图形与前端开发 (`graphics`)
+
+| ID | 工具名称 | 优先级 | 状态 | 功能说明 (What) | 核心交互 / 边界条件 | 验收标准 (AC) |
+| :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| `qrcode-tool` | 二维码生成与解析识别 | P0 | 已完成 | 单张/批量生成与上传/粘贴识别；17 款纯 SVG 艺术预设、自定义 Logo 与样式微调 | ① 导出尺寸采用**单个 `Combobox` 可编辑下拉框**，支持预设选择（128–1024）与直接输入自定义整数（自动钳制至 `128–1024 px`）；打开下拉时展示全部预设，输入后按字符过滤，Enter/失焦提交；② 顶部模式切换使用 `Tabs`，容错率使用 `Select`，样式微调面板使用 `Disclosure`；③ 启用中心图标或自定义 Logo 自动切换 `H` 级容错；④ `qrDecoder.ts` 支持多轮对比度/高亮度阈值解码彩色渐变码 | 选中态边框完整无裁切；17 款预设均可实时渲染导出 PNG/SVG；单输入框可直选也可手输 128–1024 任意尺寸 |
+| `image-studio` | 图片格式转换、压缩与编辑 | P0 | 已完成 | 支持 ICO 多尺寸包、PNG/JPG/WebP/AVIF/BMP/SVG 互转、压缩与调色 | 预览销毁时及时调用 `URL.revokeObjectURL` 防内存泄漏 | 导出的 `.ico` 包含多分辨率图标；无明显内存持续上涨 |
+| `color-converter` | 颜色转换与调色板 | P1 | 已完成 | HEX/RGB/HSL/HSV 互转、WCAG/APCA 对比度校验与 10 级色阶导出 | 输入非法色值不崩溃并保留上次有效预览 | 对比度评级与 WCAG 2.1 AA/AAA 公式一致 |
+| `css-gradient` | CSS 渐变与阴影生成器 | P1 | 已完成 | 线性/径向/圆锥渐变多色标与多层 Box Shadow 可视化导出 | 实时生成可复制标准 CSS 声明 | 预览效果与复制代码渲染一致 |
+| `text-inspector` | 文本字数统计与命名转换 | P1 | 已完成 | 字符/汉字/单词/行数/UTF-8 字节统计及多种代码命名互转 | 正确区分中文字符与英文单词，支持 camel/snake/kebab/Pascal/UPPER | 混合中英文统计准确，转换结果无多余下划线 |
+| `animation-curve` | 动画曲线与贝塞尔缓动 | P2 | 已完成 | 三次贝塞尔控制点拖拽、动态回弹对比与 CSS 导出 | 控制点拖拽实时同步曲线与 `cubic-bezier(...)` 字符串 | 球体回弹动画与参数同步更新 |
+| `css-layout` | CSS 现代布局设计器 | P1 | 已完成 | 可视化 Grid / Flexbox 与 Bento 矩阵排布，导出 CSS 与 Tailwind | 行列数与间距变化即时重排 | 生成的 CSS/Tailwind 类名可直接粘贴复用 |
+| `svg-editor` | SVG 矢量图形与代码编辑器 | P1 | 已完成 | 源码编辑、预览、格式化压缩与 JSX / Data-URI 导出 | 预览经 `DOMParser('image/svg+xml')` 清洗，剥离 `<script>`、`on*` 事件与不安全 URL | 含 XSS 向量 SVG 无法执行脚本 |
+| `wave-generator` | SVG 页面分割波浪生成器 | P2 | 已完成 | 多层波浪参数调节与 SVG/CSS 导出 | 使用安全 React JSX `<svg>` 与 hex 颜色校验渲染，禁用 `dangerouslySetInnerHTML` | 参数调整即时更新，导出文件可独立打开 |
+| `curve-fitting` | 曲线拟合与方程求解器 | P2 | 已完成 | 线性、多项式、指数、对数、高斯与 4PL Logistic 模型拟合及预测 | 输入数据不足或奇异矩阵时给出可读提示，输出 `R²` 拟合优度指标 | 标准示例数据拟合结果稳定、`R²` 计算正确 |
+
+### 4.6 全局系统能力
+
+| 功能点 | 优先级 | 交互与边界要求 | 验收标准 (AC) |
+| :--- | :---: | :--- | :--- |
+| **命令面板 (`CommandPalette`)** | P0 | `Cmd/Ctrl + K` 唤起，基于 Headless UI `Modal` (`align="top"`)；支持关键词/拼音/英文模糊检索工具 | 键盘上下键选工具、Enter 跳转、Escape 关闭 |
+| **双轨版本更新 (`UpdateNotifier` + `ChangelogModal`)** | P0 | 监听 PWA `onNeedRefresh` + `visibilitychange` / 30 分钟轮询请求 `${BASE_URL}version.json?t=...`（`no-store`） | 新版本发布后右下角提示更新，弹窗可查阅 `changelogs/v*.md` 完整历史 |
+| **异常隔离 (`ErrorBoundary`)** | P0 | 包裹工具主内容区与全局视图 | 单个工具渲染异常不导致整站白屏，提供重试/切换入口 |
+| **本地偏好持久化** | P1 | `localStorage` 安全读写封装（收藏、历史记录、主题、毛玻璃开关） | 无痕/受限存储环境抛错被静默兜底，不中断渲染 |
+
+---
+
+## 5. 非功能性需求与工程规范 (NFR & Engineering)
+
+### 5.1 安全与容错
+- **零后端传输**：所有业务解析、加解密与图像编解码均在浏览器内存执行。
+- **XSS 防护**：`svg-editor` 经 `DOMParser` 清洗；`wave-generator` 使用 JSX `<svg>` 与 hex 校验；杜绝不安全的 HTML 注入。
+- **密码学随机数**：密钥/IV 与 UUID 降级路径统一采用 `crypto.getRandomValues`。
+
+### 5.2 离线 PWA 与双轨版本更新流程
+
+```text
+[npm run build]
+      |
+      +---> scripts/plugins/versionPlugin.ts
+      |        |-- 读取 package.json 版本号 + 扫描排序 changelogs/v*.md
+      |        |-- 输出 docs/version.json 与 docs/.nojekyll
+      |        +-- 注入 __APP_VERSION__
+      |
+      +---> vite-plugin-pwa (Workbox, registerType: 'prompt', includeManifestIcons: false)
+               +-- 输出 Service Worker 与相对路径 manifest.webmanifest
+
+[运行时客户端 UpdateNotifier.tsx]
+      |-- 通道 1: Service Worker onNeedRefresh 回调
+      |-- 通道 2: visibilitychange / 30min 轮询 -> fetch(`${BASE_URL}version.json?t=...`)
+      v
+  [比对远端 version !== __APP_VERSION__]
+      |-- 是 --> 弹出主题色升级提醒卡片 --> 点击「立即更新」--> updateServiceWorker / reload
+      +-- 否 --> 保持静默等待
+```
+
+### 5.3 项目目录规范
+
+```text
+├── changelogs/                 # 独立版本更新日志 (v1.0.0.md ~ v1.2.0.md)
+├── docs/                       # 生产构建输出目录 (GitHub Pages 发布源)
+├── public/                     # 静态图标与公共资源
+├── scripts/plugins/            # Vite 自定义构建插件 (versionPlugin.ts)
+├── src/
+│   ├── components/
+│   │   ├── ui/                 # 纯 UI 原语 (Headless UI v2 封装，零业务依赖)
+│   │   ├── common/             # 业务通用组件 (ToolLayout, UpdateNotifier, ErrorBoundary...)
+│   │   └── layout/             # 应用壳层 (Header, Sidebar, CommandPalette, AppLoader)
+│   ├── context/                # 全局状态 (主题、收藏、历史记录、Toast)
+│   ├── hooks/                  # 通用自定义 Hooks
+│   ├── tools/                  # 29 款按模块归类且懒加载的工具 + registry.ts
+│   ├── utils/                  # 纯函数算法与渲染引擎 (QR 渲染/解码、曲线拟合等)
+│   ├── App.tsx                 # 路由与主框架入口
+│   └── index.css               # Tailwind CSS v4 入口与 Design Tokens
+├── vite.config.ts              # Vite / PWA / GitHub Pages 相对路径配置
+├── package.json                # 依赖与版本单一事实源
+├── PRD.md                      # 产品需求文档（本文档）
+└── README.md                   # 项目门面与上手文档
+```
+
+---
+
+## 6. 路线图与里程碑 (Roadmap)
+
+- **MVP（`v1.0.x` · 已完成）**：建立 5 大分类基础工具集、Light/Dark 与主题色联动、命令面板检索与离线 PWA 框架。
+- **体验与部署升级（`v1.1.0` · 已完成）**：补齐曲线拟合与图片工坊、上线 `versionPlugin.ts` + `UpdateNotifier` 双轨自动更新提醒与 `changelogs/` 历史清单。
+- **审计加固、艺术二维码与组件重构（`v1.2.0` · 当前版本）**：
+  - [x] 完成上线前全面审计修复（`React.lazy` 拆包、`ErrorBoundary`、SVG/波浪 XSS 加固、Regex Web Worker 超时保护、异步 Web Crypto RSA）；
+  - [x] 适配 GitHub Pages `docs/` 相对路径部署（`base: './'` + `HashRouter` + `docs/.nojekyll`）；
+  - [x] 二维码工坊新增 17 款纯 SVG 艺术预设、自定义 Logo 上传、可视化微调卡片及多轮高亮度阈值解码；
+  - [x] 引入 `@headlessui/react` v2，沉淀 `src/components/ui/` 纯 UI 组件层（含合并预设与自定义输入的单框 `Combobox`）。
+- **远期规划（`v1.3+` · 规划中）**：
+  - [ ] 将大文本/大日志本地搜索与 Diff 迁移至专用 Web Worker；
+  - [ ] 新增 cURL 转 Postman Collection 格式导出；
+  - [ ] 新增基于 Schema 的本地 Mock 数据仿真生成器。

@@ -17,6 +17,10 @@ export default defineConfig(() => {
 
   return {
     base: './',
+    build: {
+      outDir: 'docs',
+      emptyOutDir: true,
+    },
     define: {
       __APP_VERSION__: JSON.stringify(appVersion),
     },
@@ -26,26 +30,26 @@ export default defineConfig(() => {
       createVersionFilePlugin(),
       VitePWA({
         registerType: 'prompt',
-        includeAssets: ['favicon.ico', 'icon.svg'],
+        includeManifestIcons: false,
         manifest: {
-          id: '/',
+          id: './',
           name: 'DevKit - 程序员在线工具箱',
           short_name: 'DevKit',
           description: '开箱即用、零后端、纯前端客户端计算的极速程序员小工具合集',
-          theme_color: '#10b981',
+          theme_color: '#06b6d4',
           background_color: '#0f172a',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+          start_url: './',
+          scope: './',
           icons: [
             {
-              src: '/icon.svg',
+              src: './icon.svg',
               sizes: '192x192 512x512',
               type: 'image/svg+xml',
               purpose: 'any',
             },
             {
-              src: '/icon.svg',
+              src: './icon.svg',
               sizes: '192x192 512x512',
               type: 'image/svg+xml',
               purpose: 'maskable',

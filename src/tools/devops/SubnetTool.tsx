@@ -8,7 +8,7 @@ import { Copy, Check, Table, Globe, Network } from 'lucide-react';
 const toolMeta = TOOLS_LIST.find((t) => t.id === 'ip-subnet-calculator' || t.id === 'cidr-calculator')!;
 
 export const SubnetTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr } = useApp();
   const [cidrInput, setCidrInput] = useState(toolMeta.sampleInput || '192.168.1.100/24');
 
   // Calculate subnet attributes
@@ -17,12 +17,18 @@ export const SubnetTool: React.FC = () => {
       const parts = cidrInput.trim().split('/');
       if (parts.length !== 2) return null;
 
-      const ipStr = parts[0];
-      const prefix = parseInt(parts[1], 10);
-      if (isNaN(prefix) || prefix < 0 || prefix > 32) return null;
+      const ipStr = parts[0].trim();
+      const prefixStr = parts[1].trim();
+      if (!/^\d{1,2}$/.test(prefixStr)) return null;
+      const prefix = Number(prefixStr);
+      if (prefix < 0 || prefix > 32) return null;
 
-      const ipOctets = ipStr.split('.').map(Number);
-      if (ipOctets.length !== 4 || ipOctets.some((o) => isNaN(o) || o < 0 || o > 255)) {
+      const rawOctets = ipStr.split('.');
+      if (rawOctets.length !== 4 || rawOctets.some((o) => !/^\d{1,3}$/.test(o))) {
+        return null;
+      }
+      const ipOctets = rawOctets.map(Number);
+      if (ipOctets.some((o) => o < 0 || o > 255)) {
         return null;
       }
 
@@ -89,7 +95,9 @@ export const SubnetTool: React.FC = () => {
         totalHosts: totalHosts.toLocaleString(),
         usableHosts: usableHosts.toLocaleString(),
         ipClass,
-        isPrivate: isPrivate ? '私有局域网地址 (RFC 1918)' : '公网 IP 地址 (Public IP)',
+        isPrivate: isPrivate
+          ? tr('Private Network (RFC 1918)', '私有局域网地址 (RFC 1918)', 'プライベート IP (RFC 1918)')
+          : tr('Public IP', '公网 IP 地址 (Public IP)', 'パブリック IP'),
         binIp: intToBin(ipInt),
         binMask: intToBin(maskInt),
         binNetwork: intToBin(networkInt),
@@ -97,11 +105,11 @@ export const SubnetTool: React.FC = () => {
     } catch {
       return null;
     }
-  }, [cidrInput]);
+  }, [cidrInput, tr]);
 
   const handleCopy = async (text: string, label: string) => {
     const ok = await copyTextToClipboard(text);
-    if (ok) showToast(`已复制 ${label}`);
+    if (ok) showToast(tr(`Copied ${label}`, `已复制 ${label}`, `${label}をコピーしました`));
   };
 
   return (
@@ -113,9 +121,9 @@ export const SubnetTool: React.FC = () => {
         <div className="flex items-center gap-4 flex-wrap">
           {subnetInfo && (
             <>
-              <span>子网掩码: {subnetInfo.netmask}</span>
-              <span>可用主机数: {subnetInfo.usableHosts}</span>
-              <span>网段归属: {subnetInfo.isPrivate}</span>
+              <span>{tr('Mask:', '子网掩码:', 'サブネットマスク:')} {subnetInfo.netmask}</span>
+              <span>{tr('Usable hosts:', '可用主机数:', '利用可能ホスト:')} {subnetInfo.usableHosts}</span>
+              <span>{tr('Scope:', '网段归属:', '種別:')} {subnetInfo.isPrivate}</span>
             </>
           )}
         </div>
@@ -124,12 +132,12 @@ export const SubnetTool: React.FC = () => {
       <div className="flex flex-col h-full gap-4">
         {/* CIDR Input Bar */}
         <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center justify-between text-xs flex-wrap gap-1">
             <span className="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
               <Network className="w-4 h-4 text-[var(--primary)]" />
-              <span>CIDR IP 地址与掩码前缀输入</span>
+              <span>{tr('IPv4 / CIDR Input', 'CIDR IP 地址与掩码前缀输入', 'IPv4 / CIDR 入力')}</span>
             </span>
-            <span className="text-slate-400">格式: IP/前缀长度 (如 10.0.0.1/16)</span>
+            <span className="text-slate-400">{tr('Format: IP/prefix (e.g. 10.0.0.1/16)', '格式: IP/前缀长度 (如 10.0.0.1/16)', '形式: IP/プレフィックス (例: 10.0.0.1/16)')}</span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -137,7 +145,7 @@ export const SubnetTool: React.FC = () => {
               type="text"
               value={cidrInput}
               onChange={(e) => setCidrInput(e.target.value)}
-              placeholder="例如: 192.168.1.100/24"
+              placeholder={tr('e.g. 192.168.1.100/24', '例如: 192.168.1.100/24', '例: 192.168.1.100/24')}
               className="flex-1 px-4 py-2.5 text-base font-mono font-bold tracking-wider rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[var(--primary)] text-slate-900 dark:text-white"
             />
             {/* Quick prefix buttons */}
@@ -162,14 +170,14 @@ export const SubnetTool: React.FC = () => {
         {subnetInfo ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
-              <span className="text-xs text-slate-400">网络地址 (Network Address)</span>
+              <span className="text-xs text-slate-400">{tr('Network Address', '网络地址 (Network Address)', 'ネットワークアドレス')}</span>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-base font-bold text-slate-900 dark:text-white">
                   {subnetInfo.network}
                 </span>
                 <button
-                  onClick={() => handleCopy(subnetInfo.network, '网络地址')}
-                  className="p-1 text-slate-400 hover:text-emerald-500"
+                  onClick={() => handleCopy(subnetInfo.network, tr('network address', '网络地址', 'ネットワークアドレス'))}
+                  className="p-1 text-slate-400 hover:text-[var(--primary)]"
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
@@ -177,14 +185,14 @@ export const SubnetTool: React.FC = () => {
             </div>
 
             <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
-              <span className="text-xs text-slate-400">广播地址 (Broadcast Address)</span>
+              <span className="text-xs text-slate-400">{tr('Broadcast Address', '广播地址 (Broadcast Address)', 'ブロードキャストアドレス')}</span>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-base font-bold text-slate-900 dark:text-white">
                   {subnetInfo.broadcast}
                 </span>
                 <button
-                  onClick={() => handleCopy(subnetInfo.broadcast, '广播地址')}
-                  className="p-1 text-slate-400 hover:text-emerald-500"
+                  onClick={() => handleCopy(subnetInfo.broadcast, tr('broadcast address', '广播地址', 'ブロードキャストアドレス'))}
+                  className="p-1 text-slate-400 hover:text-[var(--primary)]"
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
@@ -192,14 +200,14 @@ export const SubnetTool: React.FC = () => {
             </div>
 
             <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
-              <span className="text-xs text-slate-400">子网掩码 (Subnet Mask)</span>
+              <span className="text-xs text-slate-400">{tr('Subnet Mask', '子网掩码 (Subnet Mask)', 'サブネットマスク')}</span>
               <div className="flex items-center justify-between">
-                <span className="font-mono text-base font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="font-mono text-base font-bold text-[var(--primary)]">
                   {subnetInfo.netmask}
                 </span>
                 <button
-                  onClick={() => handleCopy(subnetInfo.netmask, '子网掩码')}
-                  className="p-1 text-slate-400 hover:text-emerald-500"
+                  onClick={() => handleCopy(subnetInfo.netmask, tr('subnet mask', '子网掩码', 'サブネットマスク'))}
+                  className="p-1 text-slate-400 hover:text-[var(--primary)]"
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
@@ -207,14 +215,14 @@ export const SubnetTool: React.FC = () => {
             </div>
 
             <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
-              <span className="text-xs text-slate-400">首个可用主机 IP (First Host)</span>
+              <span className="text-xs text-slate-400">{tr('First Usable Host', '首个可用主机 IP (First Host)', '最初の利用可能ホスト')}</span>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">
                   {subnetInfo.firstHost}
                 </span>
                 <button
-                  onClick={() => handleCopy(subnetInfo.firstHost, '首个可用主机 IP')}
-                  className="p-1 text-slate-400 hover:text-emerald-500"
+                  onClick={() => handleCopy(subnetInfo.firstHost, tr('first usable host', '首个可用主机 IP', '最初のホスト IP'))}
+                  className="p-1 text-slate-400 hover:text-[var(--primary)]"
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
@@ -222,14 +230,14 @@ export const SubnetTool: React.FC = () => {
             </div>
 
             <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
-              <span className="text-xs text-slate-400">末尾可用主机 IP (Last Host)</span>
+              <span className="text-xs text-slate-400">{tr('Last Usable Host', '末尾可用主机 IP (Last Host)', '最後の利用可能ホスト')}</span>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">
                   {subnetInfo.lastHost}
                 </span>
                 <button
-                  onClick={() => handleCopy(subnetInfo.lastHost, '末尾可用主机 IP')}
-                  className="p-1 text-slate-400 hover:text-emerald-500"
+                  onClick={() => handleCopy(subnetInfo.lastHost, tr('last usable host', '末尾可用主机 IP', '最後のホスト IP'))}
+                  className="p-1 text-slate-400 hover:text-[var(--primary)]"
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
@@ -237,12 +245,12 @@ export const SubnetTool: React.FC = () => {
             </div>
 
             <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
-              <span className="text-xs text-slate-400">可用主机容量 (Usable Hosts)</span>
+              <span className="text-xs text-slate-400">{tr('Usable Hosts', '可用主机容量 (Usable Hosts)', '利用可能ホスト数')}</span>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-base font-bold text-teal-600 dark:text-teal-400">
                   {subnetInfo.usableHosts}
                   <span className="text-xs font-normal text-slate-400 ml-1">
-                    (总计 {subnetInfo.totalHosts})
+                    {tr(`(total ${subnetInfo.totalHosts})`, `(总计 ${subnetInfo.totalHosts})`, `(合計 ${subnetInfo.totalHosts})`)}
                   </span>
                 </span>
               </div>
@@ -251,24 +259,24 @@ export const SubnetTool: React.FC = () => {
             {/* Binary Details Box */}
             <div className="md:col-span-2 lg:col-span-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
               <span className="font-semibold text-xs text-slate-700 dark:text-slate-200 block">
-                底层 32 位二进制位运算展示 (Binary Breakdown)
+                {tr('32-bit Binary Breakdown', '底层 32 位二进制位运算展示 (Binary Breakdown)', '32ビット2進数内訳')}
               </span>
 
               <div className="space-y-2 font-mono text-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-800/50">
-                  <span className="text-slate-400 sm:w-28">IP 地址:</span>
+                  <span className="text-slate-400 sm:w-28">{tr('IP Address:', 'IP 地址:', 'IP アドレス:')}</span>
                   <span className="text-slate-800 dark:text-slate-200 select-all">
                     {subnetInfo.binIp}
                   </span>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-800/50">
-                  <span className="text-slate-400 sm:w-28">网络掩码:</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 select-all">
+                  <span className="text-slate-400 sm:w-28">{tr('Netmask:', '网络掩码:', 'ネットマスク:')}</span>
+                  <span className="text-[var(--primary)] select-all">
                     {subnetInfo.binMask}
                   </span>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-800/50">
-                  <span className="text-slate-400 sm:w-28">网络段 ID:</span>
+                  <span className="text-slate-400 sm:w-28">{tr('Network ID:', '网络段 ID:', 'ネットワーク ID:')}</span>
                   <span className="text-purple-600 dark:text-purple-400 select-all">
                     {subnetInfo.binNetwork}
                   </span>
@@ -278,7 +286,7 @@ export const SubnetTool: React.FC = () => {
           </div>
         ) : (
           <div className="p-12 text-center text-xs text-slate-400 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-            请输入合法的 IPv4/CIDR 表达式 (例如 192.168.1.1/24)
+            {tr('Enter a valid IPv4/CIDR expression (e.g. 192.168.1.1/24)', '请输入合法的 IPv4/CIDR 表达式 (例如 192.168.1.1/24)', '有効な IPv4/CIDR 式を入力してください (例: 192.168.1.1/24)')}
           </div>
         )}
       </div>

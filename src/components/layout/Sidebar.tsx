@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../../context/AppContext';
 import { TOOL_CATEGORIES, TOOLS_LIST } from '../../tools/registry';
+import { getBadgeText, getCategoryText, getToolText } from '../../i18n/tools';
 import {
   Braces,
   Binary,
@@ -58,6 +59,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
     sidebarCollapsed,
     toggleSidebar,
     crystalGlass,
+    locale,
+    t,
   } = useApp();
 
   const [sidebarFilter, setSidebarFilter] = useState('');
@@ -73,12 +76,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
   const favoriteTools = TOOLS_LIST.filter((t) => favorites.includes(t.id));
 
   const filteredTools = sidebarFilter.trim()
-    ? TOOLS_LIST.filter(
-        (t) =>
-          t.name.toLowerCase().includes(sidebarFilter.toLowerCase()) ||
-          t.nameEn.toLowerCase().includes(sidebarFilter.toLowerCase()) ||
-          t.keywords.some((k) => k.toLowerCase().includes(sidebarFilter.toLowerCase()))
-      )
+    ? TOOLS_LIST.filter((tool) => {
+        const q = sidebarFilter.toLowerCase();
+        const text = getToolText(tool, locale);
+        return (
+          text.name.toLowerCase().includes(q) ||
+          text.description.toLowerCase().includes(q) ||
+          tool.name.toLowerCase().includes(q) ||
+          tool.nameEn.toLowerCase().includes(q) ||
+          tool.keywords.some((k) => k.toLowerCase().includes(q))
+        );
+      })
     : null;
 
   const handleSelectTool = (id: string) => {
@@ -112,14 +120,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
               type="text"
               value={sidebarFilter}
               onChange={(e) => setSidebarFilter(e.target.value)}
-              placeholder="筛选工具..."
+              placeholder={t('sidebar.filterPlaceholder')}
               className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 focus:outline-none focus:ring-1 focus:ring-[var(--primary)] focus:border-[var(--primary)] text-slate-800 dark:text-slate-100 placeholder-slate-400 transition-[border-color,background-color,box-shadow] duration-150"
             />
             {sidebarFilter && (
               <button
                 onClick={() => setSidebarFilter('')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer"
-                title="清空筛选"
+                title={t('sidebar.clearFilter')}
               >
                 ✕
               </button>
@@ -133,20 +141,22 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
         {filteredTools !== null ? (
           <div>
             <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-              <span>匹配结果</span>
+              <span>{t('sidebar.results')}</span>
               <span className="font-mono tabular-nums text-[11px] text-slate-400">
                 {filteredTools.length}
               </span>
             </div>
             {filteredTools.length === 0 ? (
               <div className="px-3 py-8 text-center text-xs text-slate-400">
-                无匹配工具
+                {t('sidebar.noMatches')}
               </div>
             ) : (
               <div className="space-y-0.5 mt-1">
                 {filteredTools.map((tool) => {
                   const Icon = tool.icon;
                   const isActive = activeToolId === tool.id;
+                  const toolText = getToolText(tool, locale);
+                  const badgeLabel = getBadgeText(tool.badge, locale);
                   return (
                     <button
                       key={tool.id}
@@ -159,10 +169,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
                       style={isActive ? { backgroundColor: 'var(--primary)' } : undefined}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate flex-1 font-medium">{tool.name}</span>
-                      {tool.badge && !isActive && (
+                      <span className="truncate flex-1 font-medium">{toolText.name}</span>
+                      {badgeLabel && !isActive && (
                         <span className="text-[10px] font-mono text-slate-400 whitespace-nowrap shrink-0">
-                          {tool.badge}
+                          {badgeLabel}
                         </span>
                       )}
                     </button>
@@ -180,7 +190,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
                   <div className="flex items-center justify-between px-2 py-1 mb-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     <div className="flex items-center gap-1.5">
                       <Star className="w-3 h-3 text-amber-500 fill-current shrink-0" />
-                      <span>常用收藏</span>
+                      <span>{t('sidebar.favorites')}</span>
                     </div>
                     <span className="font-mono tabular-nums text-[11px] text-slate-400">
                       {favoriteTools.length}
@@ -189,7 +199,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
                 ) : (
                   <div
                     className="w-full flex justify-center py-1.5 text-amber-500"
-                    title={`常用收藏 (${favoriteTools.length})`}
+                    title={`${t('sidebar.favorites')} (${favoriteTools.length})`}
                   >
                     <Star className="w-3.5 h-3.5 fill-current" />
                   </div>
@@ -199,11 +209,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
                   {favoriteTools.map((tool) => {
                     const Icon = tool.icon;
                     const isActive = activeToolId === tool.id;
+                    const toolText = getToolText(tool, locale);
+                    const badgeLabel = getBadgeText(tool.badge, locale);
                     return (
                       <button
                         key={`fav-${tool.id}`}
                         onClick={() => handleSelectTool(tool.id)}
-                        title={`${tool.name} (${tool.nameEn})`}
+                        title={locale === 'en' ? toolText.name : `${toolText.name} (${tool.nameEn})`}
                         className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-left transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.98] cursor-pointer ${
                           sidebarCollapsed ? 'justify-center px-0' : ''
                         } ${
@@ -216,10 +228,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
                         <Icon className="w-3.5 h-3.5 shrink-0" />
                         {!sidebarCollapsed && (
                           <>
-                            <span className="truncate flex-1 font-medium">{tool.name}</span>
-                            {tool.badge && !isActive && (
+                            <span className="truncate flex-1 font-medium">{toolText.name}</span>
+                            {badgeLabel && !isActive && (
                               <span className="text-[10px] font-mono text-slate-400 whitespace-nowrap shrink-0">
-                                {tool.badge}
+                                {badgeLabel}
                               </span>
                             )}
                           </>
@@ -241,6 +253,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
                 iconColor: 'text-slate-500 dark:text-slate-400',
               };
               const CatIcon = meta.icon;
+              const catText = getCategoryText(cat, locale);
 
               return (
                 <div key={cat.id}>
@@ -256,7 +269,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
                       <div className="flex items-center gap-1.5 min-w-0">
                         <CatIcon className={`w-3.5 h-3.5 shrink-0 ${meta.iconColor}`} />
                         <span className="font-semibold text-[11px] tracking-wide truncate">
-                          {cat.name}
+                          {catText.name}
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0 ml-1">
@@ -278,7 +291,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
                           handleSelectTool(catTools[0].id);
                         }
                       }}
-                      title={`${cat.name} (${catTools.length})`}
+                      title={`${catText.name} (${catTools.length})`}
                     >
                       <CatIcon className={`w-4 h-4 ${meta.iconColor}`} />
                     </div>
@@ -298,11 +311,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
                           {catTools.map((tool) => {
                             const Icon = tool.icon;
                             const isActive = activeToolId === tool.id;
+                            const toolText = getToolText(tool, locale);
+                            const badgeLabel = getBadgeText(tool.badge, locale);
                             return (
                               <button
                                 key={tool.id}
                                 onClick={() => handleSelectTool(tool.id)}
-                                title={`${tool.name} (${tool.nameEn})`}
+                                title={locale === 'en' ? toolText.name : `${toolText.name} (${tool.nameEn})`}
                                 className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-left transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.98] cursor-pointer ${
                                   sidebarCollapsed ? 'justify-center px-0' : ''
                                 } ${
@@ -315,10 +330,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
                                 <Icon className="w-3.5 h-3.5 shrink-0" />
                                 {!sidebarCollapsed && (
                                   <>
-                                    <span className="truncate flex-1 font-medium">{tool.name}</span>
-                                    {tool.badge && !isActive && (
+                                    <span className="truncate flex-1 font-medium">{toolText.name}</span>
+                                    {badgeLabel && !isActive && (
                                       <span className="text-[10px] font-mono text-slate-400 whitespace-nowrap shrink-0">
-                                        {tool.badge}
+                                        {badgeLabel}
                                       </span>
                                     )}
                                   </>
@@ -341,7 +356,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
       <div className="p-2 border-t border-slate-200/80 dark:border-slate-800/80">
         <button
           onClick={toggleSidebar}
-          title={sidebarCollapsed ? '展开边栏' : '收起边栏'}
+          title={sidebarCollapsed ? t('sidebar.expand') : t('sidebar.collapse')}
           className="w-full hidden md:flex items-center justify-center gap-2 p-1.5 rounded-lg text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-[transform,background-color,color] duration-150 active:scale-[0.97] cursor-pointer"
         >
           {sidebarCollapsed ? (
@@ -349,7 +364,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
           ) : (
             <>
               <PanelLeftClose className="w-4 h-4" />
-              <span>收起边栏</span>
+              <span>{t('sidebar.collapse')}</span>
             </>
           )}
         </button>

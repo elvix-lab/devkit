@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import {
   Copy,
   Upload,
@@ -15,7 +16,7 @@ import {
 const toolMeta = TOOLS_LIST.find((t) => t.id === 'base64-converter')!;
 
 export const Base64Tool: React.FC = () => {
-  const { showToast, layoutMode } = useApp();
+  const { showToast, layoutMode, tr } = useApp();
   const [activeTab, setActiveTab] = useState<'text' | 'image'>('text');
 
   // Text tab states
@@ -65,21 +66,21 @@ export const Base64Tool: React.FC = () => {
       }
       return new TextDecoder().decode(bytes);
     } catch {
-      throw new Error('无效的 Base64 编码字符串');
+      throw new Error(tr('Invalid Base64 string', '无效的 Base64 编码字符串', '無効な Base64 文字列です'));
     }
   };
 
   const handleEncode = () => {
     const res = encodeText(textInput);
     setTextOutput(res);
-    showToast('文本已转为 Base64');
+    showToast(tr('Encoded text to Base64', '文本已转为 Base64', 'テキストを Base64 にエンコードしました'));
   };
 
   const handleDecode = () => {
     try {
       const res = decodeText(textInput);
       setTextOutput(res);
-      showToast('Base64 已解码为明文');
+      showToast(tr('Decoded Base64 to text', 'Base64 已解码为明文', 'Base64 をテキストにデコードしました'));
     } catch (err: any) {
       showToast(err.message, 'error');
     }
@@ -87,7 +88,7 @@ export const Base64Tool: React.FC = () => {
 
   const handleImageUpload = (file: File) => {
     if (!file.type.startsWith('image/')) {
-      showToast('请选择有效的图片文件', 'warning');
+      showToast(tr('Please select a valid image file', '请选择有效的图片文件', '有効な画像ファイルを選択してください'), 'warning');
       return;
     }
     const reader = new FileReader();
@@ -107,15 +108,19 @@ export const Base64Tool: React.FC = () => {
         });
       };
       img.src = result;
-      showToast('图片已转换为 Base64 Data URL');
+      showToast(tr('Converted image to Base64 Data URL', '图片已转换为 Base64 Data URL', '画像を Base64 Data URL に変換しました'));
     };
     reader.readAsDataURL(file);
   };
 
-  const handleCopy = (content: string) => {
+  const handleCopy = async (content: string) => {
     if (!content) return;
-    navigator.clipboard.writeText(content);
-    showToast('已复制到剪贴板');
+    const ok = await copyTextToClipboard(content);
+    if (ok) {
+      showToast(tr('Copied to clipboard', '已复制到剪贴板', 'クリップボードにコピーしました'));
+    } else {
+      showToast(tr('Copy failed, please copy manually', '复制失败，请手动复制', 'コピーに失敗しました。手動でコピーしてください'), 'error');
+    }
   };
 
   return (
@@ -146,7 +151,7 @@ export const Base64Tool: React.FC = () => {
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>文本 Base64 互转</span>
+              <span>{tr('Text ↔ Base64', '文本 Base64 互转', 'テキスト ↔ Base64')}</span>
             </button>
             <button
               onClick={() => setActiveTab('image')}
@@ -157,7 +162,7 @@ export const Base64Tool: React.FC = () => {
               }`}
             >
               <ImageIcon className="w-3.5 h-3.5" />
-              <span>图片与 Data URL 互转</span>
+              <span>{tr('Image ↔ Data URL', '图片与 Data URL 互转', '画像 ↔ Data URL')}</span>
             </button>
           </div>
 
@@ -170,20 +175,20 @@ export const Base64Tool: React.FC = () => {
                   onChange={(e) => setIsUrlSafe(e.target.checked)}
                   className="rounded border-slate-300 text-emerald-500 focus:ring-emerald-500"
                 />
-                <span>URL-Safe 模式 (- 与 _)</span>
+                <span>{tr('URL-Safe (- and _)', 'URL-Safe 模式 (- 与 _)', 'URL-Safe (- と _)')}</span>
               </label>
               <button
                 onClick={handleEncode}
                 className="px-3 py-1.5 text-xs font-semibold rounded-lg text-white transition-opacity"
                 style={{ backgroundColor: 'var(--primary)' }}
               >
-                编码 (Encode)
+                {tr('Encode', '编码 (Encode)', 'エンコード')}
               </button>
               <button
                 onClick={handleDecode}
                 className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 transition-colors"
               >
-                解码 (Decode)
+                {tr('Decode', '解码 (Decode)', 'デコード')}
               </button>
             </div>
           )}
@@ -198,8 +203,8 @@ export const Base64Tool: React.FC = () => {
           >
             <div className="flex flex-col min-h-[220px] sm:min-h-[260px] lg:min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
-                <span className="font-semibold text-slate-700 dark:text-slate-200">输入内容</span>
-                <span className="text-slate-400 font-mono">{textInput.length} 字符</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-200">{tr('Input', '输入内容', '入力')}</span>
+                <span className="text-slate-400 font-mono">{textInput.length} {tr('chars', '字符', '文字')}</span>
               </div>
               <textarea
                 value={textInput}
@@ -208,7 +213,7 @@ export const Base64Tool: React.FC = () => {
                   // Auto encode on typing
                   setTextOutput(encodeText(e.target.value));
                 }}
-                placeholder="在此输入需要编码的明文字符串，或需要解码的 Base64 编码..."
+                placeholder={tr('Enter plain text to encode or Base64 string to decode...', '在此输入需要编码的明文字符串，或需要解码的 Base64 编码...', 'エンコードする平文、またはデコードする Base64 文字列を入力...')}
                 className="flex-1 w-full p-4 font-mono text-xs leading-relaxed bg-transparent resize-none focus:outline-none text-slate-800 dark:text-slate-200"
                 spellCheck={false}
               />
@@ -216,20 +221,20 @@ export const Base64Tool: React.FC = () => {
 
             <div className="flex flex-col min-h-[220px] sm:min-h-[260px] lg:min-h-0 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
-                <span className="font-semibold text-slate-700 dark:text-slate-200">转换结果</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-200">{tr('Output', '转换结果', '変換結果')}</span>
                 <button
                   onClick={() => handleCopy(textOutput)}
                   disabled={!textOutput}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors"
                 >
                   <Copy className="w-3.5 h-3.5" />
-                  <span>复制</span>
+                  <span>{tr('Copy', '复制', 'コピー')}</span>
                 </button>
               </div>
               <textarea
                 value={textOutput}
                 readOnly
-                placeholder="结果将在此实时呈现..."
+                placeholder={tr('Result will appear here in real time...', '结果将在此实时呈现...', '結果がここに表示されます...')}
                 className="flex-1 w-full p-4 font-mono text-xs leading-relaxed bg-slate-50/40 dark:bg-slate-900/60 resize-none focus:outline-none text-slate-800 dark:text-slate-200 select-all"
                 spellCheck={false}
               />
@@ -271,10 +276,10 @@ export const Base64Tool: React.FC = () => {
                     <Upload className="w-6 h-6" />
                   </div>
                   <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                    点击选择图片 或 拖拽图片至此
+                    {tr('Click to select or drag an image here', '点击选择图片 或 拖拽图片至此', 'クリックまたはドラッグして画像を選択')}
                   </div>
                   <div className="text-xs text-slate-400 mt-1">
-                    支持 PNG, JPG, WEBP, GIF, SVG 等常见格式
+                    {tr('Supports PNG, JPG, WEBP, GIF, SVG and more', '支持 PNG, JPG, WEBP, GIF, SVG 等常见格式', 'PNG, JPG, WEBP, GIF, SVG などに対応')}
                   </div>
                 </label>
               </div>
@@ -292,11 +297,11 @@ export const Base64Tool: React.FC = () => {
                       <div className="font-semibold text-slate-900 dark:text-white truncate max-w-xs">
                         {imageMeta.name}
                       </div>
-                      <div>格式: {imageMeta.type}</div>
+                      <div>{tr('Format:', '格式:', '形式:')} {imageMeta.type}</div>
                       <div>
-                        尺寸: {imageMeta.width} × {imageMeta.height} 像素
+                        {tr('Dimensions:', '尺寸:', 'サイズ:')} {imageMeta.width} × {imageMeta.height} px
                       </div>
-                      <div>体积: {(imageMeta.size / 1024).toFixed(1)} KB</div>
+                      <div>{tr('Size:', '体积:', '容量:')} {(imageMeta.size / 1024).toFixed(1)} KB</div>
                     </div>
                   )}
                 </div>
@@ -307,7 +312,7 @@ export const Base64Tool: React.FC = () => {
             <div className="flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">
-                  Data URL 编码输出
+                  {tr('Data URL Output', 'Data URL 编码输出', 'Data URL 出力')}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -316,7 +321,7 @@ export const Base64Tool: React.FC = () => {
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors"
                   >
                     <Copy className="w-3.5 h-3.5" />
-                    <span>复制 Data URL</span>
+                    <span>{tr('Copy Data URL', '复制 Data URL', 'Data URL をコピー')}</span>
                   </button>
                   <button
                     onClick={() => handleCopy(`<img src="${imageDataUrl}" alt="" />`)}
@@ -324,7 +329,7 @@ export const Base64Tool: React.FC = () => {
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors"
                   >
                     <Copy className="w-3.5 h-3.5" />
-                    <span>复制 &lt;img&gt;</span>
+                    <span>{tr('Copy <img>', '复制 <img>', '<img> をコピー')}</span>
                   </button>
                 </div>
               </div>
@@ -333,7 +338,7 @@ export const Base64Tool: React.FC = () => {
                 onChange={(e) => {
                   setImageDataUrl(e.target.value);
                 }}
-                placeholder="拖拽或上传图片后，此处显示 data:image/...;base64, 字符串；亦可直接粘贴 Base64 字符串反向预览图片..."
+                placeholder={tr('Upload an image to generate data:image/...;base64, or paste one here to preview...', '拖拽或上传图片后，此处显示 data:image/...;base64, 字符串；亦可直接粘贴 Base64 字符串反向预览图片...', '画像をアップロードして data:image/...;base64, を生成するか、ここに貼り付けてプレビュー...')}
                 className="flex-1 w-full p-4 font-mono text-xs leading-relaxed bg-slate-50/40 dark:bg-slate-900/60 resize-none focus:outline-none text-slate-800 dark:text-slate-200 select-all"
                 spellCheck={false}
               />

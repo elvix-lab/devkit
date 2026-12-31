@@ -15,9 +15,25 @@ export const THEME_COLOR_PRESETS = [
  * Stateful hook to manage theme mode (Dark/Light) and theme colors with
  * circular diffusion expansion animation from click location.
  */
+const safeGetStorage = (key: string): string | null => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const safeSetStorage = (key: string, value: string): void => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota or restricted-context errors
+  }
+};
+
 export function useTheme() {
   const [themeColor, setThemeColorState] = useState<ThemeColor>(() => {
-    const saved = localStorage.getItem('devtools_theme_color');
+    const saved = safeGetStorage('devtools_theme_color');
     if (saved === 'teal') return 'gold';
     if (saved === 'frost' || saved === 'emerald' || saved === 'gold' || saved === 'rose' || saved === 'blue' || saved === 'violet') {
       return saved as ThemeColor;
@@ -26,7 +42,7 @@ export function useTheme() {
   });
 
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem('devtools_theme_mode');
+    const saved = safeGetStorage('devtools_theme_mode');
     if (saved === 'dark' || saved === 'light') return saved;
     if (typeof window !== 'undefined' && window.matchMedia) {
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -51,8 +67,8 @@ export function useTheme() {
   // Update DOM and local storage when theme state changes
   useEffect(() => {
     applyThemeToDOM(themeMode, themeColor);
-    localStorage.setItem('devtools_theme_color', themeColor);
-    localStorage.setItem('devtools_theme_mode', themeMode);
+    safeSetStorage('devtools_theme_color', themeColor);
+    safeSetStorage('devtools_theme_mode', themeMode);
   }, [themeColor, themeMode, applyThemeToDOM]);
 
   // Set theme color

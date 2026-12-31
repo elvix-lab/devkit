@@ -33,7 +33,9 @@ interface PathItem {
 
 const SAMPLE_SVGS = [
   {
-    name: '成功徽章 (Check Badge)',
+    nameEn: 'Check Badge',
+    nameZh: '成功徽章',
+    nameJa: 'チェックバッジ',
     svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
   <circle cx="50" cy="50" r="45" fill="#10b981" />
   <circle cx="50" cy="50" r="38" fill="none" stroke="#34d399" stroke-width="2" />
@@ -41,14 +43,18 @@ const SAMPLE_SVGS = [
 </svg>`,
   },
   {
-    name: '极客星徽 (Cyber Star)',
+    nameEn: 'Cyber Star',
+    nameZh: '极客星徽',
+    nameJa: 'サイバースター',
     svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
   <polygon points="50,8 63,36 94,36 69,54 78,84 50,66 22,84 31,54 6,36 37,36" fill="#f59e0b" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
   <circle cx="50" cy="50" r="14" fill="#fbbf24" opacity="0.8" />
 </svg>`,
   },
   {
-    name: '双色流体 (Fluid Wave)',
+    nameEn: 'Fluid Wave',
+    nameZh: '双色流体',
+    nameJa: 'フルイドウェーブ',
     svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -63,7 +69,7 @@ const SAMPLE_SVGS = [
 ];
 
 export const SvgEditorTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr } = useApp();
   const [svgCode, setSvgCode] = useState(SAMPLE_SVGS[0].svg);
   const [zoom, setZoom] = useState(1);
   const [bgStyle, setBgStyle] = useState<'checker' | 'white' | 'dark'>('checker');
@@ -73,7 +79,7 @@ export const SvgEditorTool: React.FC = () => {
   // Extract metadata and element paths from SVG string
   const { pathsList, svgMeta } = useMemo(() => {
     const list: PathItem[] = [];
-    let viewBox = '未指定';
+    let viewBox = '';
     let width = '';
     let height = '';
 
@@ -156,7 +162,7 @@ export const SvgEditorTool: React.FC = () => {
       list.push({
         id: idx++,
         tag: 'polygon',
-        extra: `顶点: ${pts.split(/\s+/).length}个`,
+        extra: tr(`${pts.split(/\s+/).length} vertices`, `顶点: ${pts.split(/\s+/).length}个`, `頂点: ${pts.split(/\s+/).length}`),
         d: pts,
         fill: fillMatch ? fillMatch[1] : undefined,
         stroke: strokeMatch ? strokeMatch[1] : undefined,
@@ -167,19 +173,89 @@ export const SvgEditorTool: React.FC = () => {
       pathsList: list,
       svgMeta: { viewBox, width, height, totalElements: list.length },
     };
-  }, [svgCode]);
+  }, [svgCode, tr]);
 
-  // Ensure injected SVG reliably expands within the viewport stage
-  const renderableSvg = useMemo(() => {
-    let code = svgCode.trim();
-    if (!code.startsWith('<svg')) return code;
+  // Parse and sanitize user SVG before rendering inside preview stage
+  const { renderableSvg, previewError } = useMemo(() => {
+    const raw = svgCode.trim();
+    if (!raw) return { renderableSvg: '', previewError: '' };
 
-    // If SVG doesn't have width or height, inject width="100%" height="100%" to guarantee rendering
-    if (!code.includes('width=') && !code.includes('height=')) {
-      code = code.replace(/<svg\b/i, '<svg width="100%" height="100%" ');
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(raw, 'image/svg+xml');
+      if (doc.querySelector('parsererror')) {
+        return { renderableSvg: '', previewError: tr('Invalid SVG syntax, cannot preview safely', 'SVG 语法有误，无法安全预览', 'SVG 構文エラーのためプレビューできません') };
+      }
+
+      const root = doc.documentElement;
+      if (!root || root.tagName.toLowerCase() !== 'svg') {
+        return { renderableSvg: '', previewError: tr('Root element must be <svg>', '根节点必须为 <svg>', 'ルート要素は <svg> である必要があります') };
+      }
+
+      const blockedTags = new Set([
+        'script',
+        'foreignobject',
+        'iframe',
+        'object',
+        'embed',
+        'link',
+        'meta',
+        'base',
+        'style',
+      ]);
+      const urlAttrs = new Set(['href', 'xlink:href', 'src', 'action', 'formaction']);
+
+      const cleanElement = (el: Element) => {
+        const children = Array.from(el.children);
+        for (const child of children) {
+          if (blockedTags.has(child.tagName.toLowerCase())) {
+            child.remove();
+            continue;
+          }
+          cleanElement(child);
+        }
+
+        const attrs = Array.from(el.attributes);
+        for (const attr of attrs) {
+          const name = attr.name.toLowerCase();
+          const val = attr.value.trim();
+
+          if (name.startsWith('on')) {
+            el.removeAttribute(attr.name);
+            continue;
+          }
+
+          if (urlAttrs.has(name)) {
+            const lowerVal = val.replace(/\s+/g, '').toLowerCase();
+            const isSafeRelative = lowerVal.startsWith('#');
+            const isSafeDataImage = /^data:image\/(png|jpe?g|gif|webp|avif);base64,/i.test(lowerVal);
+            const isSafeHttp = /^https?:\/\//i.test(lowerVal);
+            if (!isSafeRelative && !isSafeDataImage && !isSafeHttp) {
+              el.removeAttribute(attr.name);
+            }
+          }
+
+          if (name === 'style' && /expression\s*\(|javascript:|url\s*\(\s*['"]?\s*(?!#)/i.test(val)) {
+            el.removeAttribute(attr.name);
+          }
+        }
+      };
+
+      cleanElement(root);
+
+      if (!root.hasAttribute('width') && !root.hasAttribute('height')) {
+        root.setAttribute('width', '100%');
+        root.setAttribute('height', '100%');
+      }
+
+      return {
+        renderableSvg: new XMLSerializer().serializeToString(root),
+        previewError: '',
+      };
+    } catch {
+      return { renderableSvg: '', previewError: tr('Failed to parse SVG safely', 'SVG 解析失败，无法安全预览', 'SVG の解析に失敗しました') };
     }
-    return code;
-  }, [svgCode]);
+  }, [svgCode, tr]);
 
   // React JSX Component code
   const jsxCode = useMemo(() => {
@@ -226,12 +302,12 @@ background-size: contain;`;
     a.download = 'vector-graphic.svg';
     a.click();
     URL.revokeObjectURL(url);
-    showToast('已下载 SVG 文件', 'success');
+    showToast(tr('SVG file downloaded', '已下载 SVG 文件', 'SVG ファイルを保存しました'), 'success');
   };
 
   const copyText = async (text: string, label: string) => {
     const ok = await copyTextToClipboard(text);
-    if (ok) showToast(`已复制 ${label}`, 'success');
+    if (ok) showToast(tr(`Copied ${label}`, `已复制 ${label}`, `${label} をコピーしました`), 'success');
   };
 
   // Minify SVG
@@ -241,7 +317,7 @@ background-size: contain;`;
       .replace(/>\s+</g, '><')
       .trim();
     setSvgCode(minified);
-    showToast('已压缩 SVG 代码');
+    showToast(tr('SVG code minified', '已压缩 SVG 代码', 'SVG コードを圧縮しました'));
   };
 
   // Prettify SVG Indentation
@@ -263,9 +339,9 @@ background-size: contain;`;
         }
       });
       setSvgCode(formatted.trim());
-      showToast('已格式化 SVG 缩进');
+      showToast(tr('SVG formatted', '已格式化 SVG 缩进', 'SVG を整形しました'));
     } catch {
-      showToast('格式化失败，请检查 SVG 语法', 'error');
+      showToast(tr('Format failed, check SVG syntax', '格式化失败，请检查 SVG 语法', '整形に失敗しました。構文を確認してください'), 'error');
     }
   };
 
@@ -280,18 +356,18 @@ background-size: contain;`;
         <div className="flex items-center justify-between bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xs flex-wrap gap-2">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-[11px] font-semibold text-slate-500 shrink-0">
-              内置矢量范例:
+              {tr('Samples:', '内置矢量范例:', 'サンプル:')}
             </span>
             {SAMPLE_SVGS.map((s, idx) => (
               <button
                 key={idx}
                 onClick={() => {
                   setSvgCode(s.svg);
-                  showToast(`已载入「${s.name}」`);
+                  showToast(tr(`Loaded "${s.nameEn}"`, `已载入「${s.nameZh}」`, `「${s.nameJa}」を読み込みました`));
                 }}
                 className="px-2.5 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors font-medium"
               >
-                {s.name}
+                {tr(s.nameEn, s.nameZh, s.nameJa)}
               </button>
             ))}
           </div>
@@ -303,7 +379,7 @@ background-size: contain;`;
               onClick={handleFormat}
               leftIcon={<AlignLeft className="w-3.5 h-3.5 text-slate-500" />}
             >
-              格式化
+              {tr('Format', '格式化', '整形')}
             </Button>
             <Button
               variant="secondary"
@@ -311,7 +387,7 @@ background-size: contain;`;
               onClick={handleMinify}
               leftIcon={<Sparkles className="w-3.5 h-3.5 text-amber-500" />}
             >
-              压缩
+              {tr('Minify', '压缩', '圧縮')}
             </Button>
             <Button
               variant="primary"
@@ -319,7 +395,7 @@ background-size: contain;`;
               onClick={handleDownload}
               leftIcon={<Download className="w-3.5 h-3.5" />}
             >
-              下载 .SVG
+              {tr('Download .SVG', '下载 .SVG', '.SVG を保存')}
             </Button>
           </div>
         </div>
@@ -331,19 +407,19 @@ background-size: contain;`;
             <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800/80 mb-2.5">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <FileCode className="w-4 h-4" style={{ color: 'var(--primary)' }} />
-                SVG 源码编辑
+                {tr('SVG Source Code', 'SVG 源码编辑', 'SVG ソース編集')}
               </span>
               <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
-                <span>{svgCode.length} 字符</span>
+                <span>{tr(`${svgCode.length} chars`, `${svgCode.length} 字符`, `${svgCode.length} 文字`)}</span>
                 <span>•</span>
-                <span>{svgCode.split('\n').length} 行</span>
+                <span>{tr(`${svgCode.split('\n').length} lines`, `${svgCode.split('\n').length} 行`, `${svgCode.split('\n').length} 行`)}</span>
               </div>
             </div>
 
             <textarea
               value={svgCode}
               onChange={(e) => setSvgCode(e.target.value)}
-              placeholder="粘贴或编写 <svg> ... </svg> 代码"
+              placeholder={tr('Paste or edit <svg> ... </svg> code', '粘贴或编写 <svg> ... </svg> 代码', '<svg> ... </svg> コードを貼り付け・編集')}
               className="w-full h-[420px] p-3 rounded-lg bg-slate-50 dark:bg-slate-950 font-mono text-xs text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-1.5 focus:ring-[var(--primary)] leading-relaxed resize-none"
             />
 
@@ -352,22 +428,22 @@ background-size: contain;`;
                 <Button
                   variant="secondary"
                   size="xs"
-                  onClick={() => copyText(svgCode, 'SVG 源码')}
+                  onClick={() => copyText(svgCode, 'SVG')}
                   leftIcon={<Copy className="w-3 h-3" />}
                 >
-                  复制 SVG 源码
+                  {tr('Copy SVG', '复制 SVG 源码', 'SVG をコピー')}
                 </Button>
                 <Button
                   variant="secondary"
                   size="xs"
                   onClick={() => copyText(dataUri, 'Data URI')}
                 >
-                  复制 Data URI
+                  {tr('Copy Data URI', '复制 Data URI', 'Data URI をコピー')}
                 </Button>
               </div>
 
               <div className="text-[11px] text-slate-400 font-mono">
-                {svgMeta.viewBox !== '未指定' ? `viewBox: ${svgMeta.viewBox}` : '无 viewBox'}
+                {svgMeta.viewBox ? `viewBox: ${svgMeta.viewBox}` : tr('No viewBox', '无 viewBox', 'viewBox なし')}
               </div>
             </div>
           </div>
@@ -380,10 +456,10 @@ background-size: contain;`;
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <Eye className="w-4 h-4 text-sky-500" />
-                    矢量渲染视口
+                    {tr('Vector Viewport', '矢量渲染视口', 'プレビュー')}
                   </span>
                   <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-semibold border border-sky-200 dark:border-sky-800/50">
-                    {pathsList.length} 个矢量元素
+                    {tr(`${pathsList.length} elements`, `${pathsList.length} 个矢量元素`, `${pathsList.length} 要素`)}
                   </span>
                 </div>
 
@@ -391,14 +467,14 @@ background-size: contain;`;
                   {/* Wireframe path outline toggle */}
                   <button
                     onClick={() => setShowWireframe(!showWireframe)}
-                    title="高亮显示路径轮廓与骨架"
+                    title={tr('Highlight path outlines', '高亮显示路径轮廓与骨架', 'パスの輪郭を強調表示')}
                     className={`px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${
                       showWireframe
                         ? 'bg-amber-500 text-white border-amber-500 font-bold'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
                     }`}
                   >
-                    {showWireframe ? '已显轮廓' : '轮廓高亮'}
+                    {showWireframe ? tr('Wireframe On', '已显轮廓', '輪郭表示中') : tr('Wireframe', '轮廓高亮', '輪郭表示')}
                   </button>
 
                   {/* Zoom controls */}
@@ -406,7 +482,7 @@ background-size: contain;`;
                     <button
                       onClick={() => setZoom(Math.max(0.3, zoom - 0.2))}
                       className="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                      title="缩小"
+                      title={tr('Zoom out', '缩小', '縮小')}
                     >
                       <ZoomOut className="w-3 h-3" />
                     </button>
@@ -416,14 +492,14 @@ background-size: contain;`;
                     <button
                       onClick={() => setZoom(Math.min(3, zoom + 0.2))}
                       className="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                      title="放大"
+                      title={tr('Zoom in', '放大', '拡大')}
                     >
                       <ZoomIn className="w-3 h-3" />
                     </button>
                     <button
                       onClick={() => setZoom(1)}
                       className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-                      title="重置缩放 100%"
+                      title={tr('Reset zoom 100%', '重置缩放 100%', '100% にリセット')}
                     >
                       <RotateCcw className="w-2.5 h-2.5" />
                     </button>
@@ -440,7 +516,7 @@ background-size: contain;`;
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'
                       }`}
                     >
-                      {bg === 'checker' ? '网格' : bg === 'white' ? '白底' : '黑底'}
+                      {bg === 'checker' ? tr('Grid', '网格', 'グリッド') : bg === 'white' ? tr('Light', '白底', '白') : tr('Dark', '黑底', '黒')}
                     </button>
                   ))}
                 </div>
@@ -456,15 +532,21 @@ background-size: contain;`;
                     : 'bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:16px_16px] bg-slate-50 dark:bg-slate-900'
                 }`}
               >
-                <div
-                  style={{ transform: `scale(${zoom})`, transformOrigin: 'center' }}
-                  className={`transition-transform duration-150 flex items-center justify-center w-56 h-56 sm:w-64 sm:h-64 [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full [&>svg]:block [&>svg]:object-contain ${
-                    showWireframe
-                      ? '[&_path]:stroke-sky-500! [&_path]:stroke-[2px]! [&_circle]:stroke-emerald-500! [&_circle]:stroke-[2px]! [&_polygon]:stroke-amber-500! [&_polygon]:stroke-[2px]!'
-                      : ''
-                  }`}
-                  dangerouslySetInnerHTML={{ __html: renderableSvg }}
-                />
+                {previewError ? (
+                  <div className="px-4 text-center text-xs text-rose-500 dark:text-rose-400">
+                    {previewError}
+                  </div>
+                ) : (
+                  <div
+                    style={{ transform: `scale(${zoom})`, transformOrigin: 'center' }}
+                    className={`transition-transform duration-150 flex items-center justify-center w-56 h-56 sm:w-64 sm:h-64 [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full [&>svg]:block [&>svg]:object-contain ${
+                      showWireframe
+                        ? '[&_path]:stroke-sky-500! [&_path]:stroke-[2px]! [&_circle]:stroke-emerald-500! [&_circle]:stroke-[2px]! [&_polygon]:stroke-amber-500! [&_polygon]:stroke-[2px]!'
+                        : ''
+                    }`}
+                    dangerouslySetInnerHTML={{ __html: renderableSvg }}
+                  />
+                )}
               </div>
             </div>
 
@@ -482,7 +564,7 @@ background-size: contain;`;
                     }`}
                   >
                     <Shapes className="w-3.5 h-3.5 shrink-0" />
-                    <span className="whitespace-nowrap shrink-0">矢量图元 ({pathsList.length})</span>
+                    <span className="whitespace-nowrap shrink-0">{tr(`Primitives (${pathsList.length})`, `矢量图元 (${pathsList.length})`, `要素 (${pathsList.length})`)}</span>
                   </button>
 
                   <button
@@ -514,20 +596,20 @@ background-size: contain;`;
                   <Button
                     variant="primary"
                     size="xs"
-                    onClick={() => copyText(jsxCode, 'React JSX 组件代码')}
+                    onClick={() => copyText(jsxCode, 'React JSX')}
                     leftIcon={<Copy className="w-3 h-3" />}
                   >
-                    复制组件
+                    {tr('Copy JSX', '复制组件', 'JSX をコピー')}
                   </Button>
                 )}
                 {activeTab === 'datauri' && (
                   <Button
                     variant="primary"
                     size="xs"
-                    onClick={() => copyText(cssBackground, 'CSS Background 代码')}
+                    onClick={() => copyText(cssBackground, 'CSS Background')}
                     leftIcon={<Copy className="w-3 h-3" />}
                   >
-                    复制 CSS
+                    {tr('Copy CSS', '复制 CSS', 'CSS をコピー')}
                   </Button>
                 )}
               </div>
@@ -537,7 +619,7 @@ background-size: contain;`;
                 <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1">
                   {pathsList.length === 0 ? (
                     <div className="text-center py-6 text-xs text-slate-400">
-                      未在当前 SVG 中解析出常见路径标签 (&lt;path&gt;, &lt;circle&gt;, &lt;rect&gt;)
+                      {tr('No common vector primitives found (<path>, <circle>, <rect>)', '未在当前 SVG 中解析出常见路径标签 (<path>, <circle>, <rect>)', '一般的な要素 (<path>, <circle>, <rect>) が見つかりません')}
                     </div>
                   ) : (
                     pathsList.map((item) => (
@@ -576,10 +658,10 @@ background-size: contain;`;
 
                         {item.d && (
                           <button
-                            onClick={() => copyText(item.d!, `路径 #${item.id} 数据`)}
+                            onClick={() => copyText(item.d!, `path #${item.id}`)}
                             className="text-[11px] px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:text-cyan-500 shrink-0 ml-2 font-medium"
                           >
-                            复制路径 d
+                            {tr('Copy d', '复制路径 d', 'd をコピー')}
                           </button>
                         )}
                       </div>

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { ToolLayout } from '../../components/common/ToolLayout';
 import { TOOLS_LIST } from '../registry';
 import { useApp } from '../../context/AppContext';
@@ -30,7 +30,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import {
-  ICO_SIZE_PRESETS,
+  getIcoSizePresets,
   createIcoBlob,
   createSvgContainerBlob,
   isAvifSupported,
@@ -50,7 +50,8 @@ export type OutputFormat =
   | 'text/base64';
 
 export const ImageStudioTool: React.FC = () => {
-  const { showToast } = useApp();
+  const { showToast, tr, locale } = useApp();
+  const icoSizePresets = useMemo(() => getIcoSizePresets(locale), [locale]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Active Tool Module Tab
@@ -81,7 +82,7 @@ export const ImageStudioTool: React.FC = () => {
   // ICO Specific Settings
   const [icoPresetId, setIcoPresetId] = useState<string>('multi-full');
   const [icoPreviews, setIcoPreviews] = useState<{ size: number; url: string }[]>([]);
-  const [previewTabTitle, setPreviewTabTitle] = useState<string>('我的应用 - DevKit');
+  const [previewTabTitle, setPreviewTabTitle] = useState<string>('My App - DevKit');
 
   // Code formats (SVG / Base64)
   const [svgContent, setSvgContent] = useState<string>('');
@@ -198,7 +199,7 @@ export const ImageStudioTool: React.FC = () => {
 
   const handleFileSelect = (file: File) => {
     if (!file.type.startsWith('image/') && !file.name.endsWith('.ico')) {
-      showToast('请选择有效的图片文件 (PNG, JPG, WebP, ICO, BMP, SVG 等)', 'error');
+      showToast(tr('Please select a valid image file', '请选择有效的图片文件 (PNG, JPG, WebP, ICO, BMP, SVG 等)', '有効な画像ファイルを選択してください'), 'error');
       return;
     }
     loadFromFile(file);
@@ -218,7 +219,7 @@ export const ImageStudioTool: React.FC = () => {
       setCustomWidth(img.width);
       setCustomHeight(img.height);
       setScalePercent(100);
-      showToast(`已成功载入图片: ${file.name}`);
+      showToast(tr(`Loaded image: ${file.name}`, `已成功载入图片: ${file.name}`, `画像を読み込みました: ${file.name}`));
     };
   };
 
@@ -290,7 +291,7 @@ export const ImageStudioTool: React.FC = () => {
 
       // Output Handling according to chosen format
       if (outputFormat === 'image/x-icon') {
-        const preset = ICO_SIZE_PRESETS.find((p) => p.id === icoPresetId) || ICO_SIZE_PRESETS[0];
+        const preset = icoSizePresets.find((p) => p.id === icoPresetId) || icoSizePresets[0];
         const { blob, previews } = await createIcoBlob(canvas, preset.sizes, {
           width: canvas.width,
           height: canvas.height,
@@ -329,7 +330,7 @@ export const ImageStudioTool: React.FC = () => {
         const supported = isAvifSupported();
         const targetMime = supported ? 'image/avif' : 'image/webp';
         if (!supported) {
-          showToast('当前浏览器暂未开启 AVIF 编码器，已自动为您采用高质量 WebP 导出', 'info');
+          showToast(tr('AVIF encoder unavailable; exporting WebP instead', '当前浏览器暂未开启 AVIF 编码器，已自动为您采用高质量 WebP 导出', 'AVIF 非対応のため WebP で書き出します'), 'info');
         }
         canvas.toBlob(
           (blob) => {
@@ -362,7 +363,7 @@ export const ImageStudioTool: React.FC = () => {
       }
     } catch (err) {
       console.error(err);
-      showToast('图片渲染处理失败，请检查参数', 'error');
+      showToast(tr('Failed to process image', '图片渲染处理失败，请检查参数', '画像処理に失敗しました'), 'error');
     } finally {
       setIsProcessing(false);
     }
@@ -400,7 +401,7 @@ export const ImageStudioTool: React.FC = () => {
       setCustomWidth(srcImage.width);
       setCustomHeight(srcImage.height);
     }
-    showToast('已重置所有参数至初始状态');
+    showToast(tr('Reset all parameters', '已重置所有参数至初始状态', 'すべてのパラメータをリセットしました'));
   };
 
   const handleDownload = () => {
@@ -443,7 +444,7 @@ export const ImageStudioTool: React.FC = () => {
     a.href = resultUrl;
     a.download = `${targetFileName}.${ext}`;
     a.click();
-    showToast(`已成功下载 ${ext.toUpperCase()} 文件 (${targetFileName}.${ext})`);
+    showToast(tr(`Downloaded ${ext.toUpperCase()} (${targetFileName}.${ext})`, `已成功下载 ${ext.toUpperCase()} 文件 (${targetFileName}.${ext})`, `${ext.toUpperCase()} を保存しました (${targetFileName}.${ext})`));
   };
 
   const handleCopy = async () => {
@@ -451,12 +452,12 @@ export const ImageStudioTool: React.FC = () => {
     try {
       if (outputFormat === 'text/base64') {
         const ok = await copyTextToClipboard(base64Content);
-        showToast(ok ? '已成功复制完整 Base64 DataURI 代码' : '复制失败，请检查剪贴板权限', ok ? 'success' : 'error');
+        showToast(ok ? tr('Copied Base64 DataURI', '已成功复制完整 Base64 DataURI 代码', 'Base64 DataURI をコピーしました') : tr('Copy failed', '复制失败，请检查剪贴板权限', 'コピーに失敗しました'), ok ? 'success' : 'error');
         return;
       }
       if (outputFormat === 'image/svg+xml') {
         const ok = await copyTextToClipboard(svgContent);
-        showToast(ok ? '已成功复制完整 SVG 代码' : '复制失败，请检查剪贴板权限', ok ? 'success' : 'error');
+        showToast(ok ? tr('Copied SVG code', '已成功复制完整 SVG 代码', 'SVG コードをコピーしました') : tr('Copy failed', '复制失败，请检查剪贴板权限', 'コピーに失敗しました'), ok ? 'success' : 'error');
         return;
       }
 
@@ -465,7 +466,7 @@ export const ImageStudioTool: React.FC = () => {
         await navigator.clipboard.write([
           new ClipboardItem({ 'image/png': resultBlob }),
         ]);
-        showToast('已成功复制图片到剪贴板');
+        showToast(tr('Image copied to clipboard', '已成功复制图片到剪贴板', '画像をクリップボードにコピーしました'));
       } else {
         // Quick canvas snapshot to PNG for clipboard
         const img = new Image();
@@ -482,14 +483,14 @@ export const ImageStudioTool: React.FC = () => {
                 await navigator.clipboard.write([
                   new ClipboardItem({ 'image/png': b }),
                 ]);
-                showToast('已成功复制图片到剪贴板');
+                showToast(tr('Image copied to clipboard', '已成功复制图片到剪贴板', '画像をクリップボードにコピーしました'));
               }
             }, 'image/png');
           }
         };
       }
     } catch {
-      showToast('当前浏览器暂不支持直接写入剪贴板，请点击下载', 'error');
+      showToast(tr('Clipboard image copy unavailable; please download instead', '当前浏览器暂不支持直接写入剪贴板，请点击下载', 'クリップボードへの画像コピー非対応のため保存をご利用ください'), 'error');
     }
   };
 
@@ -518,23 +519,23 @@ export const ImageStudioTool: React.FC = () => {
       onLoadSample={loadSampleGraphic}
       statusBar={
         <div className="flex items-center gap-4 flex-wrap text-xs">
-          <span>原图: {formatSize(originalSize)} ({originalWidth}×{originalHeight})</span>
-          <span>处理后: {formatSize(resultBlob?.size || 0)} ({resultWidth}×{resultHeight})</span>
+          <span>{tr('Original', '原图', '元画像')}: {formatSize(originalSize)} ({originalWidth}×{originalHeight})</span>
+          <span>{tr('Output', '处理后', '処理後')}: {formatSize(resultBlob?.size || 0)} ({resultWidth}×{resultHeight})</span>
           {outputFormat === 'image/x-icon' ? (
             <span className="text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
-              <span>ICO 图标包含 {icoPreviews.length || 1} 种多分辨率</span>
+              <span>{tr(`ICO contains ${icoPreviews.length || 1} resolution(s)`, `ICO 图标包含 ${icoPreviews.length || 1} 种多分辨率`, `ICO に ${icoPreviews.length || 1} 種類の解像度を含みます`)}</span>
             </span>
           ) : savedPercent > 0 ? (
             <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-              体积缩减: -{savedPercent}%
+              {tr(`Size reduced: -${savedPercent}%`, `体积缩减: -${savedPercent}%`, `サイズ削減: -${savedPercent}%`)}
             </span>
           ) : savedPercent < 0 ? (
-            <span className="text-slate-500 font-medium">体积略增: +{Math.abs(savedPercent)}%</span>
+            <span className="text-slate-500 font-medium">{tr(`Size increased: +${Math.abs(savedPercent)}%`, `体积略增: +${Math.abs(savedPercent)}%`, `サイズ増加: +${Math.abs(savedPercent)}%`)}</span>
           ) : (
-            <span>体积持平</span>
+            <span>{tr('Size unchanged', '体积持平', 'サイズ変化なし')}</span>
           )}
           <span className="font-mono uppercase font-bold text-slate-700 dark:text-slate-300">
-            格式: {outputFormat.replace('image/', '').replace('text/', '').replace('+xml', '')}
+            {tr('Format', '格式', '形式')}: {outputFormat.replace('image/', '').replace('text/', '').replace('+xml', '')}
           </span>
         </div>
       }
@@ -563,7 +564,7 @@ export const ImageStudioTool: React.FC = () => {
                 }`}
               >
                 <RefreshCw className="w-3.5 h-3.5 text-cyan-500" />
-                <span>格式转换 (含ICO)</span>
+                <span>{tr('Convert (incl. ICO)', '格式转换 (含ICO)', '形式変換 (ICO対応)')}</span>
               </button>
 
               <button
@@ -575,7 +576,7 @@ export const ImageStudioTool: React.FC = () => {
                 }`}
               >
                 <Zap className="w-3.5 h-3.5 text-emerald-500" />
-                <span>质量与缩放</span>
+                <span>{tr('Quality & Resize', '质量与缩放', '品質とリサイズ')}</span>
               </button>
 
               <button
@@ -587,7 +588,7 @@ export const ImageStudioTool: React.FC = () => {
                 }`}
               >
                 <Sliders className="w-3.5 h-3.5 text-indigo-500" />
-                <span>滤镜调色与旋转</span>
+                <span>{tr('Filters & Transform', '滤镜调色与旋转', 'フィルターと回転')}</span>
               </button>
             </div>
 
@@ -598,15 +599,15 @@ export const ImageStudioTool: React.FC = () => {
                 className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] flex items-center gap-1.5 border border-slate-200/80 dark:border-slate-700"
               >
                 <Upload className="w-3.5 h-3.5" />
-                <span>更换图片</span>
+                <span>{tr('Replace Image', '更换图片', '画像を変更')}</span>
               </button>
 
               <button
                 onClick={resetAllEdits}
-                title="重置所有参数"
+                title={tr('Reset all parameters', '重置所有参数', 'すべての設定をリセット')}
                 className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 rounded-lg text-xs transition-[transform,background-color,border-color,color,box-shadow,opacity]"
               >
-                重置
+                {tr('Reset', '重置', 'リセット')}
               </button>
 
               <button
@@ -615,7 +616,7 @@ export const ImageStudioTool: React.FC = () => {
                 className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity] flex items-center gap-1.5"
               >
                 <Copy className="w-3.5 h-3.5" />
-                <span>{outputFormat === 'text/base64' ? '复制Base64' : outputFormat === 'image/svg+xml' ? '复制SVG代码' : '复制图片'}</span>
+                <span>{outputFormat === 'text/base64' ? tr('Copy Base64', '复制Base64', 'Base64をコピー') : outputFormat === 'image/svg+xml' ? tr('Copy SVG Code', '复制SVG代码', 'SVGコードをコピー') : tr('Copy Image', '复制图片', '画像をコピー')}</span>
               </button>
 
               <button
@@ -625,7 +626,7 @@ export const ImageStudioTool: React.FC = () => {
                 className="px-3.5 py-1.5 hover:opacity-90 disabled:opacity-40 text-white rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-[transform,background-color,border-color,color,box-shadow,opacity] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>{outputFormat === 'image/x-icon' ? '下载 favicon.ico' : '下载处理后文件'}</span>
+                <span>{outputFormat === 'image/x-icon' ? tr('Download favicon.ico', '下载 favicon.ico', 'favicon.ico を保存') : tr('Download File', '下载处理后文件', 'ファイルを保存')}</span>
               </button>
             </div>
           </div>
@@ -635,10 +636,10 @@ export const ImageStudioTool: React.FC = () => {
             <div className="space-y-3 pt-1 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">
-                  选择目标输出格式 (纯客户端本地即时转换)：
+                  {tr('Choose target output format (instant local conversion):', '选择目标输出格式 (纯客户端本地即时转换)：', '出力形式を選択（ローカルで即時変換）：')}
                 </span>
                 <span className="text-[11px] text-slate-500">
-                  安全无后端上传 · 零网络泄露风险
+                  {tr('Local only · No server upload', '安全无后端上传 · 零网络泄露风险', 'ローカル処理・サーバー送信なし')}
                 </span>
               </div>
 
@@ -647,58 +648,58 @@ export const ImageStudioTool: React.FC = () => {
                   {
                     id: 'image/x-icon' as OutputFormat,
                     name: 'ICO (Windows / Favicon)',
-                    tag: '热门推荐',
+                    tag: tr('Popular', '热门推荐', '人気'),
                     tagColor: 'bg-amber-500 text-white',
-                    desc: '网站必须的 favicon.ico 与 Windows 桌面图标，支持多尺寸打包',
+                    desc: tr('Essential favicon.ico and Windows desktop icon with multi-size bundling.', '网站必须的 favicon.ico 与 Windows 桌面图标，支持多尺寸打包', 'Web用 favicon.ico や Windows アイコン。複数サイズ統合に対応'),
                   },
                   {
                     id: 'image/webp' as OutputFormat,
-                    name: 'WebP (现代网络格式)',
-                    tag: '高压缩',
+                    name: tr('WebP (Modern Web)', 'WebP (现代网络格式)', 'WebP (モダンWeb)'),
+                    tag: tr('High Ratio', '高压缩', '高圧縮'),
                     tagColor: 'bg-emerald-500 text-white',
-                    desc: '体积比 PNG/JPG 小 30-80%，支持透明通道与现代浏览器高速加载',
+                    desc: tr('30–80% smaller than PNG/JPG with alpha transparency support.', '体积比 PNG/JPG 小 30-80%，支持透明通道与现代浏览器高速加载', 'PNG/JPGより30〜80%軽量。透過対応で高速読み込み'),
                   },
                   {
                     id: 'image/png' as OutputFormat,
-                    name: 'PNG (无损透明)',
-                    tag: '高保真',
+                    name: tr('PNG (Lossless Alpha)', 'PNG (无损透明)', 'PNG (可逆透過)'),
+                    tag: tr('Fidelity', '高保真', '高画質'),
                     tagColor: 'bg-blue-500 text-white',
-                    desc: '无损压缩，完美保留 Alpha 32位透明通道，适合图标、Logo与线条',
+                    desc: tr('Lossless compression preserving 32-bit alpha for icons and logos.', '无损压缩，完美保留 Alpha 32位透明通道，适合图标、Logo与线条', '32bit透過を保持する可逆圧縮。ロゴやアイコンに最適'),
                   },
                   {
                     id: 'image/jpeg' as OutputFormat,
-                    name: 'JPEG / JPG (标准相片)',
-                    tag: '通用',
+                    name: tr('JPEG / JPG (Photo)', 'JPEG / JPG (标准相片)', 'JPEG / JPG (写真)'),
+                    tag: tr('Universal', '通用', '汎用'),
                     tagColor: 'bg-slate-600 text-white',
-                    desc: '最通用的相片格式，支持可调节压缩率，适合摄影作品与写实画面',
+                    desc: tr('Standard photo format with adjustable quality for realistic imagery.', '最通用的相片格式，支持可调节压缩率，适合摄影作品与写实画面', '圧縮率を調整できる標準的な写真形式'),
                   },
                   {
                     id: 'image/avif' as OutputFormat,
-                    name: 'AVIF (下一代超级压缩)',
-                    tag: '极客',
+                    name: tr('AVIF (Next-Gen)', 'AVIF (下一代超级压缩)', 'AVIF (次世代圧縮)'),
+                    tag: tr('Pro', '极客', '高効率'),
                     tagColor: 'bg-purple-500 text-white',
-                    desc: '比 WebP 压缩率再高 20-30%，新一代 Web 标准，适合追求极致速度',
+                    desc: tr('20–30% smaller than WebP for ultra-fast modern web delivery.', '比 WebP 压缩率再高 20-30%，新一代 Web 标准，适合追求极致速度', 'WebPよりさらに20〜30%軽量な次世代Web標準形式'),
                   },
                   {
                     id: 'image/bmp' as OutputFormat,
-                    name: 'BMP (Windows 位图)',
-                    tag: '无压缩',
+                    name: tr('BMP (Windows Bitmap)', 'BMP (Windows 位图)', 'BMP (ビットマップ)'),
+                    tag: tr('Raw', '无压缩', '非圧縮'),
                     tagColor: 'bg-slate-500 text-white',
-                    desc: '经典无损位图格式，适合工控机、嵌入式系统或历史遗留程序',
+                    desc: tr('Classic uncompressed bitmap for embedded or legacy systems.', '经典无损位图格式，适合工控机、嵌入式系统或历史遗留程序', '組み込み機器やレガシー環境向けの非圧縮形式'),
                   },
                   {
                     id: 'image/svg+xml' as OutputFormat,
-                    name: 'SVG (矢量包裹与代码)',
-                    tag: '矢量代码',
+                    name: tr('SVG (Vector Wrapper)', 'SVG (矢量包裹与代码)', 'SVG (ラッパーコード)'),
+                    tag: tr('Vector', '矢量代码', 'ベクター'),
                     tagColor: 'bg-orange-500 text-white',
-                    desc: '生成自适应尺寸的 SVG 容器代码，可直接嵌入网页或保存为 .svg',
+                    desc: tr('Generates a responsive SVG container ready to embed or download.', '生成自适应尺寸的 SVG 容器代码，可直接嵌入网页或保存为 .svg', '埋め込みや .svg 保存ができるレスポンシブ SVG コードを生成'),
                   },
                   {
                     id: 'text/base64' as OutputFormat,
-                    name: 'Base64 DataURI (内嵌)',
-                    tag: '前端必备',
+                    name: tr('Base64 DataURI (Inline)', 'Base64 DataURI (内嵌)', 'Base64 DataURI (埋込)'),
+                    tag: tr('Dev Ready', '前端必备', '開発向け'),
                     tagColor: 'bg-indigo-500 text-white',
-                    desc: '生成无需外链直接写在 CSS / HTML 的 Data URI 字符串与代码标签',
+                    desc: tr('Generates inline Data URI strings for direct use in CSS or HTML.', '生成无需外链直接写在 CSS / HTML 的 Data URI 字符串与代码标签', 'CSS / HTML に直接記述できる Data URI 文字列を生成'),
                   },
                 ].map((fmt) => {
                   const active = outputFormat === fmt.id;
@@ -739,16 +740,16 @@ export const ImageStudioTool: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <Sparkles className="w-4 h-4 text-amber-500" />
                       <span className="font-semibold text-slate-800 dark:text-slate-200">
-                        ICO 图标生成尺寸方案：
+                        {tr('ICO icon size preset:', 'ICO 图标生成尺寸方案：', 'ICO サイズプリセット：')}
                       </span>
                     </div>
                     <span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-                      推荐使用「多尺寸合一」打包，Windows 与各浏览器自适应高清显示
+                      {tr('Multi-size bundling recommended for crisp display on Windows & browsers', '推荐使用「多尺寸合一」打包，Windows 与各浏览器自适应高清显示', 'Windows とブラウザで鮮明に表示するため複数サイズ統合を推奨')}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                    {ICO_SIZE_PRESETS.map((preset) => {
+                    {icoSizePresets.map((preset) => {
                       const selected = icoPresetId === preset.id;
                       return (
                         <button
@@ -780,12 +781,12 @@ export const ImageStudioTool: React.FC = () => {
                     <button
                       onClick={async () => {
                         const ok = await copyTextToClipboard('<link rel="icon" type="image/x-icon" href="/favicon.ico">');
-                        showToast(ok ? '已复制 HTML Favicon 引入标签' : '复制失败', ok ? 'success' : 'error');
+                        showToast(ok ? tr('HTML favicon tag copied', '已复制 HTML Favicon 引入标签', 'HTML Favicon タグをコピーしました') : tr('Copy failed', '复制失败', 'コピーに失敗しました'), ok ? 'success' : 'error');
                       }}
                       className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-medium text-xs flex items-center gap-1.5 transition-[transform,background-color,border-color,color,box-shadow,opacity] shadow-2xs shrink-0"
                     >
                       <Copy className="w-3.5 h-3.5" />
-                      <span>复制 HTML 引入代码</span>
+                      <span>{tr('Copy HTML Tag', '复制 HTML 引入代码', 'HTMLタグをコピー')}</span>
                     </button>
                   </div>
                 </div>
@@ -797,21 +798,21 @@ export const ImageStudioTool: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                       <Code className="w-4 h-4 text-orange-500" />
-                      <span>SVG 矢量容器代码预览 (已内嵌高清位图，自适应任意缩放)：</span>
+                      <span>{tr('SVG vector wrapper preview (embedded bitmap, responsive scaling):', 'SVG 矢量容器代码预览 (已内嵌高清位图，自适应任意缩放)：', 'SVG ラッパープレビュー（画像埋込済み・レスポンシブ）：')}</span>
                     </span>
                     <button
                       onClick={async () => {
                         const ok = await copyTextToClipboard(svgContent);
-                        showToast(ok ? '已复制完整 SVG 代码' : '复制失败', ok ? 'success' : 'error');
+                        showToast(ok ? tr('Full SVG code copied', '已复制完整 SVG 代码', 'SVGコードをコピーしました') : tr('Copy failed', '复制失败', 'コピーに失敗しました'), ok ? 'success' : 'error');
                       }}
                       className="text-orange-600 hover:text-orange-700 font-medium flex items-center gap-1"
                     >
                       <Copy className="w-3 h-3" />
-                      <span>复制代码</span>
+                      <span>{tr('Copy Code', '复制代码', 'コードをコピー')}</span>
                     </button>
                   </div>
                   <pre className="p-2.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 font-mono text-[11px] overflow-x-auto max-h-24 text-slate-600 dark:text-slate-300">
-                    {svgContent ? svgContent.slice(0, 300) + '...' : '生成中...'}
+                    {svgContent ? svgContent.slice(0, 300) + '...' : tr('Generating...', '生成中...', '生成中...')}
                   </pre>
                 </div>
               )}
@@ -819,43 +820,43 @@ export const ImageStudioTool: React.FC = () => {
               {/* Special Options when Base64 is chosen */}
               {outputFormat === 'text/base64' && (
                 <div className="mt-3 p-3 bg-indigo-500/5 dark:bg-indigo-950/20 rounded-xl border border-indigo-500/20 space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
                     <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                       <Code className="w-4 h-4 text-indigo-500" />
-                      <span>Base64 DataURI 预览 (字符长度: {base64Content.length.toLocaleString()})：</span>
+                      <span>{tr(`Base64 DataURI preview (${base64Content.length.toLocaleString()} chars):`, `Base64 DataURI 预览 (字符长度: ${base64Content.length.toLocaleString()})：`, `Base64 DataURI プレビュー (${base64Content.length.toLocaleString()} 文字)：`)}</span>
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={async () => {
                           const ok = await copyTextToClipboard(`<img src="${base64Content}" alt="${fileName}" />`);
-                          showToast(ok ? '已复制 HTML <img> 代码' : '复制失败', ok ? 'success' : 'error');
+                          showToast(ok ? tr('HTML <img> tag copied', '已复制 HTML <img> 代码', 'HTML <img> タグをコピーしました') : tr('Copy failed', '复制失败', 'コピーに失敗しました'), ok ? 'success' : 'error');
                         }}
                         className="px-2 py-1 bg-white dark:bg-slate-800 border rounded text-slate-700 dark:text-slate-300 hover:bg-slate-50"
                       >
-                        复制 HTML 标签
+                        {tr('Copy HTML Tag', '复制 HTML 标签', 'HTMLタグをコピー')}
                       </button>
                       <button
                         onClick={async () => {
                           const ok = await copyTextToClipboard(`background-image: url("${base64Content}");`);
-                          showToast(ok ? '已复制 CSS background-image' : '复制失败', ok ? 'success' : 'error');
+                          showToast(ok ? tr('CSS background-image copied', '已复制 CSS background-image', 'CSS background-image をコピーしました') : tr('Copy failed', '复制失败', 'コピーに失敗しました'), ok ? 'success' : 'error');
                         }}
                         className="px-2 py-1 bg-white dark:bg-slate-800 border rounded text-slate-700 dark:text-slate-300 hover:bg-slate-50"
                       >
-                        复制 CSS 背景
+                        {tr('Copy CSS BG', '复制 CSS 背景', 'CSS背景をコピー')}
                       </button>
                       <button
                         onClick={async () => {
                           const ok = await copyTextToClipboard(base64Content);
-                          showToast(ok ? '已复制完整 DataURI' : '复制失败', ok ? 'success' : 'error');
+                          showToast(ok ? tr('Full DataURI copied', '已复制完整 DataURI', 'DataURI をコピーしました') : tr('Copy failed', '复制失败', 'コピーに失敗しました'), ok ? 'success' : 'error');
                         }}
                         className="px-2 py-1 bg-indigo-600 text-white rounded font-medium hover:bg-indigo-700"
                       >
-                        复制纯 DataURI
+                        {tr('Copy DataURI', '复制纯 DataURI', 'DataURIをコピー')}
                       </button>
                     </div>
                   </div>
                   <pre className="p-2.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 font-mono text-[11px] overflow-x-auto max-h-24 text-slate-600 dark:text-slate-300 break-all">
-                    {base64Content ? base64Content.slice(0, 360) + '...' : '生成中...'}
+                    {base64Content ? base64Content.slice(0, 360) + '...' : tr('Generating...', '生成中...', '生成中...')}
                   </pre>
                 </div>
               )}
@@ -868,7 +869,7 @@ export const ImageStudioTool: React.FC = () => {
               {/* Quality Slider */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">压缩画质:</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">{tr('Quality:', '压缩画质:', '圧縮品質:')}</span>
                   <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{quality}%</span>
                 </div>
                 <input
@@ -880,15 +881,15 @@ export const ImageStudioTool: React.FC = () => {
                   className="w-full cursor-pointer"
                 />
                 <div className="flex justify-between text-[10px] text-slate-400">
-                  <span>极限压缩 (体积最小)</span>
-                  <span>高保真画质</span>
+                  <span>{tr('Smallest file', '极限压缩 (体积最小)', '最小サイズ')}</span>
+                  <span>{tr('High fidelity', '高保真画质', '高画質')}</span>
                 </div>
               </div>
 
               {/* Scale Percent */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">尺寸等比缩放:</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">{tr('Scale:', '尺寸等比缩放:', '拡大縮小:')}</span>
                   <span className="font-mono text-cyan-600 dark:text-cyan-400 font-bold">{scalePercent}%</span>
                 </div>
                 <input
@@ -911,14 +912,14 @@ export const ImageStudioTool: React.FC = () => {
                   <span>25%</span>
                   <span>50%</span>
                   <span>75%</span>
-                  <span>100% 原尺寸</span>
+                  <span>{tr('100% Original', '100% 原尺寸', '100% 等倍')}</span>
                 </div>
               </div>
 
               {/* Exact Resolution */}
               <div className="space-y-1.5 sm:col-span-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">精确分辨率调节 (px):</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">{tr('Exact resolution (px):', '精确分辨率调节 (px):', '解像度指定 (px):')}</span>
                   <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-500">
                     <input
                       type="checkbox"
@@ -926,12 +927,12 @@ export const ImageStudioTool: React.FC = () => {
                       onChange={(e) => setLockAspect(e.target.checked)}
                       className="rounded"
                     />
-                    <span>锁定宽高比</span>
+                    <span>{tr('Lock aspect ratio', '锁定宽高比', '縦横比を固定')}</span>
                   </label>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 flex items-center bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 px-2">
-                    <span className="text-slate-400 mr-1 text-[11px]">宽</span>
+                    <span className="text-slate-400 mr-1 text-[11px]">{tr('W', '宽', '幅')}</span>
                     <input
                       type="number"
                       value={customWidth}
@@ -942,7 +943,7 @@ export const ImageStudioTool: React.FC = () => {
                   </div>
                   <span className="text-slate-400">×</span>
                   <div className="flex-1 flex items-center bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 px-2">
-                    <span className="text-slate-400 mr-1 text-[11px]">高</span>
+                    <span className="text-slate-400 mr-1 text-[11px]">{tr('H', '高', '高')}</span>
                     <input
                       type="number"
                       value={customHeight}
@@ -962,21 +963,21 @@ export const ImageStudioTool: React.FC = () => {
               {/* Orientation Controls */}
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-semibold text-slate-700 dark:text-slate-200 mr-2">
-                  旋转与翻转:
+                  {tr('Rotate & Flip:', '旋转与翻转:', '回転と反転:')}
                 </span>
                 <button
                   onClick={() => setRotation((r) => (r + 90) % 360)}
                   className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 flex items-center gap-1.5"
                 >
                   <RotateCw className="w-3.5 h-3.5 text-indigo-500" />
-                  <span>顺时针 90°</span>
+                  <span>{tr('CW 90°', '顺时针 90°', '右に 90°')}</span>
                 </button>
                 <button
                   onClick={() => setRotation((r) => (r + 270) % 360)}
                   className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-indigo-500" />
-                  <span>逆时针 90°</span>
+                  <span>{tr('CCW 90°', '逆时针 90°', '左に 90°')}</span>
                 </button>
                 <button
                   onClick={() => setFlipH((f) => !f)}
@@ -987,7 +988,7 @@ export const ImageStudioTool: React.FC = () => {
                   }`}
                 >
                   <FlipHorizontal className="w-3.5 h-3.5" />
-                  <span>水平镜像</span>
+                  <span>{tr('Flip H', '水平镜像', '左右反転')}</span>
                 </button>
                 <button
                   onClick={() => setFlipV((f) => !f)}
@@ -998,7 +999,7 @@ export const ImageStudioTool: React.FC = () => {
                   }`}
                 >
                   <FlipVertical className="w-3.5 h-3.5" />
-                  <span>垂直镜像</span>
+                  <span>{tr('Flip V', '垂直镜像', '上下反転')}</span>
                 </button>
                 <button
                   onClick={() => setInvert((inv) => !inv)}
@@ -1008,7 +1009,7 @@ export const ImageStudioTool: React.FC = () => {
                       : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-700 dark:text-slate-200'
                   }`}
                 >
-                  <span>反色 (Invert)</span>
+                  <span>{tr('Invert Colors', '反色 (Invert)', '色反転 (Invert)')}</span>
                 </button>
               </div>
 
@@ -1016,7 +1017,7 @@ export const ImageStudioTool: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2">
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-500">亮度</span>
+                    <span className="text-slate-500">{tr('Brightness', '亮度', '明るさ')}</span>
                     <span className="font-mono">{brightness}%</span>
                   </div>
                   <input
@@ -1031,7 +1032,7 @@ export const ImageStudioTool: React.FC = () => {
 
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-500">对比度</span>
+                    <span className="text-slate-500">{tr('Contrast', '对比度', 'コントラスト')}</span>
                     <span className="font-mono">{contrast}%</span>
                   </div>
                   <input
@@ -1046,7 +1047,7 @@ export const ImageStudioTool: React.FC = () => {
 
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-500">饱和度</span>
+                    <span className="text-slate-500">{tr('Saturation', '饱和度', '彩度')}</span>
                     <span className="font-mono">{saturation}%</span>
                   </div>
                   <input
@@ -1061,7 +1062,7 @@ export const ImageStudioTool: React.FC = () => {
 
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-500">黑白灰度</span>
+                    <span className="text-slate-500">{tr('Grayscale', '黑白灰度', 'グレースケール')}</span>
                     <span className="font-mono">{grayscale}%</span>
                   </div>
                   <input
@@ -1076,7 +1077,7 @@ export const ImageStudioTool: React.FC = () => {
 
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-500">平滑模糊</span>
+                    <span className="text-slate-500">{tr('Blur', '平滑模糊', 'ぼかし')}</span>
                     <span className="font-mono">{blur}px</span>
                   </div>
                   <input
@@ -1100,7 +1101,7 @@ export const ImageStudioTool: React.FC = () => {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <span className="w-2 h-2 rounded-full bg-slate-400" />
-                <span>原图 (Original)</span>
+                <span>{tr('Original', '原图 (Original)', '元画像 (Original)')}</span>
               </div>
               <div className="text-[11px] text-slate-500 font-mono">
                 {originalWidth}×{originalHeight} · {formatSize(originalSize)}
@@ -1120,7 +1121,7 @@ export const ImageStudioTool: React.FC = () => {
               ) : (
                 <div className="text-center text-slate-400 text-xs space-y-2">
                   <Upload className="w-8 h-8 mx-auto text-slate-300" />
-                  <p>拖拽图片至此，或点击上传</p>
+                  <p>{tr('Drop an image here or click to upload', '拖拽图片至此，或点击上传', '画像をドロップ、またはクリックして選択')}</p>
                 </div>
               )}
             </div>
@@ -1131,8 +1132,8 @@ export const ImageStudioTool: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>转换与处理结果 (Result)</span>
-                {isProcessing && <span className="text-[11px] text-slate-400">(生成中...)</span>}
+                <span>{tr('Processed Result', '转换与处理结果 (Result)', '処理結果 (Result)')}</span>
+                {isProcessing && <span className="text-[11px] text-slate-400">({tr('Rendering...', '生成中...', '処理中...')})</span>}
               </div>
               <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-bold">
                 {resultWidth}×{resultHeight} · {formatSize(resultBlob?.size || 0)}
@@ -1149,7 +1150,7 @@ export const ImageStudioTool: React.FC = () => {
                 />
               ) : (
                 <div className="text-center text-slate-400 text-xs">
-                  暂无处理结果
+                  {tr('No result yet', '暂无处理结果', 'まだ結果がありません')}
                 </div>
               )}
             </div>
@@ -1162,7 +1163,7 @@ export const ImageStudioTool: React.FC = () => {
                   <div>
                     <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1.5 flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" />
-                      <span>ICO 包含的分辨率切片 (实际像素点对点锐利渲染)：</span>
+                      <span>{tr('Included ICO resolutions (pixel-sharp previews):', 'ICO 包含的分辨率切片 (实际像素点对点锐利渲染)：', 'ICO に含まれる解像度プレビュー：')}</span>
                     </div>
                     <div className="flex items-center gap-3 overflow-x-auto p-2 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200/80 dark:border-slate-800">
                       {icoPreviews.map((item, idx) => (
@@ -1184,16 +1185,16 @@ export const ImageStudioTool: React.FC = () => {
 
                 {/* 2. Interactive Real-World Browser Tab Mockup */}
                 <div>
-                  <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1.5 flex items-center justify-between">
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1.5 flex items-center justify-between gap-2 flex-wrap">
                     <span className="flex items-center gap-1.5">
                       <Globe className="w-3.5 h-3.5 text-cyan-500" />
-                      <span>浏览器标签页效果实时推演 (Browser Favicon Preview)：</span>
+                      <span>{tr('Browser Tab Favicon Preview:', '浏览器标签页效果实时推演 (Browser Favicon Preview)：', 'ブラウザタブのプレビュー：')}</span>
                     </span>
                     <input
                       type="text"
                       value={previewTabTitle}
                       onChange={(e) => setPreviewTabTitle(e.target.value)}
-                      placeholder="自定义标签标题"
+                      placeholder={tr('Custom tab title', '自定义标签标题', 'タブタイトル')}
                       className="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 outline-none w-36"
                     />
                   </div>
@@ -1221,7 +1222,7 @@ export const ImageStudioTool: React.FC = () => {
                           <Globe className="w-4 h-4 text-slate-400" />
                         )}
                         <span className="truncate text-[11px] font-medium text-slate-800 dark:text-slate-200">
-                          {previewTabTitle || '我的网站'}
+                          {previewTabTitle || tr('My Website', '我的网站', 'マイサイト')}
                         </span>
                         <span className="text-slate-400 text-[10px] ml-auto">×</span>
                       </div>

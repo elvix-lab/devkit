@@ -10,6 +10,7 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { copyTextToClipboard } from '../../utils/clipboard';
+import { useApp } from '../../context/AppContext';
 
 interface JsonTreeViewProps {
   data: any;
@@ -27,7 +28,8 @@ interface TreeNodeProps {
   collapsedPaths: Set<string>;
   toggleCollapse: (path: string) => void;
   searchFilter: string;
-  onCopyText: (text: string, label: string) => void;
+  onCopyText: (text: string, kind: 'path' | 'node') => void;
+  tr: (en: string, zh: string, ja: string) => string;
 }
 
 const TreeNode: React.FC<TreeNodeProps> = ({
@@ -41,6 +43,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
   toggleCollapse,
   searchFilter,
   onCopyText,
+  tr,
 }) => {
   const isObject = value !== null && typeof value === 'object' && !Array.isArray(value);
   const isArray = Array.isArray(value);
@@ -103,7 +106,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
           <button
             onClick={() => toggleCollapse(path)}
             className="w-4 h-4 mt-0.5 flex items-center justify-center rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-transform shrink-0"
-            title={isCollapsed ? '点击展开' : '点击收起'}
+            title={isCollapsed ? tr('Expand', '点击展开', '展開') : tr('Collapse', '点击收起', '折りたたむ')}
           >
             {isCollapsed ? (
               <ChevronRight className="w-3.5 h-3.5" />
@@ -140,7 +143,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
               <button
                 onClick={() => toggleCollapse(path)}
                 className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-mono border border-slate-200/80 dark:border-slate-700/80 cursor-pointer select-none transition-colors whitespace-nowrap shrink-0 leading-none"
-                title="点击展开节点"
+                title={tr('Expand node', '点击展开节点', 'ノードを展開')}
               >
                 <span>...</span>
                 <span>
@@ -166,8 +169,8 @@ const TreeNode: React.FC<TreeNodeProps> = ({
         {/* Quick action: Copy value or path on hover */}
         <div className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto flex items-center gap-1 shrink-0">
           <button
-            onClick={() => onCopyText(path, 'JSON 路径')}
-            title={`复制路径: ${path}`}
+            onClick={() => onCopyText(path, 'path')}
+            title={tr(`Copy path: ${path}`, `复制路径: ${path}`, `パスをコピー: ${path}`)}
             className="p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700"
           >
             <span className="text-[9px] font-mono px-1">path</span>
@@ -176,10 +179,10 @@ const TreeNode: React.FC<TreeNodeProps> = ({
             onClick={() =>
               onCopyText(
                 typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value),
-                '节点数据'
+                'node'
               )
             }
-            title="复制此节点数据"
+            title={tr('Copy node value', '复制此节点数据', '値をコピー')}
             className="p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700"
           >
             <Copy className="w-3 h-3" />
@@ -208,6 +211,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                 toggleCollapse={toggleCollapse}
                 searchFilter={searchFilter}
                 onCopyText={onCopyText}
+                tr={tr}
               />
             );
           })}
@@ -228,6 +232,7 @@ export const JsonTreeView: React.FC<JsonTreeViewProps> = ({
   initialExpandDepth = 2,
   onCopyPath,
 }) => {
+  const { tr } = useApp();
   const [searchFilter, setSearchFilter] = useState('');
   const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
 
@@ -301,13 +306,13 @@ export const JsonTreeView: React.FC<JsonTreeViewProps> = ({
     setCollapsedPaths(set);
   };
 
-  const handleCopyText = async (text: string, label: string) => {
+  const handleCopyText = async (text: string, kind: 'path' | 'node') => {
     const ok = await copyTextToClipboard(text);
     if (!ok) return;
-    if (onCopyPath && label === 'JSON 路径') {
+    if (onCopyPath && kind === 'path') {
       onCopyPath(text);
     }
-    setCopiedLabel(label);
+    setCopiedLabel(kind === 'path' ? tr('Copied path', '已复制路径', 'パスをコピーしました') : tr('Copied value', '已复制节点数据', '値をコピーしました'));
     setTimeout(() => setCopiedLabel(null), 1800);
   };
 
@@ -319,18 +324,18 @@ export const JsonTreeView: React.FC<JsonTreeViewProps> = ({
           <button
             onClick={handleExpandAll}
             className="flex items-center gap-1 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors font-medium text-[11px]"
-            title="展开所有层级"
+            title={tr('Expand all levels', '展开所有层级', 'すべて展開')}
           >
             <Maximize2 className="w-3 h-3" />
-            <span>全部展开</span>
+            <span>{tr('Expand all', '全部展开', '全展開')}</span>
           </button>
           <button
             onClick={handleCollapseAll}
             className="flex items-center gap-1 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors font-medium text-[11px]"
-            title="收起所有层级"
+            title={tr('Collapse all levels', '收起所有层级', 'すべて折りたたむ')}
           >
             <Minimize2 className="w-3 h-3" />
-            <span>全部收起</span>
+            <span>{tr('Collapse all', '全部收起', '全折畳')}</span>
           </button>
 
           <div className="h-3.5 w-[1px] bg-slate-200 dark:bg-slate-700 mx-0.5" />
@@ -338,23 +343,23 @@ export const JsonTreeView: React.FC<JsonTreeViewProps> = ({
           <button
             onClick={() => handleExpandToDepth(1)}
             className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 font-mono"
-            title="只展开第 1 层"
+            title={tr('Expand to level 1', '只展开第 1 层', '1階層のみ展開')}
           >
-            1层
+            L1
           </button>
           <button
             onClick={() => handleExpandToDepth(2)}
             className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 font-mono"
-            title="展开至第 2 层"
+            title={tr('Expand to level 2', '展开至第 2 层', '2階層まで展開')}
           >
-            2层
+            L2
           </button>
           <button
             onClick={() => handleExpandToDepth(3)}
             className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 font-mono"
-            title="展开至第 3 层"
+            title={tr('Expand to level 3', '展开至第 3 层', '3階層まで展開')}
           >
-            3层
+            L3
           </button>
         </div>
 
@@ -362,7 +367,7 @@ export const JsonTreeView: React.FC<JsonTreeViewProps> = ({
         <div className="flex items-center gap-2">
           {copiedLabel && (
             <span className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 animate-fade-in font-medium">
-              <Check className="w-3 h-3" /> 已复制{copiedLabel}
+              <Check className="w-3 h-3" /> {copiedLabel}
             </span>
           )}
           <div className="relative">
@@ -371,7 +376,7 @@ export const JsonTreeView: React.FC<JsonTreeViewProps> = ({
               type="text"
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              placeholder="搜索树节点..."
+              placeholder={tr('Filter nodes...', '搜索树节点...', 'ノードを検索...')}
               className="pl-6 pr-2 py-0.5 text-[11px] rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-[var(--primary)] w-28 sm:w-36"
             />
           </div>
@@ -391,6 +396,7 @@ export const JsonTreeView: React.FC<JsonTreeViewProps> = ({
           toggleCollapse={toggleCollapse}
           searchFilter={searchFilter}
           onCopyText={handleCopyText}
+          tr={tr}
         />
       </div>
     </div>

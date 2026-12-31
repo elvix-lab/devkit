@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp, THEME_PRESETS } from '../../context/AppContext';
+import { LOCALE_OPTIONS, type MessageKey } from '../../i18n';
 import {
   Search,
   Moon,
@@ -10,6 +11,7 @@ import {
   Command,
   History,
   Snowflake,
+  Globe,
 } from 'lucide-react';
 
 export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileMenuClick }) => {
@@ -22,22 +24,36 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
     toggleCrystalGlass,
     setCommandPaletteOpen,
     showToast,
+    locale,
+    setLocale,
+    t,
   } = useApp();
 
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const paletteRef = useRef<HTMLDivElement>(null);
+  const langRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (paletteRef.current && !paletteRef.current.contains(e.target as Node)) {
         setPaletteOpen(false);
       }
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setLangOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.1.0';
+  const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.2.0';
+  const currentLocaleOption = LOCALE_OPTIONS.find((item) => item.id === locale) ?? LOCALE_OPTIONS[0];
+
+  const getThemeLabel = (presetId: string, fallback: string) =>
+    t(`theme.${presetId}.name` as MessageKey) || fallback;
+  const getThemeDesc = (presetId: string, fallback: string) =>
+    t(`theme.${presetId}.desc` as MessageKey) || fallback;
 
   return (
     <header
@@ -52,14 +68,14 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
         <button
           onClick={onMobileMenuClick}
           className="md:hidden p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
-          aria-label="打开侧边栏"
+          aria-label={t('header.openSidebar')}
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-7 h-7 flex items-center justify-center shrink-0">
-            <img src="/icon.svg" alt="DevKit" className="w-full h-full object-contain" />
+            <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="DevKit" className="w-full h-full object-contain" />
           </div>
           <div className="flex items-baseline gap-2 min-w-0">
             <span className="font-semibold text-[15px] tracking-[-0.02em] text-slate-900 dark:text-white truncate">
@@ -67,7 +83,7 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
             </span>
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('devkit:open-changelog'))}
-              title="查看版本更新记录"
+              title={t('header.viewChangelog')}
               className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] cursor-pointer"
             >
               v{appVersion}
@@ -84,7 +100,7 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
         >
           <div className="flex items-center gap-2 min-w-0">
             <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 shrink-0 transition-colors duration-150" />
-            <span className="truncate">搜索工具 (JSON, JWT, Cron, AES, 颜色...)</span>
+            <span className="truncate">{t('header.searchPlaceholder')}</span>
           </div>
           <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono tabular-nums rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 shrink-0 ml-2">
             <Command className="w-2.5 h-2.5" />
@@ -98,17 +114,81 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
         <button
           onClick={() => setCommandPaletteOpen(true)}
           className="sm:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-[transform,background-color] duration-150 active:scale-[0.97] shrink-0"
-          title="搜索工具"
-          aria-label="搜索工具"
+          title={t('header.searchTools')}
+          aria-label={t('header.searchTools')}
         >
           <Search className="w-4 h-4" />
         </button>
 
+        {/* Language Switcher */}
+        <div className="relative" ref={langRef}>
+          <button
+            type="button"
+            onClick={() => {
+              setLangOpen((prev) => !prev);
+              setPaletteOpen(false);
+            }}
+            title={t('header.language')}
+            aria-label={t('header.language')}
+            aria-expanded={langOpen}
+            className="px-2 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200/80 dark:hover:border-slate-700/80 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] flex items-center gap-1 shrink-0 active:scale-[0.97] cursor-pointer text-xs font-medium"
+          >
+            <Globe className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+            <span className="hidden sm:inline leading-none">{currentLocaleOption.shortLabel}</span>
+          </button>
+
+          {langOpen && (
+            <div
+              className={`absolute right-0 mt-1.5 w-36 p-1 rounded-xl shadow-lg border origin-top-right z-50 select-none ${
+                crystalGlass
+                  ? 'bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-slate-200/80 dark:border-white/10'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+              }`}
+            >
+              <div className="px-2 py-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 mb-1">
+                {t('header.language')}
+              </div>
+              <div className="space-y-0.5">
+                {LOCALE_OPTIONS.map((option) => {
+                  const active = locale === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => {
+                        setLocale(option.id);
+                        setLangOpen(false);
+                        showToast(
+                          t('header.languageSwitched', { name: option.nativeLabel }),
+                          'info'
+                        );
+                      }}
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-left transition-colors duration-150 cursor-pointer ${
+                        active
+                          ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-medium'
+                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                      }`}
+                    >
+                      <span>{option.nativeLabel}</span>
+                      {active && (
+                        <Check className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--primary)' }} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Theme Palette Switcher */}
         <div className="relative" ref={paletteRef}>
           <button
-            onClick={() => setPaletteOpen(!paletteOpen)}
-            title="主题配色"
+            onClick={() => {
+              setPaletteOpen(!paletteOpen);
+              setLangOpen(false);
+            }}
+            title={t('header.themePalette')}
             aria-expanded={paletteOpen}
             className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200/80 dark:hover:border-slate-700/80 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] flex items-center shrink-0 active:scale-[0.97] cursor-pointer"
           >
@@ -117,25 +197,27 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
 
           {paletteOpen && (
             <div
-              className={`absolute right-0 mt-1.5 w-68 sm:w-72 p-1.5 rounded-xl shadow-lg border origin-top-right z-50 select-none ${
+              className={`absolute right-0 mt-1.5 w-64 sm:w-68 p-1.5 rounded-xl shadow-lg border origin-top-right z-50 select-none ${
                 crystalGlass
                   ? 'bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-slate-200/80 dark:border-white/10'
                   : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
               }`}
             >
               <div className="px-2 py-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 mb-1">
-                主题配色
+                {t('header.themePalette')}
               </div>
               <div className="space-y-0.5">
                 {THEME_PRESETS.map((preset) => {
                   const active = themeColor === preset.id;
+                  const label = getThemeLabel(preset.id, preset.name);
+                  const desc = getThemeDesc(preset.id, preset.description);
                   return (
                     <button
                       key={preset.id}
                       onClick={() => {
                         setThemeColor(preset.id);
                         setPaletteOpen(false);
-                        showToast(`已切换至「${preset.name}」`, 'info');
+                        showToast(t('header.themeSwitched', { name: label }), 'info');
                       }}
                       className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left transition-colors duration-150 cursor-pointer ${
                         active
@@ -150,10 +232,10 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
                         />
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-medium text-slate-800 dark:text-slate-100 truncate">
-                            {preset.name}
+                            {label}
                           </div>
                           <div className="text-[11px] text-slate-400 dark:text-slate-400/90 leading-tight mt-0.5 truncate">
-                            {preset.description}
+                            {desc}
                           </div>
                         </div>
                       </div>
@@ -172,7 +254,7 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
         <button
           id="theme-mode-toggle"
           onClick={(e) => toggleThemeMode(e)}
-          title={themeMode === 'dark' ? '切换为浅色模式' : '切换为深色模式'}
+          title={themeMode === 'dark' ? t('header.lightMode') : t('header.darkMode')}
           className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200/80 dark:hover:border-slate-700/80 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] shrink-0 active:scale-[0.97] cursor-pointer"
         >
           {themeMode === 'dark' ? (
@@ -187,7 +269,7 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
           id="crystal-glass-toggle"
           onClick={toggleCrystalGlass}
           aria-pressed={crystalGlass}
-          title={crystalGlass ? '关闭冰晶玻璃模式' : '开启冰晶玻璃模式'}
+          title={crystalGlass ? t('header.disableGlass') : t('header.enableGlass')}
           className={`p-2 rounded-lg border transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] shrink-0 active:scale-[0.97] cursor-pointer ${
             crystalGlass
               ? 'text-cyan-600 dark:text-cyan-300 bg-cyan-500/10 border-cyan-500/30'
@@ -200,7 +282,7 @@ export const Header: React.FC<{ onMobileMenuClick?: () => void }> = ({ onMobileM
         {/* Changelog History Modal trigger */}
         <button
           onClick={() => window.dispatchEvent(new CustomEvent('devkit:open-changelog'))}
-          title="版本更新记录"
+          title={t('header.changelog')}
           className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200/80 dark:hover:border-slate-700/80 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] shrink-0 active:scale-[0.97] cursor-pointer"
         >
           <History className="w-4 h-4" />
